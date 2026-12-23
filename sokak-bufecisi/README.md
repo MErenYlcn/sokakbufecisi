@@ -11,6 +11,13 @@ Yatay ekranda, birinci şahıs gözünden oynanan 3D bir büfe işletme oyunu (T
 
 **Plan ve mimari: [docs/PLAN.md](docs/PLAN.md).** Kaynaklar ve lisanslar: [CREDITS.md](CREDITS.md). İlk 2B sürüm `v2d/` klasöründe.
 
+## Yenilikler (2.2)
+
+- Yangın söndürücü, paspas ve koku giderici her zaman kullanılır; hedef yoksa da çalışır, yerde ıslaklık ya da köpük izi bırakır.
+- Basılı tutunca alet çalışmaya devam eder (fare, E tuşu ve dokunmatik düğme).
+- Söndürücü hırsızı durdurur, müşteriye gelirse kızdırır.
+- Yangın artık birkaç saniye sıkarak söner.
+
 ## Yenilikler (2.1)
 
 - Bilgisayarda fareyle tam oynanış: bakmak için sürüklemek gerekmez, imleç oyuna kilitlenir. Sol tık nişangâhtaki işi yapar (dolap ve kapı açma, ürün alma, pişirme, ödeme, konuşma), sağ ve orta tık diğer işlemleri. Hangi tuşun ne yapacağı nişangâhın altında yazar.

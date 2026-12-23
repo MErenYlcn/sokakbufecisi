@@ -47,6 +47,11 @@ DÜKKÂN BİLGİSAYARI
 
 Önlüğünü tak, tezgâhı aç. Mahalle acıktı!
 
+SÜRÜM NOTU (2.2)
+• Yangın söndürücü, paspas ve koku giderici her zaman kullanılabiliyor.
+• Basılı tutunca sıkmaya ve silmeye devam ediyor.
+• Söndürücü hırsızı da durduruyor.
+
 SÜRÜM NOTU (2.1)
 • Fare bağlı cihazlarda tıklayarak oynama: dolap aç, ürün al, pişir.
 • Küçük düzeltmeler.
