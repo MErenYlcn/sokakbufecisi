@@ -45,7 +45,7 @@ if (!app.requestSingleInstanceLock()) app.quit();
 else {
   app.on('second-instance', () => { if (pencere) { if (pencere.isMinimized()) pencere.restore(); pencere.focus(); } });
   app.whenReady().then(() => {
-    Menu.setApplicationMenu(null);
+    if (process.platform !== 'darwin') Menu.setApplicationMenu(null); // Mac'te Cmd+Q menüden gelir
     session.defaultSession.setPermissionRequestHandler((w, izin, tamam) => tamam(['fullscreen', 'pointerLock'].includes(izin)));
     protocol.handle('oyun', (istek) => {
       const f = path.normalize(path.join(KOK, decodeURIComponent(new URL(istek.url).pathname)));
