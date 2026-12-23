@@ -94,6 +94,7 @@
   audio.notify = function () { if (!ac || !audio.on) return; chirp(880, 890, .18, .08); chirp(1318, 1325, .3, .08, .13); };
   audio.box = function () { burst(2600, .28, .2, 'highpass'); setTimeout(function () { burst(500, .12, .3); }, 180); };
   audio.wet = function () { [0, 260, 520, 780].forEach(function (t, i) { setTimeout(function () { burst(i % 2 ? 900 : 1200, .2, .12); }, t); }); };
+  audio.fare = function () { if (!ac || !audio.on) return; for (let i = 0; i < 2; i++) { const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime + i * .11; o.type = 'sine'; o.frequency.setValueAtTime(3100 + i * 350, t); o.frequency.exponentialRampToValueAtTime(4300, t + .04); o.frequency.exponentialRampToValueAtTime(2700, t + .08); g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.05, t + .012); g.gain.exponentialRampToValueAtTime(.0001, t + .085); o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + .1); } };
   audio.clack = function () { burst(1800, .09, .3); };
 
   SB.audio = audio;

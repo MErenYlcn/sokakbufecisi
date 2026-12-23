@@ -1,5 +1,6 @@
 /* İşletme: dükkânlar, stok, saat eğrisi, yorumlar, kampanya, görünüş, finans (yalnız veri ve kural, 3B yok) */
 import { temizlik, sadik } from './vardiya.js';
+import * as PZ from './pazar.js';
 const pick = (a) => a[Math.floor(Math.random() * a.length)], rand = (a, b) => a + Math.random() * (b - a);
 export const START_MONEY = 5000, OPEN_H = 7, CLOSE_H = 21, GOAL_X = 3;
 /* anahtarlar eski kayıtlarla aynı kalır. r: 0 cephe caddeye; w: yan depo genişliği (m); far: müşterinin geldiği hat */
@@ -73,7 +74,7 @@ export const OZMAX = 3, OZC = 80, OZI = 5, ozAyni = (b, i) => { const k = i.slic
 const TUZ = ['kasar', 'cheddar'], ET = ['sucuk', 'kofte', 'sosis', 'doner', 'sinitzel', 'salam'], TAZE = ['marul', 'domates', 'biber', 'tursu'];
 /* uyum 0-1: et, peynir, taze ve sos dengesi */
 export function uyum(b, i) { const n = (L) => i.filter((k) => L.includes(k)).length, e = n(ET), p = n(TUZ), t = n(TAZE), s = i.includes('sos'); let v = .45 + (e === 1 ? .2 : e === 2 ? .12 : e ? -.1 : 0) + (p === 1 ? .12 : p ? .03 : 0) + (t === 1 ? .1 : t === 2 ? .16 : t ? .04 : 0) + (s ? (PRESS[b] ? -.12 : .12) : 0) - (PRESS[b] && i.includes('marul') ? .15 : 0) - (PRESS[b] && i.includes('patates') ? .1 : 0); if (e + p === 0 && !i.includes('patates')) v -= .2; return Math.max(.1, Math.min(1, v)); }
-export const maliyet = (b, i) => COST[b] + i.reduce((a, k) => a + COST[k], 0), ozFiyat = (b, i) => Math.round(Math.min(95, 12 + maliyet(b, i) * 1.9) / 2) * 2;
+export const maliyet = (b, i, f = (k) => COST[k]) => (b ? f(b) : 0) + i.reduce((a, k) => a + f(k), 0), ozFiyat = (b, i) => Math.round(Math.min(95, 12 + maliyet(b, i) * 1.9) / 2) * 2;
 /* f: 0 ucuz, 1 normal, 2 pahalı */
 export const FIY = [['Uygun', .85, 1.35], ['Normal', 1, 1], ['Pahalı', 1.2, .6]];
 export function ozKur(S) { for (const k of Object.keys(MENU)) if (/^oz\d$/.test(k)) delete MENU[k]; for (let i = LIST.length - 1; i >= 0; i--) if (/^oz\d$/.test(LIST[i].id)) LIST.splice(i, 1); (S.oz || []).forEach((q, j) => { const id = 'oz' + (j + 1), u = uyum(q.b, q.i), c = PRESS[q.b] ? 'tost' : q.b === 'baget' ? 'patso' : 'burger', m = (MENU[id] = M(q.n, c, q.b, q.i.join(' '), Math.round(ozFiyat(q.b, q.i) * FIY[q.f][1]), +((.5 + u * 1.5) * FIY[q.f][2]).toFixed(2))); m.oz = 1; const at = LIST.findIndex((e) => e.c === 'icecek'); LIST.splice(at, 0, { id, n: m.n, c, p: m.p }); }); }
@@ -102,7 +103,7 @@ export const LOOK = {
 export const ADS = { ilan: { n: 'El ilanı', c: 80, d: 'Bugün dükkâna %25 daha sık müşteri gelir.' }, sosyal: { n: 'Sosyal medya reklamı', c: 120, d: 'Bugün dükkâna %35 daha sık müşteri gelir.' } };
 
 /* eski kayıtta olmayan alanların güvenli varsayılanları */
-export function bizDefaults() { return { shop: null, stock: {}, boxes: [], reviews: [], online: { on: false, list: [], n: 0 }, look: {}, lookOwn: {}, ads: {}, disc: false, fin: newFin(), hist: [], fis: [], nav: '', h: OPEN_H, tut: 0, bf: false, up: false, run: null, tabs: [], depo: {}, staff: [], ups: {}, aday: null, dkd: {}, ekd: {}, ambar: {}, sip: null, spot: null, uy: 0, srv: 2, oz: [], dog: {}, raf: 100, koh: {}, kasa: 0, os: null, kpl: {}, bsec: 'on', cih: {}, lek: [], due: null, borc: null, bec: { hiz: 0, paz: 0, yan: 0 }, kir: temizlik(), sad: sadik() }; }
+export function bizDefaults() { return { shop: null, stock: {}, boxes: [], reviews: [], online: { on: false, list: [], n: 0 }, look: {}, lookOwn: {}, ads: {}, disc: false, fin: newFin(), hist: [], fis: [], nav: '', h: OPEN_H, tut: 0, bf: false, up: false, run: null, tabs: [], depo: {}, staff: [], ups: {}, aday: null, dkd: {}, ekd: {}, ambar: {}, sip: null, spot: null, uy: 0, srv: 2, oz: [], dog: {}, raf: 100, koh: {}, kasa: 0, os: null, kpl: {}, bsec: 'on', cih: {}, lek: [], due: null, borc: null, bec: { hiz: 0, paz: 0, yan: 0 }, kir: temizlik(), sad: sadik(), fy: {}, taz: {}, boz: [], hsr: { f: 0, b: 0, kap: 0, ilac: 0 } }; }
 export const newFin = () => ({ ciro: 0, online: 0, malzeme: 0, fatura: 0, reklam: 0, yatirim: 0, maas: 0, bahsis: 0, tost: 0, patso: 0, izgara: 0, burger: 0, icecek: 0, firin: 0, kasap: 0, manav: 0, bakkal: 0 }); // alt satırlar ciro ve malzeme toplamının dökümüdür;
 /* ---------- bölmeler: her biri ayrı açılır, seçilir ve gerektiğinde müşteriye kapatılır ---------- */
 export const BOL = {
@@ -170,13 +171,13 @@ export function bizMerge(d, e) {
   if (obj(e.kpl)) for (const id in SITES) if (Array.isArray(e.kpl[id])) d.kpl[id] = e.kpl[id].filter((k) => k in BOL && k !== 'on'); if (obj(e.cih)) for (const id in SITES) if (obj(e.cih[id])) { d.cih[id] = {}; for (const b in BOL) if (obj(e.cih[id][b])) d.cih[id][b] = { ...(e.cih[id][b].v ? { v: 1 } : {}), ...(e.cih[id][b].k ? { k: 1 } : {}) }; }
   if (Array.isArray(e.lek)) d.lek = e.lek.filter((q) => obj(q) && Number.isFinite(q.x) && Number.isFinite(q.z)).slice(0, 8).map((q) => ({ x: q.x, z: q.z, k: ['sos', 'su', 'cop'].includes(q.k) ? q.k : 'sos', ...(q.u ? { u: 1 } : {}) }));
   if (Array.isArray(e.due)) d.due = e.due.filter((q) => Array.isArray(q) && typeof q[0] === 'string' && num(q[1], -1) >= 0).slice(0, 5).map((q) => [q[0].slice(0, 24), Math.round(q[1])]); if (obj(e.borc) && num(e.borc.n, 0) > 0 && num(e.borc.tak, 0) > 0) d.borc = { n: e.borc.n | 0, tak: Math.round(e.borc.tak), t: num(e.borc.t, 0) }; if (obj(e.bec)) for (const k in BEC) d.bec[k] = Math.max(0, Math.min(3, num(e.bec[k], 0) | 0));
-  if (Array.isArray(e.staff)) d.staff = e.staff.map(person).filter(Boolean).slice(0, 5); if (obj(e.aday) && Array.isArray(e.aday.L)) d.aday = { d: num(e.aday.d, 0), L: e.aday.L.map(person).filter(Boolean) }; return d;
+  if (Array.isArray(e.staff)) d.staff = e.staff.map(person).filter(Boolean).slice(0, 5); if (obj(e.aday) && Array.isArray(e.aday.L)) d.aday = { d: num(e.aday.d, 0), L: e.aday.L.map(person).filter(Boolean) }; PZ.merge(d, e); return d;
 }
 export const rating = (S) => S.reviews.length ? S.reviews.reduce((a, r) => a + r.s, 0) / S.reviews.length : 0;
 /* müşteri çekiciliği: konum, puan, görünüş, ilan ve indirim (1 = normal) */
 /* masaların çekiciliği: oturma yeri kalabalık çeker, kirli masa kaçırır */
 export const crowd = (S) => 1 + Math.min(.4 + .08 * up(S, 'kat'), S.tabs.reduce((a, t) => a + (acik(S, secOf(t)) ? MASA[t.k].s * (t.kd < 40 ? .7 : t.kd > 90 ? 1.1 : 1) : 0), 0) * .025) - S.tabs.filter((t) => t.d).length * .03;
-export function attract(S) { const lk = Object.values(S.look).filter((v) => v > 0).length; return Math.max(.6, Math.min(2.6, crowd(S) * (SITES[S.shop] || SITES.meydan).flow * (1 + lk * .03) * (1 + ((rating(S) || 4) - 4) * .12) * (S.ads.ilan ? 1.25 : 1) * (S.ads.sosyal ? 1.35 : 1) * (S.disc ? 1.2 : 1) * (1 - kohneN(S) * .04))); }
+export function attract(S) { const lk = Object.values(S.look).filter((v) => v > 0).length; return Math.max(.6, Math.min(2.6, crowd(S) * (SITES[S.shop] || SITES.meydan).flow * (1 + lk * .03) * (1 + ((rating(S) || 4) - 4) * .12) * (S.ads.ilan ? 1.25 : 1) * (S.ads.sosyal ? 1.35 : 1) * (S.disc ? 1.2 : 1) * (1 - kohneN(S) * .04))) * PZ.cekim(S); }
 
 const WHO = ['Ayşe T.', 'Mehmet K.', 'Elif S.', 'Hasan B.', 'Zeynep A.', 'Murat D.', 'Fatma Y.', 'Can Ö.', 'Derya G.', 'Emre Ş.'];
 const TXT = { 5: ['Tam kıvamında, eline sağlık.', 'Hem hızlı hem lezzetli, yine geleceğim.', 'Mahallenin en iyi büfesi.'], 4: ['Güzeldi, biraz bekledim.', 'Lezzetli, fiyatı da makul.'], 3: ['Tadı iyi ama epey bekledim.', 'Fena değil, daha hızlı olabilir.'], 2: ['Sıra hiç ilerlemedi, siparişimi alamadım.', 'Siparişim gelmeden gitmek zorunda kaldım.'], 1: ['Beklemekten vazgeçtim.', 'Kimse ilgilenmedi, bir daha zor.'] };

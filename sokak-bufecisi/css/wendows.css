@@ -55,3 +55,4 @@
 
 .a-tf{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:7px;margin:6px 0 10px}.a-tf button{display:flex;align-items:center;gap:6px;min-height:44px;padding:4px 7px;border:1px solid var(--ln);border-radius:6px;text-align:left;font-size:13px;line-height:1.15}.a-tf img{width:32px;height:32px;flex:none}.a-tf [aria-pressed=true]{border-color:#2b7a41;background:#e3f2e4;box-shadow:inset 0 0 0 1px #2b7a41}.a-tf button:disabled{opacity:.4}.a-tn{width:100%;min-height:42px;padding:6px 10px;border:1px solid #93a2b1;border-radius:6px;font:700 16px Nunito,sans-serif;color:#1c2733;background:#fff}
 body:has(#scr-pc:not(.hidden)) #olay{visibility:hidden}
+.a-fy b{min-width:40px}#wos .a-it small .ok,#wos .a-dl .ok{color:#2f7a43}#wos .a-it small .or,#wos .a-dl .or{color:#a5600d}#wos .a-it small .bad,#wos .a-pr .bad,#wos .a-dl .bad,#wos .a-n .bad{color:#b3261e}#wos .a-pr .ok{color:#2f7a43}

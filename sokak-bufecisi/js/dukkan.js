@@ -7,17 +7,22 @@ import { buildShow, buildTill } from './kiosk.js';
 import { esnafRaf } from './esya.js';
 import { buildTable } from './masa.js';
 
+/* reyon etiketi: günün fiyatı ve dünkü normale göre farkı */
+function etiket(c, ad, alt, fark) { c.fillStyle = '#fffaf0'; c.fillRect(0, 0, 384, 152); c.strokeStyle = '#a81f1c'; c.lineWidth = 7; c.strokeRect(5, 5, 374, 142); c.textAlign = 'center'; c.fillStyle = '#2a1710'; c.font = '800 44px "Baloo 2",sans-serif'; c.fillText(ad, 192, 58, 350); c.fillStyle = '#a81f1c'; c.font = '800 48px "Baloo 2",sans-serif'; if (fark) { c.fillText(alt, 160, 118, 270); c.fillStyle = fark > 0 ? '#a81f1c' : '#2f7a43'; c.beginPath(); const y = fark > 0 ? 1 : -1; c.moveTo(338, 101 - 15 * y); c.lineTo(356, 101 + 13 * y); c.lineTo(320, 101 + 13 * y); c.fill(); } else c.fillText(alt, 192, 118, 350); }
+
 export class Stores {
   constructor(scene, world, K) {
-    this.rooms = world.rooms; this.in = null; this.K = K;
+    this.et = []; this.ek = ''; this.rooms = world.rooms; this.in = null; this.K = K;
     for (const r of this.rooms) {
       const g = (r.g = new THREE.Group()); g.position.set(r.ox, 0, r.oz); g.rotation.y = r.r * Math.PI / 2; r.stand = [];
       if (r.id !== 'spot') SHOPS[r.id].sells.forEach((id, i) => { const b = r.bays[i], q = new THREE.Group(), G = GOODS[id]; q.position.set(b.x, .78, b.z); q.rotation.y = b.r * Math.PI / 2; const s = buildShow(id, K); s.position.z = .3; q.add(s);
-        const m = new THREE.Mesh(new THREE.PlaneGeometry(.86, .34), new THREE.MeshStandardMaterial({ roughness: .8, emissive: 0x2a2a2a, map: canvasTex(384, 152, (c) => { c.fillStyle = '#fffaf0'; c.fillRect(0, 0, 384, 152); c.strokeStyle = '#a81f1c'; c.lineWidth = 7; c.strokeRect(5, 5, 374, 142); c.textAlign = 'center'; c.fillStyle = '#2a1710'; c.font = '800 44px "Baloo 2",sans-serif'; c.fillText(G ? G.name : EQ[id].name, 192, 58, 350); c.fillStyle = '#a81f1c'; c.font = '800 48px "Baloo 2",sans-serif'; c.fillText(G ? `${BOX} adet · ₺${G.u * BOX}` : '₺' + EQ[id].price, 192, 118, 350); }) })); m.position.set(0, -.33, .553); q.add(m); g.add(q);
+        const m = new THREE.Mesh(new THREE.PlaneGeometry(.86, .34), new THREE.MeshStandardMaterial({ roughness: .8, emissive: 0x2a2a2a, map: canvasTex(384, 152, (c) => etiket(c, G ? G.name : EQ[id].name, G ? `${BOX} adet · ₺${G.u * BOX}` : '₺' + EQ[id].price)) })); if (G) this.et.push([id, m.material.map]); m.position.set(0, -.33, .553); q.add(m); g.add(q);
         g.updateMatrixWorld(true); r.stand.push({ id, p: q.localToWorld(new THREE.Vector3(0, .1, .3)) }); });
       const rf = esnafRaf(r.id, r.raf[1]); rf.position.set(r.raf[0], .16, r.raf[2]); g.add(rf); r.rf = rf; const t = buildTill(); t.position.set(...r.tl); t.rotation.y = Math.PI / 2; g.add(t); g.traverse((o) => { o.castShadow = false; o.updateMatrix(); o.matrixAutoUpdate = false; }); g.visible = false; scene.add(g);
     }
   }
+  /* anahtar değişince (yeni gün, kampanya, beceri) koli etiketleri yeniden yazılır. f(id): [koli fiyatı, piyasa çarpanı] */
+  fiyat(key, f) { if (key === this.ek) return; this.ek = key; for (const [id, t] of this.et) { const [p, k] = f(id); etiket(t.image.getContext('2d'), GOODS[id].name, `${BOX} adet · ₺${p}`, k > 1.04 ? 1 : k < .96 ? -1 : 0); t.needsUpdate = true; } }
   /* 2. Elci'nin günlük malı: etikette fiyat ve kondisyon yazar; satılan ya da kucağa alınan eksilir */
   spot(L) {
     const r = this.rooms.find((q) => q.id === 'spot'); if (!r) return; for (const o of r.dyn || []) { o.traverse((m) => { if (m.userData.et) { m.geometry.dispose(); m.material.map.dispose(); m.material.dispose(); } }); o.removeFromParent(); } r.dyn = []; r.stand = [];

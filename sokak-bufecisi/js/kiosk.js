@@ -9,7 +9,7 @@ import { buildEkler } from './ekler.js';
 import { buildIstasyon } from './istasyon.js';
 import { buildIng, buildToast, buildDrink, buildRoll, ekmekParca, dolgu } from './yemek.js';
 import { tostMakinesi, izgaraGovde, fritozGovde, sepet, kasaModeli, sosSise, sosKapak, kavanoz } from './esya.js';
-export { buildIng, buildToast, buildDrink };
+export { buildIng, buildToast, buildDrink, fuse };
 
 export const KZ = 11.4; // büfe merkezi (z); müşteri kuzeyde (−z), usta güneyde (+z)
 export const SIVA = [0xd8c4a8, 0xbfc6b8, 0xd2a890]; // büfelerin üstündeki apartmanların sıvası (sıra: SITES)

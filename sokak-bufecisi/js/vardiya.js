@@ -1,6 +1,7 @@
 /* Vardiya: günün havası ve mahalle olayları, müşteri kişilikleri, hijyen, şikâyet ve kapanış raporu.
    Üstteki kurallar yalnız gün numarasına bakar (aynı gün hep aynı hava ve olay); alttaki `createVardiya` oyuna `g` ile bağlanır. */
 import * as BZ from './biz.js';
+import * as PZ from './pazar.js';
 import { disari } from './ust.js';
 const pick = (a) => a[Math.floor(Math.random() * a.length)], cl = (v, a, b) => Math.max(a, Math.min(b, v)), rnd = (a, b) => a + Math.random() * (b - a);
 const zar = (d, k) => { const x = Math.sin(d * 12.9898 + k * 78.233) * 43758.5453; return x - Math.floor(x); };
@@ -28,11 +29,11 @@ export const TIP = {
   ogrenci: { n: 'Geç kalan öğrenci', k: ['ogrenci', 'kiz', 'genc', 'sarisin'], w: 17, sab: .8, bah: .5, kart: .7, gel: ['Ders başladı bile, ucuzundan bir şey!', 'Hoca yoklama alacak, çabuk olsun abi!'], soy: ['Abi dersi kaçırdım ya!', 'Otobüs kaçıyor!'], git: ['Boş ver, kantinden yerim!', 'Geç kaldım, kaçtım!'], iyi: ['Yetişirim bununla, eyvallah!', 'Efsane abi!'] },
   grup: { n: 'Arkadaş grubu', k: ['ogrenci', 'kiz', 'isci', 'kadin', 'esnaf', 'genc', 'sarisin'], w: 11, sab: 1.25, bah: 1.25, kart: .5, ses: 1, gel: ['Kalabalığız usta, hepsi birlikte çıksın!', 'Hepimiz açız, donat!'], soy: ['Heyy, masayı mı yiyelim?', 'Usta bizi unuttun galiba!'], git: ['Kalkın çocuklar, başka yere gidiyoruz!', 'Kaç kişiyiz, hepimiz gidiyoruz!'], iyi: ['Çok güldük, çok yedik!', 'Haftaya yine buradayız!'] },
 };
-const NED = { bekleme: 'Uzun bekleme', hijyen: 'Kirli tezgâh ya da masa', fiyat: 'Fiyatların yazmaması', yanik: 'Yanık ürün verilmesi', sunum: 'Özensiz sunum', hava: 'Sıcak ya da havasız salon' };
-const YOR = { hijyen: ['Tezgâh kirliydi, çöp taşmıştı.', 'Masalar silinmemiş, iştahım kaçtı.'], fiyat: ['Ürünlerin fiyatı yazmıyor, hesapta sürpriz oldu.'], yanik: ['Yanmış ürünü vermeye kalktılar!'], sunum: ['Tadı fena değil ama sunum özensiz.'], hava: ['Salon havasızdı, üstüm başım koktu.'] };
+const NED = { bekleme: 'Uzun bekleme', hijyen: 'Kirli tezgâh ya da masa', fiyat: 'Fiyatların yazmaması', yanik: 'Yanık ürün verilmesi', sunum: 'Özensiz sunum', hava: 'Sıcak ya da havasız salon', pahali: 'Yüksek fiyat', hasere: 'Dükkânda fare ya da böcek' };
+const YOR = { hijyen: ['Tezgâh kirliydi, çöp taşmıştı.', 'Masalar silinmemiş, iştahım kaçtı.'], fiyat: ['Ürünlerin fiyatı yazmıyor, hesapta sürpriz oldu.'], yanik: ['Yanmış ürünü vermeye kalktılar!'], sunum: ['Tadı fena değil ama sunum özensiz.'], hava: ['Salon havasızdı, üstüm başım koktu.'], pahali: ['Bu porsiyona bu fiyat çok fazla.', 'Pahalı buldum, karşı sokakta yarı fiyatı.'], hasere: ['Mutfakta fare gördüm, bir daha gelmem!', 'Tezgâhın altında böcek geziyordu.'] };
 export const sadik = (e) => { const o = {}; for (const k in TIP) o[k] = e && Number.isFinite(e[k]) ? cl(e[k], 0, 1) : .5; return o; }, temizlik = (e) => { const o = {}; for (const k of ['cop', 'bul', 'tez']) o[k] = e && Number.isFinite(e[k]) ? cl(e[k], 0, 40) : 0; return o; };
 /* hijyen puanı: çöp, bulaşık, tezgâh kiri, silinmemiş masa ve bekleyen yanık ürün düşürür */
-export const hijyen = (S, yanik = 0) => { const k = S.kir; return Math.round(cl(100 - Math.min(35, Math.max(0, k.cop - 5) * 4) - Math.min(30, Math.max(0, k.bul - 5) * 3.5) - Math.min(35, Math.max(0, k.tez - 5) * 5) - Math.min(30, S.tabs.filter((t) => t.d).length * 6) - Math.min(24, (S.lek || []).length * 6) - Math.min(20, yanik * 6), 0, 100)); };
+export const hijyen = (S, yanik = 0) => { const k = S.kir; return Math.round(cl(100 - Math.min(35, Math.max(0, k.cop - 5) * 4) - Math.min(30, Math.max(0, k.bul - 5) * 3.5) - Math.min(35, Math.max(0, k.tez - 5) * 5) - Math.min(30, S.tabs.filter((t) => t.d).length * 6) - Math.min(24, (S.lek || []).length * 6) - Math.min(20, yanik * 6) - (S.hsr ? Math.min(45, S.hsr.f * 14 + S.hsr.b * 3) : 0), 0, 100)); };
 
 export function createVardiya(g) {
   const S = () => g.S(), R = () => g.run(), look = (k) => S().look[k] || 0; let bal = [], teftis = null, dumT = 0, uyar = 0, kart = null, elk0 = true, pt = 0;
@@ -53,8 +54,10 @@ export function createVardiya(g) {
   /* tezgâha ya da masaya vardığı an: temizliğe ve etikete bakar. false: siparişten vazgeçer */
   function geldi(c) {
     const h = puan(), sec = c.tip === 'gurme'; if (h < (sec ? 58 : 38) && Math.random() < (sec ? .7 : .45)) { c.ned = 'hijyen'; soyle(c.p, pick(['Burası çok kirli, vazgeçtim.', 'Şu çöpe bak, burada yenmez!']), 1); return false; }
+    { const q = S().hsr; if (q.f + q.b && Math.random() < Math.min(.4, q.f * .12 + q.b * .025)) { c.ned = 'hasere'; soyle(c.p, q.f ? pick(['Aaa, fare! Ben kaçtım!', 'Şurada fare koştu, burada yemem!']) : pick(['Tezgâhta böcek var, vazgeçtim!', 'O kıpırdayan böcek mi? Kalsın!']), 1); return false; } }
+    const f = PZ.bakis(S(), c); if (f > 1) { c.ned = 'pahali'; soyle(c.p, pick(['Bu fiyata mı? Kalsın usta.', 'Ooo, el yakıyor! Başka yere bakayım.', 'Bir öğün için çok pahalı, vazgeçtim.']), 1); return false; }
     if (!look('tag') && (sec || c.tip === 'ogrenci') && Math.random() < .5) { c.adj -= .12; c.kus = 'fiyat'; soyle(c.p, pick(['Fiyatlar neden yazmıyor?', 'Ne kadar tutacak, bilelim de.'])); }
-    else if (c.masa && g.konfor(c) < .7) { c.adj -= .12; c.kus = 'hava'; soyle(c.p, pick(['İçerisi çok havasız usta, bir pencere açsan?', 'Burası hamam gibi olmuş.', 'Yanık kokusu sinmiş buraya.'])); } else if (h < 60) { c.adj -= .1; c.kus = 'hijyen'; soyle(c.p, pick(['Tezgâhı bir silseniz iyi olur.', 'Biraz temizlik şart.'])); } else if (g.yagis() > .4 && Math.random() < .25) soyle(c.p, 'Sırılsıklam oldum, içerisi iyi geldi.'); else if (c.masa) soyle(c.p, c.say); return true;
+    else if (c.masa && g.konfor(c) < .7) { c.adj -= .12; c.kus = 'hava'; soyle(c.p, pick(['İçerisi çok havasız usta, bir pencere açsan?', 'Burası hamam gibi olmuş.', 'Yanık kokusu sinmiş buraya.'])); } else if (h < 60) { c.adj -= .1; c.kus = 'hijyen'; soyle(c.p, pick(['Tezgâhı bir silseniz iyi olur.', 'Biraz temizlik şart.'])); } else if (f > 0) { c.adj -= .1; c.kus = 'pahali'; soyle(c.p, pick(['Fiyatlar biraz yükselmiş usta.', 'Eskiden daha ucuzdu bu.'])); } else if (f < 0) { c.adj += .06; if (Math.random() < .35) soyle(c.p, pick(['Fiyatlar çok uygun, eline sağlık!', 'Bu fiyata bulunmaz.'])); else if (c.masa) soyle(c.p, c.say); } else if (g.yagis() > .4 && Math.random() < .25) soyle(c.p, 'Sırılsıklam oldum, içerisi iyi geldi.'); else if (c.masa) soyle(c.p, c.say); return true;
   }
   /* beklerken her adımda: sabır çarpanı döner, eşiklerde söylenir */
   function bekle(c, dt, f) {
@@ -67,7 +70,7 @@ export function createVardiya(g) {
   function memnun(c, f) { const u = c.tip === 'gurme' ? 2 : 1, h = puan(); return cl(f + .04 + (c.adj || 0) + ((look('vit') ? .06 : 0) + (look('sun') ? .04 : 0) - (!look('vit') && !look('sun') && u > 1 ? .08 : 0)) * u + (h < 80 ? (h - 80) / 220 * u : .03) - (c.yanik ? .25 : 0) - (S().raf < 40 ? .05 : 0) + (S().look.sus ? .03 : 0) - (c.masa ? (1 - g.konfor(c)) * .2 : 0), .05, 1); }
   function odedi(c, m) {
     const s = S(), T = TIP[c.tip] || TIP.normal; sad(c, m > .6 ? .012 : m < .35 ? -.04 : 0); const h = puan(); let k = c.yanik ? 'yanik' : h < 60 ? 'hijyen' : c.kus || (m < .45 ? 'bekleme' : c.tip === 'gurme' && !look('vit') && !look('sun') ? 'sunum' : ''); if (k && m < .75) sikayet(k); else k = '';
-    if (Math.random() < (k === 'hijyen' ? .55 : .38)) { let y = m > .62 ? 5 : m > .42 ? 4 : m > .25 ? 3 : 2; if (k === 'hijyen' || k === 'yanik') y = Math.min(y, h < 45 ? 2 : 3); else if (k === 'fiyat' || k === 'sunum') y = Math.min(y, 4); BZ.addReview(s, y, y < 5 && YOR[k] ? pick(YOR[k]) : undefined); }
+    if (Math.random() < (k === 'hijyen' ? .55 : .38)) { let y = m > .62 ? 5 : m > .42 ? 4 : m > .25 ? 3 : 2; if (k === 'hijyen' || k === 'yanik') y = Math.min(y, h < 45 ? 2 : 3); else if (k === 'fiyat' || k === 'sunum' || k === 'pahali') y = Math.min(y, 4); BZ.addReview(s, y, y < 5 && YOR[k] ? pick(YOR[k]) : undefined); }
     return { kart: elektrik() && Math.random() < T.kart, iyi: pick(T.iyi) };
   }
   /* yanık ürün: geri çevrilir, sabır ve memnuniyet düşer */
@@ -85,7 +88,7 @@ export function createVardiya(g) {
   function denetle(dt) {
     const s = S(), r = R(), a = olaySaat(s.day); if (r.den) return; if (!teftis) { if (s.h < a || !r.open) return; teftis = { p: g.kisi('isadami', { top: '#33415a' }, -2.32), t: 0, a: 0 }; g.msg('Belediye denetçisi geliyor.'); return; }
     const p = teftis.p; if (!teftis.a) { if (g.yuru(p, -2.32, -1.25, 1.7, dt)) { teftis.a = 1; soyle(p, 'Kolay gelsin, hijyen denetimi.'); p.mode = 'phone'; } return; } p.speed = 0; g.don(p, dt); teftis.t += dt; if (teftis.t < 6) return;
-    r.den = 1; const h = puan(); if (h >= 75) { s.money += 60; soyle(p, `Puanınız ${h}. Örnek dükkân!`); BZ.addReview(s, 5, 'Belediye hijyen denetiminden tam not aldı.'); g.msg('Denetimden geçtin: +₺60 temizlik ödülü.'); } else if (h >= 50) { soyle(p, `Puanınız ${h}. Bu seferlik uyarı.`); g.msg('Denetim uyarısı: hijyeni 75’in üstünde tut.'); } else { s.money -= 120; s.fin.fatura += 120; sikayet('hijyen'); soyle(p, `Puanınız ${h}. Ceza yazıyorum!`, 1); BZ.addReview(s, 1, 'Belediye denetiminde hijyen cezası aldı.'); g.msg('Hijyen cezası: −₺120.'); } g.hud(); p.mode = 'stand'; g.birak(p); teftis = null;
+    r.den = 1; const q = s.hsr, h = Math.min(puan(), q.f ? 49 : q.b ? 74 : 100); if (q.f + q.b) soyle(p, q.f ? 'Mutfakta fare var!' : 'Mutfakta böcek var!', 1); if (h >= 75) { s.money += 60; soyle(p, `Puanınız ${h}. Örnek dükkân!`); BZ.addReview(s, 5, 'Belediye hijyen denetiminden tam not aldı.'); g.msg('Denetimden geçtin: +₺60 temizlik ödülü.'); } else if (h >= 50) { soyle(p, `Puanınız ${h}. Bu seferlik uyarı.`); g.msg('Denetim uyarısı: hijyeni 75’in üstünde tut.'); } else { s.money -= 120; s.fin.fatura += 120; sikayet('hijyen'); soyle(p, `Puanınız ${h}. Ceza yazıyorum!`, 1); BZ.addReview(s, 1, 'Belediye denetiminde hijyen cezası aldı.'); g.msg('Hijyen cezası: −₺120.'); } g.hud(); p.mode = 'stand'; g.birak(p); teftis = null;
   }
   function tick(dt) {
     const r = R(), s = S(), o = olay(s.day), a = olaySaat(s.day); if (!r) return; if (pt < 1e8 && (pt -= dt) <= 0 && kart) kartKapa();
@@ -93,7 +96,7 @@ export function createVardiya(g) {
     if (jenCalis()) { if (!r.jy) { r.jy = 1; s.money -= 15; s.fin.fatura += 15; g.jenSes(); if (!r.sig) g.msg('Elektrik gitti, jeneratör devraldı. Yakıt: −₺15.'); g.hud(); } } else r.jy = 0;
     if (e !== elk0) { elk0 = e; g.isik(); g.msg(e ? 'Elektrik geldi.' : r.sig ? 'Yüklenince sigorta attı! Mutfağın arka duvarındaki sigortayı kaldır.' : 'Elektrik kesildi! Izgara tüple çalışır, soğuk içecek satılır.'); }
     if (o === 'kesinti' && !r.jen && !s.owned.jenerator) { if (s.h > a - .5 && s.h < a + KESINTI) kartAc(e ? 'k0' : 'k1', e ? `Elektrik ${clk(a)} civarı kesilecek.` : 'Elektrik kesik. Tost, fritöz, POS durdu.', `Jeneratör: ₺${JEN}`, jenerator); else if (kart === 'k1' || kart === 'k0') kartKapa(); }
-    if (o === 'denetim') { if (!r.den && s.h > a - .75 && s.h < a) kartAc('d0', `${clk(a)} civarı denetim var. Hijyen şu an %${puan()}. Çöpü, bulaşığı ve masaları temizle.`); denetle(dt); }
+    if (o === 'denetim') { if (!r.den && s.h > a - .75 && s.h < a) kartAc('d0', `${clk(a)} civarı denetim var. Hijyen şu an %${puan()}. ${s.hsr.f + s.hsr.b ? 'Mutfaktaki haşereyi yok et.' : 'Çöpü, bulaşığı ve masaları temizle.'}`); denetle(dt); }
     dumT = yanan() ? dumT + dt : 0; if (dumT > 5 && uyar < 2) { uyar = 2; g.warn('Duman çıkıyor! Yananı hemen at, müşteriler rahatsız oluyor.'); } if (!yanan() && uyar === 2) uyar = 0;
     if (!uyar && enKirli(11)) { uyar = 1; g.msg({ cop: 'Çöp kovası taştı, boşalt.', bul: 'Bulaşık birikti, yıka.', tez: 'Tezgâh kirlendi, sil.' }[enKirli(11)] + ' Hijyen: %' + puan()); }
   }
