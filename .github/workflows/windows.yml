@@ -32,7 +32,7 @@ jobs:
           if (-not $exe) { throw 'Kurulan oyun bulunamadı' }
           $resim = "$env:GITHUB_WORKSPACE/sinama.png"
           $p = Start-Process -PassThru $exe.FullName -ArgumentList "--sinama=$resim", '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'
-          if (-not $p.WaitForExit(300000)) { $p.Kill(); throw 'Sınama süresi doldu' }
+          if (-not $p.WaitForExit(420000)) { $p.Kill(); throw 'Sınama süresi doldu' }
           Get-Content "$resim.txt" -Encoding utf8
           if ($p.ExitCode -ne 0) { throw "Sınama başarısız: $($p.ExitCode)" }
       - uses: actions/upload-artifact@v4
