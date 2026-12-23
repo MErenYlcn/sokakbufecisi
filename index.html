@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Sokak Büfecisi</title>
-<meta name="description" content="Kendi büfeni açıp mahalleyi doyurduğun 3D işletme oyunu. Android, Windows ve Linux için ücretsiz indir.">
+<meta name="description" content="Kendi büfeni açıp mahalleyi doyurduğun 3D işletme oyunu. Android, Windows, Mac ve Linux için ücretsiz indir.">
 <meta name="theme-color" content="#2b1a55">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="tr_TR">
 <meta property="og:title" content="Sokak Büfecisi">
-<meta property="og:description" content="Kendi büfeni açıp mahalleyi doyurduğun 3D işletme oyunu. Android, Windows ve Linux için ücretsiz.">
+<meta property="og:description" content="Kendi büfeni açıp mahalleyi doyurduğun 3D işletme oyunu. Android, Windows, Mac ve Linux için ücretsiz.">
 <meta property="og:url" content="https://merenylcn.github.io/sokakbufecisi/">
 <meta property="og:image" content="https://merenylcn.github.io/sokakbufecisi/site/paylasim.jpg">
 <meta name="twitter:card" content="summary_large_image">
@@ -39,11 +39,14 @@
       <a class="levha" id="i-windows" href="https://github.com/MErenYlcn/sokakbufecisi/releases/latest/download/Sokak-Bufecisi-Kurulum.exe">
         <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M6 12l15-2.200V23H6zM24 9.400L42 7v16H24zM6 26h15v13.200L6 37zM24 26h18v16l-18-2.500z"/></svg>
         <b>Windows için indir</b><span>EXE, <!--exe-->135 MB<!--/exe--></span></a>
+      <a class="levha" id="i-mac" href="https://github.com/MErenYlcn/sokakbufecisi/releases/latest/download/Sokak-Bufecisi-Mac.dmg">
+        <svg viewBox="0 0 48 48" aria-hidden="true"><rect x="9" y="9" width="30" height="21" rx="3"/><rect class="g" x="12.500" y="12.500" width="23" height="14" rx="1"/><path d="M4 33h40v2a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4z"/></svg>
+        <b>Mac için indir</b><span>DMG, 229 MB</span></a>
       <a class="levha" id="i-linux" href="https://github.com/MErenYlcn/sokakbufecisi/releases/latest/download/Sokak-Bufecisi-Linux.AppImage">
         <svg viewBox="0 0 48 48" aria-hidden="true"><rect x="5" y="8" width="38" height="32" rx="4"/><path class="k" d="M12 17l7 6-7 6M23 30h11"/></svg>
         <b>Linux için indir</b><span>AppImage, 121 MB</span></a>
     </div>
-    <p class="kucuk">Ücretsiz, reklamsız, internetsiz oynanır. iPhone'da, Mac'te veya kurmadan denemek istersen <a href="sokak-bufecisi/">tarayıcıda oyna</a>.</p>
+    <p class="kucuk">Ücretsiz, reklamsız, internetsiz oynanır. iPhone'da veya kurmadan denemek istersen <a href="sokak-bufecisi/">tarayıcıda oyna</a>.</p>
   </div>
 </section>
 
@@ -94,6 +97,7 @@
     <div class="iki">
       <div><h3>Android</h3><ol><li>APK dosyasını indir, bildirimden aç.</li><li>Telefon sorarsa tarayıcına "bilinmeyen uygulama yükleme" izni ver.</li><li>Yükle'ye bas.</li></ol><p>Oyun henüz Play Store'da olmadığı için Play Protect uyarı gösterebilir. "Diğer ayrıntılar" altından kurulumu sürdürebilirsin.</p><p class="ger">Android 8.0 ve üstü</p></div>
       <div><h3>Windows</h3><ol><li>Kurulum dosyasını indir ve çift tıkla.</li><li>Mavi SmartScreen penceresi çıkarsa "Ek bilgi", sonra "Yine de çalıştır" de.</li><li>Oyun kendiliğinden kurulur ve masaüstüne kısayol gelir.</li></ol><p>Uyarının sebebi, dosyada ücretli yayıncı imzası bulunmaması. Oyunun kaynak kodunun tamamı <a href="https://github.com/MErenYlcn/sokakbufecisi">GitHub'da</a> açık.</p><p class="ger">Windows 10 veya 11, 64 bit</p></div>
+      <div><h3>Mac</h3><ol><li>DMG dosyasını aç, oyunu Applications klasörüne sürükle.</li><li>İlk açılışta Mac engellerse Sistem Ayarları, Gizlilik ve Güvenlik bölümünde "Yine de Aç" de.</li></ol><p>Engelin sebebi, oyunda ücretli Apple geliştirici imzası bulunmaması.</p><p class="ger">macOS 13 ve üstü, Intel ve Apple işlemci</p></div>
       <div><h3>Linux</h3><ol><li>AppImage dosyasını indir.</li><li>Dosya özelliklerinden "program olarak çalıştır" iznini ver.</li><li>Çift tıkla, kurulum gerekmez.</li></ol><p>Ubuntu'da açılmazsa <code>libfuse2</code> paketini kur.</p><p class="ger">64 bit (x86-64)</p></div>
     </div></div>
 </section>
@@ -104,7 +108,7 @@
 <dialog id="buyut" aria-label="Büyük görüntü"><button aria-label="Kapat">Kapat</button><img alt=""></dialog>
 <script>
 {
-  const u = navigator.userAgent, k = /Android/i.test(u) ? 'android' : /Windows/i.test(u) ? 'windows' : /iPhone|iPad/i.test(u) || navigator.maxTouchPoints > 1 ? '' : /Linux/i.test(u) ? 'linux' : '';
+  const u = navigator.userAgent, k = /Android/i.test(u) ? 'android' : /Windows/i.test(u) ? 'windows' : /iPhone|iPad/i.test(u) || navigator.maxTouchPoints > 1 ? '' : /Mac/i.test(u) ? 'mac' : /Linux/i.test(u) ? 'linux' : '';
   if (k) { const e = document.getElementById('i-' + k); e.classList.add('sen'); e.parentElement.prepend(e); } // ziyaretçinin sistemi başa gelir
   const d = document.getElementById('buyut'), im = d.querySelector('img');
   document.querySelector('.galeri').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; const q = b.querySelector('img'); im.src = q.src; im.alt = q.alt; d.showModal(); });

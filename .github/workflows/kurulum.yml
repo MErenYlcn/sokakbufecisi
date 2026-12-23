@@ -5,10 +5,6 @@ on:
   push:
     tags: ['v*']
   workflow_dispatch:
-    inputs:
-      sistem:
-        description: Yalnız bu sistem (boşsa hepsi)
-        default: ''
 
 permissions:
   contents: write
@@ -33,10 +29,7 @@ jobs:
       - name: Derle
         working-directory: pc
         shell: bash
-        env:
-          SEC: ${{ inputs.sistem }}
         run: |
-          [ -z "$SEC" ] || [ "$SEC" = "${{ matrix.sistem }}" ] || { echo 'bu sistem seçilmedi'; exit 1; }
           npm ci --no-audit --no-fund
           npm run ${{ matrix.betik }} -- --publish never
           ls -l dist/${{ matrix.dosya }}
