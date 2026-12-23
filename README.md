@@ -5,7 +5,7 @@ Yatay ekranda, birinci şahıs gözünden oynanan 3D büfe işletme oyunu (Three
 ![Mahalle](magaza/ekran/8-mahalle.png)
 ![Büfe](magaza/ekran/2-bufe.png)
 
-**İndir:** [Android (APK)](https://github.com/MErenYlcn/sokakbufecisi/releases/latest/download/Sokak-Bufecisi.apk) · [Windows (EXE)](https://github.com/MErenYlcn/sokakbufecisi/releases/latest/download/Sokak-Bufecisi-Kurulum.exe)
+**İndir:** [Android (APK)](https://github.com/MErenYlcn/sokakbufecisi/raw/main/site/Sokak-Bufecisi.apk) · [Windows (EXE)](https://github.com/MErenYlcn/sokakbufecisi/releases/latest/download/Sokak-Bufecisi-Kurulum.exe)
 
 | Klasör | İçerik |
 |---|---|

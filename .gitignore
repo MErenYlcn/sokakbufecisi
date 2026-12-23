@@ -13,3 +13,4 @@ android/app/src/main/assets/
 *.apk
 *.aab
 pc/dist/
+!site/Sokak-Bufecisi.apk
