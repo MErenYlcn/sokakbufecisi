@@ -47,6 +47,10 @@ DÜKKÂN BİLGİSAYARI
 
 Önlüğünü tak, tezgâhı aç. Mahalle acıktı!
 
+SÜRÜM NOTU (2.1)
+• Fare bağlı cihazlarda tıklayarak oynama: dolap aç, ürün al, pişir.
+• Küçük düzeltmeler.
+
 SÜRÜM NOTU (2.0)
 • Usta'nın evi baştan döşendi: yatak odası, mutfak, salon ve banyo.
 • Yeni ağaçlar, çiçekler ve saksılar.

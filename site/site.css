@@ -1,0 +1,79 @@
+@font-face{font-family:"Baloo 2";font-weight:800;font-display:swap;src:url(baloo-2-latin-ext-800-normal.woff2) format("woff2");unicode-range:U+0100-02BA,U+1E00-1E9F,U+20A0-20C0}
+@font-face{font-family:"Baloo 2";font-weight:800;font-display:swap;src:url(baloo-2-latin-800-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+2000-206F}
+@font-face{font-family:Nunito;font-weight:600;font-display:swap;src:url(nunito-latin-ext-600-normal.woff2) format("woff2");unicode-range:U+0100-02BA,U+1E00-1E9F,U+20A0-20C0}
+@font-face{font-family:Nunito;font-weight:600;font-display:swap;src:url(nunito-latin-600-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+2000-206F}
+@font-face{font-family:Nunito;font-weight:800;font-display:swap;src:url(nunito-latin-ext-800-normal.woff2) format("woff2");unicode-range:U+0100-02BA,U+1E00-1E9F,U+20A0-20C0}
+@font-face{font-family:Nunito;font-weight:800;font-display:swap;src:url(nunito-latin-800-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+2000-206F}
+:root{color-scheme:light;--gece:#2b1a55;--koyu:#3a0f12;--kir:#c3271f;--bor:#8f1a17;--krem:#fff3dc;--ink:#34140f;--san:#ffcf4d}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:20px}
+body{margin:0;background:var(--krem);color:var(--ink);font:600 17px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+img{max-width:100%;display:block;height:auto}
+h1,h2,h3{font-family:"Baloo 2",Nunito,system-ui,sans-serif;font-weight:800;line-height:1.05;margin:0;text-wrap:balance}
+h1{font-size:clamp(32px,4.2vw,52px)}h2{font-size:clamp(30px,3.6vw,46px)}h3{font-size:26px}
+p{margin:0;max-width:62ch;text-wrap:pretty}
+a{color:inherit;text-underline-offset:3px}
+:focus-visible{outline:3px solid var(--san);outline-offset:3px;border-radius:6px}
+.ic{max-width:1200px;margin:auto;padding-inline:max(5vw,18px)}
+.atla{position:absolute;left:-999px;background:var(--san);padding:12px 18px;z-index:9}.atla:focus{left:12px;top:12px}
+
+.kapak{position:relative;background:#29194f}
+.resim{width:100%;height:min(66vh,45vw);min-height:330px;object-fit:cover;object-position:50% 46%}
+nav{position:absolute;inset:0 0 auto;z-index:2;display:flex;align-items:center;gap:6px;padding:12px max(3vw,14px);color:#fff}
+nav a{padding:10px 14px;border-radius:10px;text-decoration:none;font-weight:800;text-shadow:0 1px 4px #000a}
+nav a:hover{background:#0005}
+nav .logo{display:flex;align-items:center;gap:10px;margin-right:auto;padding:4px;font:800 21px "Baloo 2",sans-serif}.logo img{border-radius:10px}
+nav .nav-in{background:var(--krem);color:var(--bor);text-shadow:none}nav .nav-in:hover{background:#fff}
+
+.tezgah{position:relative;background:var(--kir);color:var(--krem);border-top:18px solid var(--krem);box-shadow:0 -5px 0 var(--koyu),inset 0 5px 0 var(--koyu)}
+.tezgah .ic{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:18px 44px;align-items:center;padding-block:34px 40px}
+.soz p{margin-top:12px}
+.levhalar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.levha{display:grid;grid-template-columns:52px minmax(0,1fr);column-gap:14px;align-items:center;padding:20px 18px;background:var(--krem);color:var(--bor);border:4px solid var(--koyu);border-radius:14px;box-shadow:0 6px 0 var(--koyu);text-decoration:none;transition:transform .12s,box-shadow .12s}
+.levha svg{width:52px;grid-row:1/3;fill:var(--kir)}.levha .c{fill:none;stroke:var(--kir);stroke-width:2.6;stroke-linecap:round}.levha .g{fill:var(--krem)}
+.levha b{font:800 23px/1.05 "Baloo 2",sans-serif}.levha span{color:#6b3a30;font-size:15px}
+.levha:hover{transform:translateY(-2px);box-shadow:0 8px 0 var(--koyu)}.levha:active{transform:translateY(5px);box-shadow:0 1px 0 var(--koyu)}
+.levha.sen{background:var(--san)}.levha.sen .g{fill:var(--san)}
+.kucuk{grid-column:1/-1;font-size:16px;max-width:none}
+
+.oyun{padding-block:clamp(44px,6vw,84px);display:grid;gap:clamp(40px,6vw,88px)}
+article{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);align-items:center;gap:clamp(20px,4vw,60px);padding-right:max(5vw,18px)}
+article:nth-child(even){grid-template-columns:minmax(0,1fr) minmax(0,1.75fr);padding:0 0 0 max(5vw,18px)}
+article:nth-child(even) img{order:2;border-radius:18px 0 0 18px}
+article img{width:100%;border-radius:0 18px 18px 0}
+article h2{color:var(--bor)}article p{margin-top:14px}
+
+.olay{position:relative;background:var(--gece);color:#fff;padding-block:0 clamp(44px,6vw,76px)}
+.olay::before,.kontrol::before{content:"";display:block;height:46px;margin-bottom:clamp(36px,5vw,60px);background:radial-gradient(circle at 24px 22px,var(--kir) 23px,#0000 24px) 0 0/96px 46px repeat-x,radial-gradient(circle at 72px 22px,#fff 23px,#0000 24px) 0 0/96px 46px repeat-x,repeating-linear-gradient(90deg,var(--kir) 0 48px,#fff 48px 96px) 0 0/100% 22px no-repeat}
+.olay ul{list-style:none;margin:30px 0 0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:28px}
+.olay b{display:block;font:800 24px/1.1 "Baloo 2",sans-serif;color:var(--san);margin-bottom:6px}
+
+.galeri{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;background:var(--gece);padding-bottom:6px}
+.galeri button{grid-column:span 2;padding:0;border:0;background:none;cursor:zoom-in;overflow:hidden}
+.galeri button:nth-child(-n+2){grid-column:span 3}
+.galeri img{width:100%;height:100%;aspect-ratio:16/9;object-fit:cover;transition:transform .3s}.galeri button:hover img{transform:scale(1.03)}
+.galeri button:focus-visible{outline-offset:-5px}
+
+.kontrol{background:var(--kir);color:var(--krem);padding-bottom:clamp(44px,6vw,76px)}
+.kontrol::before{background:radial-gradient(circle at 24px 22px,var(--gece) 23px,#0000 24px) 0 0/96px 46px repeat-x,radial-gradient(circle at 72px 22px,var(--krem) 23px,#0000 24px) 0 0/96px 46px repeat-x,repeating-linear-gradient(90deg,var(--gece) 0 48px,var(--krem) 48px 96px) 0 0/100% 22px no-repeat}
+.iki{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:36px clamp(28px,6vw,90px);margin-top:28px}
+dl{margin:14px 0 0}dl div{display:grid;grid-template-columns:172px minmax(0,1fr);gap:14px;align-items:center;padding:9px 0;border-bottom:1px solid #fff3}
+dt{display:flex;flex-wrap:wrap;gap:5px}dd{margin:0}.kontrol .iki p{margin-top:16px}
+kbd{font:800 15px/1 Nunito,sans-serif;background:var(--krem);color:var(--koyu);padding:8px 10px;border-radius:7px;box-shadow:0 3px 0 var(--koyu)}
+
+.kurulum{padding-block:clamp(44px,6vw,84px)}.kurulum h2,.kurulum h3{color:var(--bor)}
+ol{margin:14px 0;padding-left:1.3em}li::marker{font-weight:800;color:var(--kir)}ol li{padding:4px 0 4px 4px}
+.ger{margin-top:14px;font-weight:800}
+footer{background:var(--gece);color:#fff;padding-block:26px}footer .ic{display:flex;flex-wrap:wrap;align-items:center;gap:4px 26px}footer p{margin-right:auto;font:800 20px "Baloo 2",sans-serif}footer a{padding:10px 0}
+
+dialog{padding:0;border:0;background:none;max-width:96vw;max-height:96vh}dialog::backdrop{background:#140a2be8}
+dialog img{max-height:92vh;border-radius:12px;width:auto}dialog button{position:absolute;right:12px;top:12px;font:800 16px Nunito,sans-serif;border:0;border-radius:9px;padding:12px 16px;background:var(--krem);color:var(--koyu);cursor:pointer}
+
+@media(max-width:900px){.tezgah .ic{grid-template-columns:minmax(0,1fr)}.olay ul{grid-template-columns:repeat(2,minmax(0,1fr))}dl div{grid-template-columns:140px minmax(0,1fr)}}
+@media(max-width:700px){.resim{height:46vh;min-height:300px}nav a:not(.logo,.nav-in){display:none}
+article,article:nth-child(even){grid-template-columns:minmax(0,1fr);padding:0;gap:18px}article img,article:nth-child(even) img{order:0;border-radius:0}article div{padding-inline:max(5vw,18px)}
+.iki{grid-template-columns:minmax(0,1fr)}.galeri button,.galeri button:nth-child(-n+2){grid-column:span 3}.galeri button:first-child{grid-column:1/-1}}
+@media(max-width:520px){.levhalar{grid-template-columns:minmax(0,1fr)}.olay ul{grid-template-columns:minmax(0,1fr);gap:20px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+nav{position:static;background:var(--gece);padding-block:8px}nav a{text-shadow:none}
+@media(max-width:700px){.resim{height:40vh;min-height:270px;object-position:50% 40%}kbd{padding:8px 7px}dt{gap:4px}}

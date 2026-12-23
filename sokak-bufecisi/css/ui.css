@@ -144,3 +144,11 @@ body{background:#0c0d11}
 .panel h3,.panel h2{color:#ffc870}.panel small{color:#c3b9aa}
 .set,.task{border-bottom:1px solid #ffffff1c}.seg{background:#ffffff14}.grid div,.card{background:#ffffff0f;border:1px solid #ffffff14}
 .panel .gb,.panel .lv .gb{background:#ffffff1f}.stars svg{fill:#ffffff22;stroke:#ffffff44}
+
+/* bilgisayar: işlemler nişangâhın altında, hangi fare tuşuyla yapılacağı üzerinde yazar */
+.fare #acts{right:auto;left:50%;top:calc(50% + 46px);bottom:auto;transform:translateX(-50%);align-items:center;gap:6px}
+.fare #acts button,.fare #acts button:first-child{order:0;min-height:0;min-width:0;max-width:none;padding:7px 15px 7px 10px;font-size:16px;display:flex;align-items:center;gap:9px;border-radius:8px;box-shadow:0 3px 10px #0007;white-space:nowrap}
+.fare #acts button:first-child{font-size:18px;box-shadow:0 0 0 2px #fff8e9aa,0 4px 14px #0007}
+.fare #acts button *{pointer-events:none}.fare #acts svg{width:18px;height:23px;flex:none;fill:none;stroke:#fff8e9;stroke-width:1.6}.fare #acts svg .d{fill:#fff8e9;stroke:none}
+.fare #keys{white-space:pre;font-size:12.5px}.fare #jump{display:none}
+kbd{display:none;font:inherit;opacity:.7}.fare kbd{display:inline}

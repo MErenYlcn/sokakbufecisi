@@ -12,3 +12,4 @@ IMZA-*
 android/app/src/main/assets/
 *.apk
 *.aab
+pc/dist/

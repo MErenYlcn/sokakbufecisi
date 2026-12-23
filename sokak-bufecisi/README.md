@@ -11,6 +11,12 @@ Yatay ekranda, birinci şahıs gözünden oynanan 3D bir büfe işletme oyunu (T
 
 **Plan ve mimari: [docs/PLAN.md](docs/PLAN.md).** Kaynaklar ve lisanslar: [CREDITS.md](CREDITS.md). İlk 2B sürüm `v2d/` klasöründe.
 
+## Yenilikler (2.1)
+
+- Bilgisayarda fareyle tam oynanış: bakmak için sürüklemek gerekmez, imleç oyuna kilitlenir. Sol tık nişangâhtaki işi yapar (dolap ve kapı açma, ürün alma, pişirme, ödeme, konuşma), sağ ve orta tık diğer işlemleri. Hangi tuşun ne yapacağı nişangâhın altında yazar.
+- Esc mola, Tab görevler, X tahtayı boşaltma, Alt imleci bırakma. Panel açılınca imleç kendiliğinden geri gelir.
+- Windows kurulum dosyası (`pc/`) ve indirme sayfası (depo kökündeki `index.html`).
+
 ## Yenilikler (2.0)
 
 - **Ağaçlar:** köklü ve kıvrımlı gövde, dallanan tepe, yeniden çizilen yapraklar, dört yeşil tonu, döküm ızgara. Rüzgârda sallanır.
@@ -83,9 +89,8 @@ python3 -m http.server 8000
 
 ## GitHub Pages ile yayınlama
 
-1. Bu klasörü bir GitHub deposuna yükle (`main` dalı).
-2. Depoda **Settings → Pages → Source: GitHub Actions** seç.
-3. `.github/workflows/pages.yml` her push'ta oyunu yayınlar. Adres: `https://KULLANICI.github.io/DEPO/`
+1. Depoda **Settings → Pages → Source: Deploy from a branch** seç, dal `main`, klasör `/ (root)`, **Save**.
+2. İndirme sayfası `https://KULLANICI.github.io/DEPO/`, oyunun kendisi `https://KULLANICI.github.io/DEPO/sokak-bufecisi/` adresinde açılır.
 
 Telefonda tarayıcı menüsünden "Ana ekrana ekle" dersen tam ekran, çevrimdışı çalışan bir uygulama gibi açılır (PWA).
 
@@ -94,11 +99,12 @@ Telefonda tarayıcı menüsünden "Ana ekrana ekle" dersen tam ekran, çevrimdı
 | | Telefon | Bilgisayar |
 |---|---|---|
 | Yürü | sol alttaki kol | W A S D veya oklar |
-| Bak | sağ tarafı kaydır | fareyle sürükle |
+| Bak | sağ tarafı kaydır | fareyi oynat (kilit yoksa sürükle) |
 | Koş | Koş düğmesi ya da kolu halkanın dışına it | Shift |
 | Zıpla | Koş düğmesinin üstündeki Zıpla | Boşluk |
-| Al, kullan, konuş | sağ alttaki büyük düğme | E |
+| Al, kullan, konuş | sağ alttaki büyük düğme | sol tık (veya E); diğer işlemler sağ ve orta tık |
 | Harita | sol üstteki kareye dokun, tekrar dokununca küçülür | M |
+| Görevler | sağ üstteki liste | Tab |
 | Mola | sağ üst | P veya Esc |
 
 ## Nasıl oynanır

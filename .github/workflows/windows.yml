@@ -1,0 +1,51 @@
+name: Windows kurulum dosyası
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  exe:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Derle
+        working-directory: pc
+        shell: bash
+        run: |
+          npm ci --no-audit --no-fund
+          npm run exe -- --publish never
+          ls -l dist/*.exe
+      - name: Kur ve sına
+        shell: pwsh
+        run: |
+          Start-Process -Wait pc/dist/Sokak-Bufecisi-Kurulum.exe -ArgumentList '/S'
+          $exe = Get-ChildItem "$env:LOCALAPPDATA/Programs" -Recurse -Filter '*.exe' | Where-Object { $_.Name -like 'Sokak*' } | Select-Object -First 1
+          if (-not $exe) { throw 'Kurulan oyun bulunamadı' }
+          $resim = "$env:GITHUB_WORKSPACE/sinama.png"
+          $p = Start-Process -PassThru $exe.FullName -ArgumentList "--sinama=$resim", '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'
+          if (-not $p.WaitForExit(300000)) { $p.Kill(); throw 'Sınama süresi doldu' }
+          Get-Content "$resim.txt" -Encoding utf8
+          if ($p.ExitCode -ne 0) { throw "Sınama başarısız: $($p.ExitCode)" }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: sinama
+          path: sinama.png*
+          if-no-files-found: ignore
+      - name: Sürüme ekle
+        if: startsWith(github.ref, 'refs/tags/')
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1 || gh release create "$GITHUB_REF_NAME" --verify-tag --title "Sokak Büfecisi ${GITHUB_REF_NAME#v}" --notes "Android için APK, Windows için EXE dosyasını indir."
+          gh release upload "$GITHUB_REF_NAME" pc/dist/Sokak-Bufecisi-Kurulum.exe --clobber

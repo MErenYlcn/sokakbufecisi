@@ -1,0 +1,54 @@
+/* Sokak Büfecisi: bilgisayar penceresi. Oyun dosyaları pakettedir, internet gerekmez. */
+const { app, BrowserWindow, Menu, protocol, net, session } = require('electron');
+const path = require('path'), fs = require('fs'), { pathToFileURL } = require('url');
+
+const KOK = app.isPackaged ? path.join(process.resourcesPath, 'oyun') : path.join(__dirname, '..', 'sokak-bufecisi');
+protocol.registerSchemesAsPrivileged([{ scheme: 'oyun', privileges: { standard: true, secure: true, supportFetchAPI: true } }]);
+app.commandLine.appendSwitch('force_high_performance_gpu'); // iki ekran kartı varsa güçlüsü
+
+let pencere = null;
+function ac() {
+  pencere = new BrowserWindow({
+    width: 1280, height: 720, minWidth: 800, minHeight: 450, show: false, title: 'Sokak Büfecisi', backgroundColor: '#2a1a45',
+    webPreferences: { contextIsolation: true, nodeIntegration: false, sandbox: true, backgroundThrottling: true },
+  });
+  pencere.maximize(); pencere.show();
+  pencere.webContents.on('before-input-event', (e, t) => { if (t.type === 'keyDown' && t.key === 'F11') { pencere.setFullScreen(!pencere.isFullScreen()); e.preventDefault(); } });
+  pencere.webContents.on('will-navigate', (e, u) => { if (!u.startsWith('oyun://')) e.preventDefault(); });
+  pencere.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
+  pencere.on('closed', () => { pencere = null; });
+  pencere.loadURL('oyun://bufe/index.html');
+  const sinama = process.argv.find((a) => a.startsWith('--sinama='));
+  if (sinama) sina(sinama.slice(9));
+}
+
+/* --sinama=resim.png: derleme sonrası denetim. Menü gelince oyunu başlatır, görüntü alır ve kapanır */
+async function sina(resim) {
+  const w = pencere.webContents, hata = [], bekle = (ms) => new Promise((r) => setTimeout(r, ms)), js = (k) => w.executeJavaScript(k), son = (k, m) => { fs.writeFileSync(resim + '.txt', m); app.exit(k); };
+  w.on('console-message', (e) => { if (e.level === 'error') hata.push(e.message); });
+  try {
+    const hazir = 'window.READY === 1 || window.READY === true';
+    for (let i = 0; !(await js(hazir)); i++) { if (i > 120) return son(1, 'menü gelmedi ' + hata.join('\n')); await bekle(1000); }
+    await bekle(3000); await w.executeJavaScript("document.querySelector('#m-start').click()", true); await bekle(8000);
+    const durum = () => js("document.querySelector('#obj').textContent + ' | fare kilidi: ' + !!document.pointerLockElement"), once = await durum(), [en, boy] = pencere.getContentSize();
+    for (const type of ['mouseDown', 'mouseUp']) w.sendInputEvent({ type, x: en >> 1, y: boy >> 1, button: 'left', clickCount: 1 }); // yataktan sol tıkla kalkar
+    await bekle(12000); const sonra = await durum();
+    const g = await w.capturePage(); fs.writeFileSync(resim, g.toPNG()); son(hata.length || g.isEmpty() ? 2 : 0, (hata.join('\n') || 'tamam') + `\nönce: ${once}\nsonra: ${sonra}`);
+  } catch (e) { son(3, String(e)); }
+}
+
+if (!app.requestSingleInstanceLock()) app.quit();
+else {
+  app.on('second-instance', () => { if (pencere) { if (pencere.isMinimized()) pencere.restore(); pencere.focus(); } });
+  app.whenReady().then(() => {
+    Menu.setApplicationMenu(null);
+    session.defaultSession.setPermissionRequestHandler((w, izin, tamam) => tamam(['fullscreen', 'pointerLock'].includes(izin)));
+    protocol.handle('oyun', (istek) => {
+      const f = path.normalize(path.join(KOK, decodeURIComponent(new URL(istek.url).pathname)));
+      if (f !== KOK && !f.startsWith(KOK + path.sep)) return new Response('', { status: 403 });
+      return fs.existsSync(f) ? net.fetch(pathToFileURL(f).toString()) : new Response('', { status: 404 });
+    });
+    ac();
+  });
+  app.on('window-all-closed', () => app.quit());
+}
