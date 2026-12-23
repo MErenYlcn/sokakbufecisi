@@ -104,7 +104,7 @@ jobs:
         run: |
           gh release upload "$GITHUB_REF_NAME" "pc/dist/${{ matrix.dosya }}" --clobber
 
-  # 3) Üç kurulum dosyası da yüklendiyse sürümü yayınlar: "latest" bağlantıları ancak o zaman yeni sürümü verir.
+  # 3) Üç kurulum dosyası da yüklendiyse sürümü yayınlar. Sürümü GitHub'dan "ön sürüm" olarak açtıysan burada son sürüm olur; "latest" bağlantıları ancak o zaman yeni sürümü verir.
   yayinla:
     needs: [derle]
     if: startsWith(github.ref, 'refs/tags/') && needs.derle.result == 'success'
@@ -114,4 +114,4 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
-        run: gh release edit "$GITHUB_REF_NAME" --draft=false --latest
+        run: gh release edit "$GITHUB_REF_NAME" --draft=false --prerelease=false --latest
