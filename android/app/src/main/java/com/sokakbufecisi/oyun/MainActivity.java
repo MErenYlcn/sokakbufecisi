@@ -57,6 +57,7 @@ public class MainActivity extends Activity {
         s.setAllowContentAccess(false);
         s.setTextZoom(100);
         s.setSupportZoom(false);
+        web.setRendererPriorityPolicy(WebView.RENDERER_PRIORITY_IMPORTANT, false); // arka plandayken oyunun belleği kolay geri alınmasın
         web.setWebViewClient(new Istemci());
         setContentView(web);
         tamEkran();
@@ -111,7 +112,7 @@ public class MainActivity extends Activity {
 
     @Override public void onWindowFocusChanged(boolean f) { super.onWindowFocusChanged(f); if (f) tamEkran(); }
     @Override protected void onPause() { web.onPause(); super.onPause(); }
-    @Override protected void onResume() { super.onResume(); web.onResume(); }
+    @Override protected void onResume() { super.onResume(); web.onResume(); web.requestLayout(); web.invalidate(); }
     @Override protected void onDestroy() { web.destroy(); super.onDestroy(); }
 
     /** Geri tuşu: ana menüdeyken çıkar, oyunda duraklatır veya açık paneli kapatır. */

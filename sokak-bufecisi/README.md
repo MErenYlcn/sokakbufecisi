@@ -11,6 +11,11 @@ Yatay ekranda, birinci şahıs gözünden oynanan 3D bir büfe işletme oyunu (T
 
 **Plan ve mimari: [docs/PLAN.md](docs/PLAN.md).** Kaynaklar ve lisanslar: [CREDITS.md](CREDITS.md). İlk 2B sürüm `v2d/` klasöründe.
 
+## Yenilikler (3.1)
+
+- **Arka plandan dönüş:** telefon oyunu arka planda tutarken grafik belleğini geri alırsa oyun dokuları, gölgeleri ve gökyüzünü yeniden kurar. Bağlantı geri gelmezse kaydeder, sayfayı yeniler ve aynı noktadan açar.
+- **2. Elci ara sokakta:** eczanenin yanındaki dar çıkmazın dibinde. Yarım inmiş kepenk, neon, yazılamalar, ağızda bekleyen gözcü ve yeni raf ürünleri. Alışveriş düzeni aynı.
+
 ## Yenilikler (3.0)
 
 - **Elden teslim:** tosttan, ızgaradan, tahtadan ya da dolaptan alınan ürün eline gelir. Müşteriye bakıp sen verirsin; tabağa bırakabilir, çöpe atabilirsin.
@@ -71,7 +76,7 @@ Yatay ekranda, birinci şahıs gözünden oynanan 3D bir büfe işletme oyunu (T
 - **Self-servis:** masanın siparişi bilgisayardaki Siparişler uygulamasına düşer, sen hazırlığa alırsın. Tepsi teslim kenarına konur, müşteri kalkıp alır ve masasına döner. İstersen garson servisine geçersin.
 - **Bilgisayar:** kapalıyken ekran siyahtır. "Bilgisayardan Çık" oturumu açık bırakır, dönünce pencereler yerinde durur. Yeniden Başlat ve Tam Kapat Başlat menüsündedir.
 - **Arka depo:** Störe'den söylediğin koliyi araç arka kapıya bırakır. Kolileri kucaklayıp depo rafına ya da mutfak rafına dizersin.
-- **Mobilyacı ve 2. Elci:** masalar mobilyacıdan sıfır, 2. Elci'den çizikli ve ucuz alınır. 2. Elci'nin malı her gün değişir.
+- **Mobilyacı ve 2. Elci:** masalar mobilyacıdan sıfır, ara sokaktaki 2. Elci'den çizikli ve ucuz alınır. 2. Elci'nin malı her gün değişir.
 - **Bölmeler:** Arka Salon, Koridor, Merdiven ve Üst Kat ayrı ayrı açılır, seçilir, müşteriye kapatılır. Her birinin ısısı, buharı ve kokusu ayrıdır; vantilatör ve klima takılır.
 - **Müdahale:** paspas, koku giderici ve yangın söndürücü mutfağın arka duvarında asılıdır.
 - **Risk:** sigorta atar, elektrik kesilir (jeneratör devralır), hırsız ve huysuz müşteri gelir (kamera ve alarm levhası caydırır).

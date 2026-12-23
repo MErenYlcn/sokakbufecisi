@@ -21,7 +21,7 @@ TEZGÂHIN BAŞINA GEÇ
 MAHALLEDE GEZ
 • Fırın, kasap, manav, market, züccaciye ve mobilyacıya kapısından gir.
 • Koliyi kucağına al, kasada öde, büfene taşı ve rafına diz.
-• 2. Elci'de her gün değişen, ucuz ve biraz çizikli eşyalara bak.
+• Ara sokaktaki 2. Elci'de her gün değişen, ucuz ve biraz çizikli eşyalara bak.
 • İstersen koliyi bilgisayardan söyle, araç arka kapına getirsin.
 
 DÜKKÂNINI BÜYÜT
@@ -48,6 +48,11 @@ DÜKKÂN BİLGİSAYARI
 • Tamamen Türkçe.
 
 Önlüğünü tak, tezgâhı aç. Mahalle acıktı!
+
+SÜRÜM NOTU (3.1)
+• Oyun arka plandan dönünce ekranın donması giderildi.
+• 2. Elci artık eczanenin yanındaki karanlık ara sokakta. Fiş yok, soru yok.
+• Ara sokağa gözcü, neon ve yeni raflar eklendi.
 
 SÜRÜM NOTU (3.0)
 • Hazırladığın ürün eline gelir, müşteriye sen verirsin.
