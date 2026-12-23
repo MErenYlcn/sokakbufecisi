@@ -79,3 +79,7 @@ nav{position:static;background:var(--gece);padding-block:8px}nav a{text-shadow:n
 @media(max-width:700px){.resim{height:40vh;min-height:270px;object-position:50% 40%}kbd{padding:8px 7px}dt{gap:4px}}
 .levha .k{fill:none;stroke:var(--krem);stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round}.levha.sen .k{stroke:var(--san)}
 @media(min-width:521px){.levha:nth-child(3):last-child{grid-column:1/-1}}
+
+/* indirme sayacı */
+.levha .say{grid-column:2;font:800 13px/1.2 Nunito,sans-serif;font-style:normal;color:var(--kir);margin-top:2px}.levha .say:empty{display:none}.levha.sen .say{color:var(--bor)}
+.sayac{margin:4px 0 0;font:700 16px/1.4 Nunito,sans-serif;color:var(--krem);grid-column:1/-1}.sayac[hidden]{display:none}.sayac b{font:800 22px "Baloo 2",sans-serif;color:var(--san)}

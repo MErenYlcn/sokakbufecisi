@@ -10,7 +10,26 @@ permissions:
   contents: write
 
 jobs:
+  # 1) Sürümü taslak olarak açar ve APK'yı ekler. İnsanlar yarım sürüm görmesin diye en sonda yayınlanır.
+  taslak:
+    if: startsWith(github.ref, 'refs/tags/')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Taslak sürümü aç
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sur="${GITHUB_REF_NAME#v}"
+          # README'deki "Yenilikler (x)" bölümlerinden bu sürümün notunu al
+          awk -v s="$sur" '$0 ~ "^## Yenilikler \\(" s "\\)" {on=1; next} on && /^## / {exit} on' sokak-bufecisi/README.md > notlar.md
+          [ -s notlar.md ] || echo "Sokak Büfecisi $sur" > notlar.md
+          gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1 || gh release create "$GITHUB_REF_NAME" --draft --title "Sokak Büfecisi $sur" --notes-file notlar.md
+          gh release upload "$GITHUB_REF_NAME" site/Sokak-Bufecisi.apk --clobber
+
   derle:
+    needs: [taslak]
+    if: always() && (needs.taslak.result == 'success' || needs.taslak.result == 'skipped')
     strategy:
       fail-fast: false
       matrix:
@@ -84,4 +103,15 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release upload "$GITHUB_REF_NAME" "pc/dist/${{ matrix.dosya }}" --clobber
-          if [ "${{ matrix.sistem }}" = linux ]; then gh release upload "$GITHUB_REF_NAME" site/Sokak-Bufecisi.apk --clobber; fi
+
+  # 3) Üç kurulum dosyası da yüklendiyse sürümü yayınlar: "latest" bağlantıları ancak o zaman yeni sürümü verir.
+  yayinla:
+    needs: [derle]
+    if: startsWith(github.ref, 'refs/tags/') && needs.derle.result == 'success'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Sürümü yayınla
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: gh release edit "$GITHUB_REF_NAME" --draft=false --latest
