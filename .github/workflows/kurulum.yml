@@ -53,7 +53,16 @@ jobs:
           cp -R /tmp/dmg/*.app /Applications/
           app=$(ls -d /Applications/Sokak*.app); codesign --verify --deep --strict "$app" && echo "imza bütün"
           lipo -archs "$app"/Contents/MacOS/*
-          kod=0; "$app"/Contents/MacOS/* --sinama="$PWD/sinama.png" --use-gl=angle --use-angle=swiftshader --enable-unsafe-swiftshader || kod=$?
+          export ELECTRON_ENABLE_LOGGING=1; kod=0; "$app"/Contents/MacOS/* --sinama="$PWD/sinama.png" --use-gl=angle --use-angle=swiftshader --enable-unsafe-swiftshader || kod=$?
+          if [ $kod -ne 0 ]; then
+            cat sinama.png.txt || true; ls "$app"/Contents/Frameworks; sleep 15
+            f=$(ls -t ~/Library/Logs/DiagnosticReports/*.ips | head -1); python3 - "$f" <<'PY'
+          import json, sys
+          d = json.loads(open(sys.argv[1]).read().split('\n', 1)[1]); print(d.get('exception'), d.get('termination'), d.get('asi'))
+          t = d['threads'][d.get('faultingThread', 0)]
+          for f in t['frames'][:25]: print('  ', d['usedImages'][f['imageIndex']].get('name'), f.get('symbol'), f.get('imageOffset'))
+          PY
+          fi
           cat sinama.png.txt; exit $kod
       - name: Kur ve sına (Linux)
         if: matrix.sistem == 'linux'
