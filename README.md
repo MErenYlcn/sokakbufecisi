@@ -5,13 +5,13 @@ Yatay ekranda, birinci şahıs gözünden oynanan 3D büfe işletme oyunu (Three
 ![Mahalle](magaza/ekran/8-mahalle.png)
 ![Büfe](magaza/ekran/2-bufe.png)
 
-**İndir:** [Android (APK)](https://github.com/MErenYlcn/sokakbufecisi/raw/main/site/Sokak-Bufecisi.apk) · [Windows (EXE)](https://github.com/MErenYlcn/sokakbufecisi/releases/latest/download/Sokak-Bufecisi-Kurulum.exe)
+**İndir:** [Android (APK)](https://github.com/MErenYlcn/sokakbufecisi/raw/main/site/Sokak-Bufecisi.apk) · [Windows (EXE)](https://github.com/MErenYlcn/sokakbufecisi/releases/latest/download/Sokak-Bufecisi-Kurulum.exe) · [Linux (AppImage)](https://github.com/MErenYlcn/sokakbufecisi/releases/latest/download/Sokak-Bufecisi-Linux.AppImage)
 
 | Klasör | İçerik |
 |---|---|
 | [`sokak-bufecisi/`](sokak-bufecisi/) | Oyunun kendisi. Ayrıntılar ve sürüm notları: [README](sokak-bufecisi/README.md) |
 | [`android/`](android/) | APK ve AAB derleyen Android projesi: [OKU.md](android/OKU.md) |
-| [`pc/`](pc/) | Windows kurulum dosyasını (.exe) derleyen Electron projesi |
+| [`pc/`](pc/) | Windows, Mac ve Linux kurulum dosyalarını derleyen Electron projesi |
 | `index.html`, [`site/`](site/) | İndirme ve tanıtım sayfası |
 | [`magaza/`](magaza/) | Play Store simgesi, ekran görüntüleri, metinler ve gizlilik politikası |
 

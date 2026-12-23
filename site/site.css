@@ -77,3 +77,5 @@ article,article:nth-child(even){grid-template-columns:minmax(0,1fr);padding:0;ga
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
 nav{position:static;background:var(--gece);padding-block:8px}nav a{text-shadow:none}
 @media(max-width:700px){.resim{height:40vh;min-height:270px;object-position:50% 40%}kbd{padding:8px 7px}dt{gap:4px}}
+.levha .k{fill:none;stroke:var(--krem);stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round}.levha.sen .k{stroke:var(--san)}
+@media(min-width:521px){.levha:nth-child(3):last-child{grid-column:1/-1}}
