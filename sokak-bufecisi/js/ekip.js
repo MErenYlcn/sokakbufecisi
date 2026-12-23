@@ -5,6 +5,7 @@ import * as BZ from './biz.js';
 import * as MS from './masa.js';
 import * as UK from './ust.js';
 import { TESLIMK } from './ekler.js';
+import { buildTepsi } from './istasyon.js';
 
 const rand = (a, b) => a + Math.random() * (b - a), pick = (a) => a[Math.floor(Math.random() * a.length)], TOPREP = 3; // aynı anda tezgâha düşen en çok masa siparişi
 const PASS = [.74, -1.35], KUYRUK = [2.42, -1.15], REST = [-4.35, 2.4], KASA = [1.52, .86];
@@ -47,9 +48,10 @@ export function createEkip(g) {
   /* ---- oturan müşteriler: gel → sec (sipariş bekler) → wait (tezgâhta) → servis → yer → hesap ---- */
   const waiters = () => W.filter((q) => q.s.r === 'garson' && !q.gone && q.brk <= 0), cashier = () => W.find((q) => q.s.r === 'kasiyer' && q.on && q.brk <= 0), free = () => T.filter((t) => !t.c && !t.d.d && !t.by && BZ.acik(S(), BZ.secOf(t.d)));
   /* self: self-servis açık. Garson servisi seçiliyken vardiyada garson yoksa da müşteri kendi alır */
-  const self = () => !(S().srv && waiters().length), sirada = () => C.filter((c) => 'gel sec pc wait hazir'.includes(c.st)).length;
+  /* mod: 0 self-servis, 1 garson alır ve taşır, 2 sipariş bilgisayara düşer, tepsiyi oyuncu götürür. Garson yoksa 1 de 2 gibi işler */
+  const mod = () => (S().srv === 0 ? 0 : S().srv === 1 && waiters().length ? 1 : 2), self = () => mod() === 0, sirada = () => C.filter((c) => 'gel sec pc wait hazir servis'.includes(c.st)).length;
   const heads = () => C.reduce((a, c) => a + c.ps.length, 0) + out.length, room = () => heads() < [8, 11, 16][S().q];
-  const canSeat = () => (!self() || sirada() < 4) && room() && g.uygun(free()).length > 0;
+  const canSeat = () => (mod() === 1 || sirada() < 4) && room() && g.uygun(free()).length > 0;
   function patience(n) { return n * (1 + (g.has('sabir') ? .3 : 0) + (g.has('radyo') ? .1 : 0) + BZ.up(S(), 'hava') * .05); }
   function spawn() {
     const t = pick(g.uygun(free())), n = dort(t.d.k) ? pick([2, 3, 3, 4]) : pick([1, 2, 2]), tip = n > 2 ? 'grup' : g.tur(), ks = g.kinds(n, tip), d = Math.random() < .5 ? -1 : 1, far = g.site().far; if (!ks.length) return false;
@@ -61,10 +63,10 @@ export function createEkip(g) {
   function sit(t, p) { const s = seat(t, p.seatI), q = g.kp(s.x, 0, s.z), m = mid(t); p.g.position.set(q.x, g.ground(q.x, q.z, t.d.u ? 3.7 : 0), q.z); p.mode = 'sit'; p.seatY = s.y; p.speed = 0; p.carry = null; p.ry = Math.atan2(m.x - q.x, m.z - q.z); }
   function rise(t, p) { const s = seat(t, p.seatI), q = g.kp(s.ox, 0, s.oz); stand(p); p.g.position.x = q.x; p.g.position.z = q.z; }
   function plates(t, on) { t.pt.clear(); if (!on) return; const h = MS.TOP[t.d.k][2] + .01, L = t.c.lines; t.c.ps.forEach((p, i) => { const l = L[i % L.length], s = MS.SEATS[t.d.k][p.seatI], [x, z] = MS.spin(s[0] * .42 + (t.d.k === 'masa4' || t.d.k === 'loca' ? (p.seatI % 2 ? .06 : -.06) : 0), s[1] * .34, t.d.r), m = g.food(l); m.position.set(x, h, z); m.scale.multiplyScalar(1.05); t.pt.add(m); }); }
-  function order(c) { const L = g.order(c.ps.length, c.tip); if (!L.length) { g.msg(`${c.masa.n} numaralı masaya satacak ürün kalmadı.`); return angry(c, 0); } c.lines = L; c.st = 'wait'; c.max = c.pat = patience((40 + L.length * 16) * 1.5) * (c.sab || 1); c.p.talk = 1.6; g.ticket(c); g.sfx('part'); return true; }
+  function order(c) { const L = g.order(c.ps.length, c.tip); if (!L.length) { g.msg(`${c.masa.n} numaralı masaya satacak ürün kalmadı.`); return angry(c, 0); } c.lines = L; c.st = 'wait'; c.max = c.pat = patience((40 + L.length * 16) * 1.7) * (c.sab || 1); c.p.talk = 1.6; g.ticket(c); g.sfx('part'); return true; }
   /* self-servis: sipariş bilgisayara düşer (pc) → kabul edilince hazırlanır (wait) → teslim kenarında bekler (hazir) → müşteri alıp masasına döner (git, al, don) */
   function yolla(c) { const L = g.order(c.ps.length, c.tip); if (!L.length) { g.msg(`${c.masa.n} numaralı masaya satacak ürün kalmadı.`); return angry(c, 0); } c.lines = L; c.st = 'pc'; c.t = 0; c.max = c.pat = patience(95 + L.length * 14) * (c.sab || 1); c.p.talk = 1.2; g.siparis(c); return true; }
-  function kabul(c) { if (!C.includes(c) || c.st !== 'pc') return false; const f = c.pat / c.max; c.st = 'wait'; c.max = patience((40 + c.lines.length * 16) * 1.5) * (c.sab || 1); c.pat = c.max * Math.max(.55, f); g.ticket(c); return true; }
+  function kabul(c) { if (!C.includes(c) || c.st !== 'pc') return false; const f = c.pat / c.max; c.st = 'wait'; c.max = patience((40 + c.lines.length * 16) * 1.8) * (c.sab || 1); c.pat = c.max * Math.max(.55, f); g.ticket(c); return true; }
   const rafYer = (c) => ((c.masa.d.u || c.masa.d.z > MS.BACK) && lv() ? 1 : 0);
   function teslimde() { [0, 1].forEach((k) => C.filter((c) => c.tray && c.tray.parent === g.K().tes[k]).forEach((c, i) => { c.sl = i % (k ? 1 : 3); c.tray.position.set(k ? 0 : (c.sl - 1) * .42, .01 + Math.floor(i / (k ? 1 : 3)) * .13, 0); })); }
   function hazir(c) { c.st = 'hazir'; c.t = 0; c.k = ''; c.tray = tray(c); c.rf = rafYer(c); g.K().tes[c.rf].add(c.tray); teslimde(); g.untick(c); g.sfx('ready'); g.duyur(c); }
@@ -73,13 +75,13 @@ export function createEkip(g) {
     if (c.st === 'git') { if (!walk(p, p.way, 1.7, dt)) { c.t = 0; return; } const q = g.kp((D.b[0] + D.b[2]) / 2, 0, (D.b[1] + D.b[3]) / 2); face(p, q.x, q.z, dt); p.give = Math.max(p.give || 0, .5); if (c.t < .9) return; p.carry = 'tray'; c.tray.position.set(0, 1.02, .4); c.tray.rotation.y = 0; p.g.add(c.tray); teslimde(); const s = seat(c.masa, p.seatI); p.way = route(p.g.position, s.ox, s.oz, c.masa.d.u); c.st = 'don'; return; }
     if (walk(p, p.way, 1.45, dt)) { sit(c.masa, p); p.carry = null; give(c); }
   }
-  function ready(c) { if (self()) return hazir(c); c.st = 'servis'; c.max = c.pat = Math.max(30, c.pat); c.tray = tray(c); g.K().pass.add(c.tray); trays(); g.untick(c); g.sfx('ready'); if (!waiters().length) g.msg(`${c.masa.n} numaralı masanın siparişi hazır. Masaya git ve servis et.`); }
-  function tray(c) { const o = new THREE.Group(); c.lines.forEach((l, i) => { const m = g.food(l); m.position.set((i - (c.lines.length - 1) / 2) * .16, 0, i % 2 * .05); m.scale.multiplyScalar(.85); o.add(m); }); return o; }
+  function ready(c) { if (c.tray) { c.tray.removeFromParent(); c.tray = null; } if (self()) { c.ts = undefined; return hazir(c); } c.st = 'servis'; c.t = 0; c.max = c.pat = Math.max(55, c.pat); if (mod() === 1) { c.ts = undefined; c.tray = tray(c); g.K().pass.add(c.tray); trays(); } else g.SV().tepsiCiz(c); g.untick(c); g.sfx('ready'); if (mod() === 2) g.msg(`Masa ${c.masa.n} siparişi hazır. Tepsiyi al, önlerine götür.`); }
+  const tray = (c) => buildTepsi(c.lines.map((l) => g.food(l)));
   const trays = () => C.filter((c) => c.tray && c.tray.parent === g.K().pass).forEach((c, i) => { c.tray.position.set(0, -.015 + i * .12, 0); });
   function give(c) { if (c.tray) { c.tray.removeFromParent(); c.tray = null; trays(); teslimde(); } c.st = 'yer'; c.f = Math.max(.15, c.pat / c.max); c.t = rand(13, 20); plates(c.masa, true); c.ps.forEach((p, i) => { p.eat = i % 2 === 0; p.drink = i % 2 === 1; p.mood = 1; }); g.emitGive(c); }
-  function angry(c, bad = 1) { if (c.tray) { c.tray.removeFromParent(); c.tray = null; trays(); } g.untick(c); if (bad) g.lost(c); for (const p of c.ps) { if (p.mode === 'sit') rise(c.masa, p); leave(p); } c.masa.c = null; c.st = 'son'; C.splice(C.indexOf(c), 1); look(); return false; }
+  function angry(c, bad = 1) { g.SV().birakti(c); if (c.tray) { c.tray.removeFromParent(); c.tray = null; trays(); } g.untick(c); if (bad) g.lost(c); for (const p of c.ps) { if (p.mode === 'sit') rise(c.masa, p); leave(p); } c.masa.c = null; c.st = 'son'; C.splice(C.indexOf(c), 1); look(); return false; }
   function finish(c) { plates(c.masa, false); c.masa.d.d = 1; c.masa.d.kd = Math.max(8, c.masa.d.kd - rand(.1, .4)); if (Math.random() < .14) { const s = seat(c.masa, 0); g.dok(c.masa.d, s); } g.kirli(c.ps.length); c.masa.c = null; c.ps.forEach((p) => rise(c.masa, p)); C.splice(C.indexOf(c), 1); if (c.self) { g.tip(Math.round(rand(2, 5)), mid(c.masa)); leave(c.p); } else { Q.push(c); c.st = 'hesap'; c.t = 0; c.ps.slice(1).forEach((p) => leave(p)); c.i = -1; } if (!waiters().length && g.time() - warnT > 30) { warnT = g.time(); g.msg(`${c.masa.n} numaralı masa kirli. Yanına gidip temizle, yoksa kimse oturmaz.`); } look(); }
-  function settle(c, k = 1) { Q.splice(Q.indexOf(c), 1); const at = c.p.g.position.clone(); at.y += 2; g.settle(c, c.f * k, at); c.p.mood = 1; leave(c.p); }
+  function settle(c, k = 1, fz = 0) { Q.splice(Q.indexOf(c), 1); const at = c.p.g.position.clone(); at.y += 2; g.settle(c, c.f * k, at, fz); c.p.mood = 1; leave(c.p); }
   const due = () => Q.find((c) => c.arr);
   function collect() { const c = due(); if (!c) return false; settle(c); return true; }
 
@@ -101,14 +103,14 @@ export function createEkip(g) {
   const idle = (q, dt, v, t = 'Boşta') => { q.txt = t; if (walk(q.p, q.way, v, dt)) { q.on = true; q.p.turnTo(g.kr() + (q.s.r === 'garson' ? Math.PI : q.s.r === 'kasiyer' ? Math.PI : -Math.PI / 2), dt, 4); } };
   function garson(q, dt, e, v) {
     const p = q.p; if (q.task && q.task.t.d.u) v *= 1.3; /* üst kata çıkarken adımını hızlandırır */ if (!q.task) {
-      const near = (L, f) => L.sort((a, b) => f(a) - f(b))[0]; let c = near(C.filter((x) => x.st === 'servis' && !x.by), (x) => x.pat - (BZ.secOf(x.masa.d) === S().bsec ? 20 : 0)), k = 'servis', t = c && c.masa, full = false;
-      if (!c) { const tk = C.filter((x) => x.st === 'wait' || (x.st === 'sec' && x.by)).length; c = S().srv ? near(C.filter((x) => x.st === 'sec' && !x.by), (x) => x.pat - (BZ.secOf(x.masa.d) === S().bsec ? 20 : 0)) : null; if (c && tk >= TOPREP) { full = true; c = null; } if (c) { k = 'al'; t = c.masa; } }
+      const near = (L, f) => L.sort((a, b) => f(a) - f(b))[0]; let c = near(C.filter((x) => x.st === 'servis' && !x.by && (mod() === 1 || x.t > 7)), (x) => x.pat - (BZ.secOf(x.masa.d) === S().bsec ? 20 : 0)), k = 'servis', t = c && c.masa, full = false;
+      if (!c) { const tk = C.filter((x) => x.st === 'wait' || (x.st === 'sec' && x.by)).length; c = S().srv === 1 ? near(C.filter((x) => x.st === 'sec' && !x.by), (x) => x.pat - (BZ.secOf(x.masa.d) === S().bsec ? 20 : 0)) : null; if (c && tk >= TOPREP) { full = true; c = null; } if (c) { k = 'al'; t = c.masa; } }
       if (!c) { t = T.find((x) => x.d.d && !x.c && !x.by); k = 'sil'; } if (!t) return idle(q, dt, v, full ? 'Tezgah dolu' : 'Boşta');
       q.task = { k, c, t, ph: 0, w: 0 }; if (c) c.by = q; else t.by = q; p.mode = 'stand'; q.way = k === 'servis' ? route(p.g.position, ...PASS) : route(p.g.position, ...side(t)); q.back = 0;
     }
     const k = q.task, m = mid(k.t); if (k.c && !C.includes(k.c)) { free1(q); q.way = route(p.g.position, ...spot(q)); return; }
     if (k.k === 'servis') {
-      if (!k.ph) { q.txt = 'Tepsiyi alıyor'; if (!walk(p, q.way, v, dt)) return; const at = g.kp(PASS[0], 0, 0); face(p, at.x, at.z, dt); k.w += dt * e; if (k.w < .7) return; k.ph = 1; k.w = 0; p.carry = 'tray'; const o = k.c.tray; o.position.set(0, 1.02, .4); o.rotation.y = 0; p.g.add(o); trays(); q.way = route(p.g.position, ...side(k.t)); return; }
+      if (!k.ph) { q.txt = 'Tepsiyi alıyor'; if (!walk(p, q.way, v, dt)) return; const at = g.kp(PASS[0], 0, 0); face(p, at.x, at.z, dt); k.w += dt * e; if (k.w < .7) return; k.ph = 1; k.w = 0; p.carry = 'tray'; const o = k.c.tray; k.c.ts = undefined; o.position.set(0, 1.02, .4); o.rotation.y = 0; p.g.add(o); trays(); q.way = route(p.g.position, ...side(k.t)); return; }
       q.txt = 'Servis taşıyor'; if (!walk(p, q.way, v * .92, dt)) return; face(p, m.x, m.z, dt); k.w += dt * e; if (k.w < .8) return; p.carry = null; p.give = 1; give(k.c); g.sfx('done'); return done(q);
     }
     if (!walk(p, q.way, v, dt)) { q.txt = 'Masaya gidiyor'; return; } face(p, m.x, m.z, dt); k.w += dt * e;
@@ -116,10 +118,10 @@ export function createEkip(g) {
     q.txt = 'Masa siliyor'; p.mode = 'work'; if (k.w < 2.8) return; p.mode = 'stand'; k.t.d.d = 0; look(); done(q);
   }
   function done(q) { const k = q.task; if (k.c) k.c.by = null; if (k.k === 'sil') k.t.by = null; q.task = null; q.way = route(q.p.g.position, ...spot(q)); }
-  const STN = { machine: [-1.45, .85], izgara: [-1.4, 1.35], fritoz: [-1.4, 3.1], drink: [1.45, 3.4], temiz: [1.08, 2.2] };
+  const STN = { machine: [-1.45, .85], izgara: [-1.4, 1.35], fritoz: [-1.4, 3.1], drink: [1.45, 3.4], temiz: [1.08, 2.2], dograma: [-.5, .85] };
   function yardimci(q, dt, e, v) {
     const p = q.p; if (!q.task) { if (q.way.length) return idle(q, dt, v); q.t -= dt; if (q.t > 0) return idle(q, dt, v, q.last || 'Boşta'); q.t = .5; const a = g.helper() || (g.enKirli(4) ? ['temiz', '', 'temiz'] : null); if (!a || a === 'dolu') { const o = a ? 'Tezgah dolu' : 'Boşta'; q.last = o; const [x, z] = g.kl(p.g.position), [sx, sz] = spot(q); if (Math.hypot(x - sx, z - sz) > .4 && !q.way.length) q.way = route(p.g.position, sx, sz); return idle(q, dt, v, o); } q.task = { k: 'is', a, w: 0 }; q.way = route(p.g.position, ...STN[a[2]]); }
-    const k = q.task; q.txt = { machine: 'Tost makinesinde', izgara: 'Izgarada', fritoz: 'Fritözde', drink: 'İçecek veriyor', temiz: 'Temizlik yapıyor' }[k.a[2]]; if (!walk(p, q.way, v, dt)) return; const [x, z] = STN[k.a[2]], at = g.kp(k.a[2] === 'machine' ? x : Math.sign(x) * 2.6, 0, k.a[2] === 'machine' ? -.4 : z); face(p, at.x, at.z, dt); p.mode = 'work'; k.w += dt * e; if (k.w < 1.3) return; p.mode = 'stand'; q.task = null; if (k.a[0] === 'temiz') { g.temizle(g.enKirli(1)); return; } const n = g.helper(); if (n && n[2] === k.a[2]) g.act(n); q.t = .25;
+    const k = q.task; q.txt = { machine: 'Tost makinesinde', izgara: 'Izgarada', fritoz: 'Fritözde', drink: 'İçecek veriyor', temiz: 'Temizlik yapıyor', dograma: 'Sebze doğruyor' }[k.a[2]]; if (!walk(p, q.way, v, dt)) return; const [x, z] = STN[k.a[2]], at = g.kp(k.a[2] === 'machine' || k.a[2] === 'dograma' ? x : Math.sign(x) * 2.6, 0, k.a[2] === 'machine' || k.a[2] === 'dograma' ? -.4 : z); face(p, at.x, at.z, dt); p.mode = 'work'; k.w += dt * e; if (k.w < 1.3) return; p.mode = 'stand'; q.task = null; if (k.a[0] === 'temiz') { g.temizle(g.enKirli(1)); return; } const n = g.helper(); if (n && n[2] === k.a[2]) g.act(n); q.t = .25;
   }
   function kasiyer(q, dt, e, v) { const c = q.on && due(); if (!c) return idle(q, dt, v); q.txt = 'Hesap alıyor'; q.p.mode = 'work'; q.t += dt * e; if (q.t > 1.6) { q.t = 0; q.p.mode = 'stand'; q.p.give = 1; settle(c); } }
 
@@ -129,7 +131,7 @@ export function createEkip(g) {
     for (const c of C.slice()) {
       if (c.st === 'gel') { let all = true; for (const p of c.ps) { if (p.mode === 'sit') continue; if (walk(p, p.way, c.masa.d.u ? 2.1 : 1.7, dt)) sit(c.masa, p); else all = false; } if (all) { if (c.self) { c.st = 'yer'; c.t = rand(10, 16); c.p.eat = true; plates(c.masa, true); } else { c.st = 'sec'; c.t = 0; if (!g.geldi(c)) { c.p.angry = true; angry(c); } } } continue; }
       if (c.st === 'yer') { c.t -= dt; if (c.t <= 0) finish(c); continue; }
-      if (c.st === 'hazir' || c.st === 'git' || c.st === 'don') { almaya(c, dt); continue; } c.t += dt; if (c.st === 'sec' && !c.by && c.t > 2.4 && self()) { yolla(c); continue; } if (c.st === 'pc' && c.t > 6 && cashier()) { kabul(c); continue; }
+      if (c.st === 'hazir' || c.st === 'git' || c.st === 'don') { almaya(c, dt); continue; } c.t += dt; if (c.st === 'sec' && !c.by && c.t > 2.4 && mod() !== 1) { yolla(c); continue; } if (c.st === 'pc' && c.t > 6 && cashier()) { kabul(c); continue; }
       const f = c.pat / c.max; c.pat -= dt * rate * (c.st === 'wait' ? 1 : .8) * g.bekle(c, dt, f); c.p.mood = f < .3 ? -1 : 0; if (c.pat <= 0) { c.p.angry = true; angry(c); }
     }
     Q.forEach((c, i) => { if (c.i !== i) { c.i = i; c.arr = false; c.p.way = route(c.p.g.position, KUYRUK[0], KUYRUK[1] - i * .62); } if (walk(c.p, c.p.way, 1.6, dt)) { c.p.turnTo(g.kr(), dt); if (!i) { c.arr = true; c.t += dt; } } });
@@ -143,7 +145,6 @@ export function createEkip(g) {
     const p = g.pw(); let b = null, bd = 9; for (const t of T) { const m = mid(t), d = Math.hypot(m.x - p.x, m.z - p.z); if (d < bd && facing(m.x, .85, m.z, 2.1, .5)) { bd = d; b = t; } } if (!b) return; const c = b.c;
     if (c && c.st === 'pc') o.push([`${b.n} numara: Siparişi hazırla`, () => { if (kabul(c)) g.sfx('part'); }]); if (c && c.st === 'hazir') o.push([`${b.n} numara: Masaya servis et`, () => { if (C.includes(c) && c.st === 'hazir') { give(c); g.sfx('done'); } }]);
     if (c && c.st === 'sec') o.push([`${b.n} numara: Sipariş al`, () => { if (C.includes(c) && c.st === 'sec') { const q = c.by; if (q) free1(q); order(c); } }]);
-    if (c && c.st === 'servis' && c.tray && c.tray.parent === g.K().pass) o.push([`${b.n} numara: Servis et`, () => { if (C.includes(c) && c.st === 'servis') { const q = c.by; if (q) free1(q); give(c); g.sfx('done'); } }]);
     if (!c && b.d.d) o.push([`${b.n} numara: Temizle`, () => { if (b.d.d) { b.d.d = 0; if (b.by) free1(b.by); look(); g.sfx('place'); g.saved(); } }]);
     if (!c && !b.d.d && !b.by && !g.running()) o.push([`${b.n} numaralı masayı taşı`, () => begin(b.d.k, b.d)]);
   }
@@ -168,5 +169,5 @@ export function createEkip(g) {
   function hidden(q, c, m) { if (!lv()) return false; const [ax, az] = g.kl(c), [bx, bz] = g.kl(q); if (kat() && Math.abs(bx) < 9 && bz < 14) { const h = UK.gizli(ax, az, c.y, bx, bz, q.y, m); if (h !== null) return h; } if (inS(ax, az) === inS(bx, bz) || (az > MS.BACK && bz > MS.BACK)) return false; const X = ax + (bx - ax) * (MS.BACK - az) / (bz - az); return X < MS.DOOR[0] - m || X > MS.DOOR[1] + m; }
   function cull(c) { for (const t of T) { const m = mid(t); t.o.visible = !(Y && Y.d === t.d) && !hidden(m, c, 1.0) && Math.hypot(m.x - c.x, m.z - c.z) < 30; } }
   const inZone = () => { const [x, z] = g.kl(g.pw()); const u = g.ust(); return zon().some(([a, b, c, d, f]) => !!f === u && x > a - .6 && x < c + .6 && z > b - .6 && z < d + (d < 0 ? 1.9 : .9)); };
-  return { kabul, self, hidden, cull, leave, walk, T, C, W, Q, out, sync, look, canSeat, spawn, selfSeat, ready, update, outUp, clear, acts, begin, stop, ghost, placeActs, store, inZone, collect, due, cashier, waiters, fit, route, busy: () => C.length > 0 || Q.length > 0, waits: () => C.filter((c) => c.st === 'wait'), get placing() { return Y; }, depot: () => Object.keys(BZ.MASA).filter((k) => S().depo[k] > 0) };
+  return { kabul, self, mod, give, settle, hidden, cull, leave, walk, T, C, W, Q, out, sync, look, canSeat, spawn, selfSeat, ready, update, outUp, clear, acts, begin, stop, ghost, placeActs, store, inZone, collect, due, cashier, waiters, fit, route, busy: () => C.length > 0 || Q.length > 0, waits: () => C.filter((c) => c.st === 'wait'), get placing() { return Y; }, depot: () => Object.keys(BZ.MASA).filter((k) => S().depo[k] > 0) };
 }

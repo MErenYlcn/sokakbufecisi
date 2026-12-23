@@ -7,6 +7,16 @@ import { canvasTex } from './build.js';
 import { RAF, PALET } from './ekler.js';
 
 const V3 = (x, y, z) => new THREE.Vector3(x, y, z), cl = (v, a, b) => Math.max(a, Math.min(b, v));
+/* yan caddeden girer, geçitten geçer, öbür uçtan çıkar. Yakın uçtan gelir */
+export function gecitYol(g) {
+    const d = g.site().x < 0 ? -1 : 1, dx = g.kp(-4.6, 0, 0).x, P = [[36.9, -17], [36.9, -10], [35.9, -5.6], [33.2, -3.9], [29.2, -3.05], [25, -3.2]].map(([x, z]) => [x * d, z]), Q = [[25, -3.3], [29.2, -3.05], [33.2, -3.9], [35.9, -5.6], [36.9, -10], [36.9, -17]].map(([x, z]) => [-x * d, z]), or = [];
+    if (Math.abs(dx - 25 * d) > 7) or.push([dx + d * 5, -3.2]); or.push([dx, -3.15], [dx - d * 5, -3.3]); for (let x = dx - d * 13; x * d > -20; x -= d * 8) or.push([x, -3.45]);
+    const c = new THREE.CatmullRomCurve3([...P, ...or, ...Q].map(([x, z]) => V3(x, 0, z)), false, 'centripetal'); c.arcLengthDivisions = 400; const len = c.getLength(); let b = 0, bd = 1e9; for (let i = 0; i <= 400; i++) { const p = c.getPointAt(i / 400), e = Math.hypot(p.x - dx, p.z + 3.15); if (e < bd) { bd = e; b = i / 400 * len; } } return { c, len, dur: b };
+}
+/* aracın önünde yaya, müşteri ya da oyuncu var mı */
+export function gecitEngel(g, van) { const r = van.rotation.y, fx = Math.cos(r), fz = -Math.sin(r), p = van.position, h = van.userData.L / 2; const bak = (q) => { const dx = q.x - p.x, dz = q.z - p.z, a = dx * fx + dz * fz; return a > 0 && a < h + 2.6 && Math.abs(dx * fz - dz * fx) < van.userData.W / 2 + .35; }; if (g.sehirde() && bak(g.pw())) return 1; for (const q of g.people) if (q.g.visible && q.mode !== 'sit' && bak(q.g.position)) return 1; return 0; }
+/* yol üstündeki yere oturtur */
+export function gecitKoy(C, van, s) { const u = cl(s / C.len, .001, .999), p = C.c.getPointAt(u), t = C.c.getTangentAt(u); van.position.set(p.x, .14 * cl((34.6 - Math.abs(p.x)) / .8, 0, 1), p.z); van.rotation.y = Math.atan2(-t.z, t.x); }
 export function createDepo(g) {
   const S = () => g.S(); let van = null, C = null; // C: süren teslimat {yol, len, s, v, dur, st, t}
   function arac() {
@@ -15,19 +25,12 @@ export function createDepo(g) {
     const sh = new THREE.Mesh(new THREE.PlaneGeometry(van.userData.L * 1.2, van.userData.W * 1.5).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, map: canvasTex(64, 64, (c) => { const k = c.createRadialGradient(32, 32, 4, 32, 32, 32); k.addColorStop(0, 'rgba(0,0,0,.6)'); k.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = k; c.fillRect(0, 0, 64, 64); }) })); sh.position.y = .03; van.add(sh);
     van.visible = false; g.scene().add(van); return van;
   }
-  /* yan caddeden girer, geçitten geçer, öbür uçtan çıkar. Yakın uçtan gelir */
-  function yol() {
-    const d = g.site().x < 0 ? -1 : 1, dx = g.kp(-4.6, 0, 0).x, P = [[36.9, -17], [36.9, -10], [35.9, -5.6], [33.2, -3.9], [29.2, -3.05], [25, -3.2]].map(([x, z]) => [x * d, z]), Q = [[25, -3.3], [29.2, -3.05], [33.2, -3.9], [35.9, -5.6], [36.9, -10], [36.9, -17]].map(([x, z]) => [-x * d, z]), or = [];
-    if (Math.abs(dx - 25 * d) > 7) or.push([dx + d * 5, -3.2]); or.push([dx, -3.15], [dx - d * 5, -3.3]); for (let x = dx - d * 13; x * d > -20; x -= d * 8) or.push([x, -3.45]);
-    const c = new THREE.CatmullRomCurve3([...P, ...or, ...Q].map(([x, z]) => V3(x, 0, z)), false, 'centripetal'); c.arcLengthDivisions = 400; const len = c.getLength(); let b = 0, bd = 1e9; for (let i = 0; i <= 400; i++) { const p = c.getPointAt(i / 400), e = Math.hypot(p.x - dx, p.z + 3.15); if (e < bd) { bd = e; b = i / 400 * len; } } return { c, len, dur: b };
-  }
-  const koy = (s) => { const u = cl(s / C.len, .001, .999), p = C.c.getPointAt(u), t = C.c.getTangentAt(u); van.position.set(p.x, .14 * cl((34.6 - Math.abs(p.x)) / .8, 0, 1), p.z); van.rotation.y = Math.atan2(-t.z, t.x); };
-  function gir() { arac(); C = Object.assign(yol(), { s: 0, v: 5, st: 'gel', t: 0 }); van.visible = true; koy(0); }
-  /* önünde yaya, müşteri ya da oyuncu varsa bekler */
-  function engel() { const r = van.rotation.y, fx = Math.cos(r), fz = -Math.sin(r), p = van.position, h = van.userData.L / 2; const bak = (q) => { const dx = q.x - p.x, dz = q.z - p.z, a = dx * fx + dz * fz; return a > 0 && a < h + 2.6 && Math.abs(dx * fz - dz * fx) < van.userData.W / 2 + .35; }; if (g.sehirde() && bak(g.pw())) return 1; for (const q of g.people) if (q.g.visible && q.mode !== 'sit' && bak(q.g.position)) return 1; return 0; }
+  const koy = (s) => gecitKoy(C, van, s);
+  function gir() { arac(); C = Object.assign(gecitYol(g), { s: 0, v: 5, st: 'gel', t: 0 }); van.visible = true; koy(0); }
+  const engel = () => gecitEngel(g, van);
   function bitti() { van.visible = false; C = null; }
   function update(dt) {
-    const s = S(), o = s.sip; if (!s.shop) return; if (!C) { if (!o) return; o.t -= dt; if (o.t <= 0) { o.t = 0; gir(); g.msg('Teslimat aracı geçide giriyor.'); } return; }
+    const s = S(), o = s.sip; if (!s.shop) return; if (!C) { if (!o || (g.gecitDolu && g.gecitDolu())) return; o.t -= dt; if (o.t <= 0) { o.t = 0; gir(); g.msg('Teslimat aracı geçide giriyor.'); } return; }
     if (C.st === 'bos') {
       C.t -= dt; if (C.t > 0) return; const q = o && o.L.shift(); if (!q) { S().sip = null; C.st = 'git'; C.v = 0; g.msg('Koliler arka kapıda, mal kabul paletinde.'); g.bildir(); g.saved(); return; }
       C.t = .55; const b = { id: q.id, n: q.n, t: 0 }; s.boxes.push(b); g.kolile(b, van.position.clone().setY(1.1)); return;

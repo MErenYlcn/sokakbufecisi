@@ -14,6 +14,8 @@ Sokak Büfecisi, birinci şahıs bakışıyla oynanan 3D bir büfe işletme oyun
 TEZGÂHIN BAŞINA GEÇ
 • Tost, patso, köfte ekmek, burger, kumru ve dürüm hazırla.
 • Tostu tam kıvamında al, bahşişi kap. Geç kalırsan yanar!
+• Sebzeyi doğra, döneri kes, baharatı serp, kendi tarifini menüye ekle.
+• Paketi hazırla, tepsiyi masaya götür, arabaya servis yap, hesabı kasada al.
 • Müşterilerin huyu başka başkadır: kimi acelecidir, kimi titiz, kimi kalabalık gelir.
 
 MAHALLEDE GEZ
@@ -46,6 +48,13 @@ DÜKKÂN BİLGİSAYARI
 • Tamamen Türkçe.
 
 Önlüğünü tak, tezgâhı aç. Mahalle acıktı!
+
+SÜRÜM NOTU (3.0)
+• Hazırladığın ürün eline gelir, müşteriye sen verirsin.
+• Paketleme köşesi, poşet, masaya tepsiyle servis ve arabaya servis.
+• Elle doğrama, döner ocağı, baharat ve kendi tariflerin.
+• Kasada barkod okutma ve para üstü. İstersen hızlı kasa.
+• Yoğun saat, telefon siparişi ve sürpriz misafirler.
 
 SÜRÜM NOTU (2.2)
 • Yangın söndürücü, paspas ve koku giderici her zaman kullanılabiliyor.

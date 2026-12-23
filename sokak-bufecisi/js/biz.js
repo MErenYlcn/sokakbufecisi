@@ -22,7 +22,7 @@ export const GOODS = Object.assign({}, BREADS, INGS, DRINKS), COST = Object.from
 export const PRESS = { beyaz: 1, ayvalik: 1 }; // tost makinesinde basılan ekmekler
 /* bir kez alınan ekipman ve dekor */
 export const EQUIP = [
-  { id: 'izgara', s: 'nalbur', name: 'Döküm ızgara', price: 650, desc: 'Köfte, sosis, sucuk ve döner pişirir.' }, { id: 'fritoz', s: 'nalbur', name: 'Çift gözlü fritöz', price: 550, desc: 'Patates ve şnitzel kızartır.' },
+  { id: 'izgara', s: 'nalbur', name: 'Döküm ızgara', price: 650, desc: 'Köfte, sosis, sucuk ve döner pişirir.' }, { id: 'fritoz', s: 'nalbur', name: 'Çift gözlü fritöz', price: 550, desc: 'Patates ve şnitzel kızartır.' }, { id: 'donerlik', s: 'nalbur', name: 'Döner ocağı', price: 780, desc: 'Döner şişte kendi pişer, kızarınca bıçakla kesersin. Izgarada yer açılır.' },
   { id: 'tost3', s: 'nalbur', name: '3. tost makinesi', price: 220, desc: 'Aynı anda üç tost pişer.' }, { id: 'turbo', s: 'nalbur', name: 'Turbo tost plakası', price: 260, desc: 'Tost 5 yerine 3,2 saniyede pişer.' },
   { id: 'masa2', s: 'mobilya', name: '2 kişilik masa', price: 180, cok: 1, desc: 'Masa ve iki sandalye. Kaldırıma ya da salona koyarsın.' }, { id: 'masa4', s: 'mobilya', name: '4 kişilik masa', price: 320, cok: 1, desc: 'Masa ve dört sandalye, kalabalık gruplar için.' }, { id: 'tabure', s: 'mobilya', name: 'Taburelik bistro', price: 120, cok: 1, desc: 'Yüksek masa ve iki tabure, dar yere sığar.' },
   { id: 'loca', s: 'mobilya', name: 'Döşemeli loca', price: 620, cok: 1, desc: 'İki döşemeli sıra ve masa, dört kişilik. Müşteri daha memnun kalkar.' },
@@ -67,12 +67,27 @@ export const LIST = [...Object.entries(MENU).map(([id, m]) => ({ id, n: m.n, c: 
 export const heat = (id, bread) => (id === 'sucuk' && PRESS[bread] ? '' : (INGS[id] && INGS[id].isi) || '');
 export const parts = (id) => (MENU[id] ? [MENU[id].b, ...MENU[id].i].filter(Boolean) : [id]);
 /* ürünü satmak için eksik olanlar: n(k) elde kalan adet, own(k) ekipman var mı */
-export function lacking(id, n, own) { const m = MENU[id], o = parts(id).filter((k) => n(k) < 1); if (m) for (const h of new Set(m.i.map((k) => heat(k, m.b)))) if (h && !own(h)) o.push(h); return o; }
+export function lacking(id, n, own) { const m = MENU[id], o = parts(id).filter((k) => n(k) < 1); if (m) for (const h of new Set(m.i.map((k) => (k === 'doner' && own('donerlik') ? '' : heat(k, m.b))))) if (h && !own(h)) o.push(h); return o; }
+/* ---------- kendi tarifin: en çok üç tane, menüye oz1..oz3 olarak girer ---------- */
+export const OZMAX = 3, OZC = 80, OZI = 5, ozAyni = (b, i) => { const k = i.slice().sort().join(); return Object.values(MENU).find((m) => m.b === b && m.i.join() === k); };
+const TUZ = ['kasar', 'cheddar'], ET = ['sucuk', 'kofte', 'sosis', 'doner', 'sinitzel', 'salam'], TAZE = ['marul', 'domates', 'biber', 'tursu'];
+/* uyum 0-1: et, peynir, taze ve sos dengesi */
+export function uyum(b, i) { const n = (L) => i.filter((k) => L.includes(k)).length, e = n(ET), p = n(TUZ), t = n(TAZE), s = i.includes('sos'); let v = .45 + (e === 1 ? .2 : e === 2 ? .12 : e ? -.1 : 0) + (p === 1 ? .12 : p ? .03 : 0) + (t === 1 ? .1 : t === 2 ? .16 : t ? .04 : 0) + (s ? (PRESS[b] ? -.12 : .12) : 0) - (PRESS[b] && i.includes('marul') ? .15 : 0) - (PRESS[b] && i.includes('patates') ? .1 : 0); if (e + p === 0 && !i.includes('patates')) v -= .2; return Math.max(.1, Math.min(1, v)); }
+export const maliyet = (b, i) => COST[b] + i.reduce((a, k) => a + COST[k], 0), ozFiyat = (b, i) => Math.round(Math.min(95, 12 + maliyet(b, i) * 1.9) / 2) * 2;
+/* f: 0 ucuz, 1 normal, 2 pahalı */
+export const FIY = [['Uygun', .85, 1.35], ['Normal', 1, 1], ['Pahalı', 1.2, .6]];
+export function ozKur(S) { for (const k of Object.keys(MENU)) if (/^oz\d$/.test(k)) delete MENU[k]; for (let i = LIST.length - 1; i >= 0; i--) if (/^oz\d$/.test(LIST[i].id)) LIST.splice(i, 1); (S.oz || []).forEach((q, j) => { const id = 'oz' + (j + 1), u = uyum(q.b, q.i), c = PRESS[q.b] ? 'tost' : q.b === 'baget' ? 'patso' : 'burger', m = (MENU[id] = M(q.n, c, q.b, q.i.join(' '), Math.round(ozFiyat(q.b, q.i) * FIY[q.f][1]), +((.5 + u * 1.5) * FIY[q.f][2]).toFixed(2))); m.oz = 1; const at = LIST.findIndex((e) => e.c === 'icecek'); LIST.splice(at, 0, { id, n: m.n, c, p: m.p }); }); }
+export const DOGRA = { domates: 1, biber: 1, marul: 1 }, DOGN = 6; // tahtada doğranmadan ekmeğe girmeyenler; bir doğramada çıkan porsiyon
 export const LOW = 5, bill = (id) => 30 + SITES[id].kira; // yaklaşık günlük gider; kesin tutar `giderler` ile hesaplanır
 /* 07.00-10.00 tam 6 dakika sürer (1 oyun saati = 2 dakika); sonra akış gittikçe yavaşlar. Dönüş: oyun saati / gerçek saniye */
 export const clockRate = (h) => (h < 10 ? 1 / 120 : 1 / 120 / (1 + .14 * (h - 10)));
 /* günün kalabalığı: kahvaltı, öğle, akşam çıkışı */
 export const rush = (h) => (h < 9.5 ? 1 : h < 11.7 ? .75 : h < 14 ? 1.15 : h < 17 ? .75 : h < 19.5 ? 1.1 : .7);
+
+/* yoğun saat: öğle ve akşam çıkışı */
+export const yogun = (h) => (h >= 12.2 && h < 13.2) || (h >= 18 && h < 19);
+/* yeni alınan dükkân köhnedir. c: malzeme parası */
+export const KOHNE = { moloz: { n: 'Moloz ve eski tahtalar', a: 'Molozu topla', c: 0, x: 4 }, orumcek: { n: 'Örümcek ağları', a: 'Örümcek ağını sil', c: 0, x: 3 }, duvar: { n: 'Lekeli ve çatlak duvar', a: 'Duvarı boya', c: 40, x: 4 }, tabela: { n: 'Yanmayan ampul', a: 'Ampulü değiştir', c: 20, x: 2 } }, kohneN = (S) => Object.values((S.koh && S.koh[S.shop]) || {}).filter(Boolean).length;
 
 export const LOOK = {
   sign: { n: 'Tabela', o: [['Klasik kırmızı', 0], ['Lacivert', 180], ['Zeytin yeşili', 180]] },
@@ -81,12 +96,13 @@ export const LOOK = {
   wall: { n: 'Duvar', o: [['Beyaz fayans', 0], ['Mavi fayans', 200], ['Tuğla', 260]] },
   vit: { n: 'Vitrin', o: [['Yok', 0], ['Işıklı cam vitrin', 350]] },
   sun: { n: 'Ürün sunumu', o: [['Sade tezgâh', 0], ['Kareli örtü', 120], ['Ahşap runner', 160]] },
+  sus: { n: 'Duvar süsü', o: [['Yok', 0], ['Eski İstanbul resimleri', 140], ['Bakır tepsiler', 190], ['Sarmaşık ve ışık', 230]] },
   tag: { n: 'Fiyat etiketleri', o: [['Yalnız isim', 0], ['İsim ve fiyat', 60], ['Kara tahta', 110]] },
 };
 export const ADS = { ilan: { n: 'El ilanı', c: 80, d: 'Bugün dükkâna %25 daha sık müşteri gelir.' }, sosyal: { n: 'Sosyal medya reklamı', c: 120, d: 'Bugün dükkâna %35 daha sık müşteri gelir.' } };
 
 /* eski kayıtta olmayan alanların güvenli varsayılanları */
-export function bizDefaults() { return { shop: null, stock: {}, boxes: [], reviews: [], online: { on: false, list: [], n: 0 }, look: {}, lookOwn: {}, ads: {}, disc: false, fin: newFin(), hist: [], fis: [], nav: '', h: OPEN_H, tut: 0, bf: false, up: false, run: null, tabs: [], depo: {}, staff: [], ups: {}, aday: null, dkd: {}, ekd: {}, ambar: {}, sip: null, spot: null, uy: 0, srv: 0, os: null, kpl: {}, bsec: 'on', cih: {}, lek: [], due: null, borc: null, bec: { hiz: 0, paz: 0, yan: 0 }, kir: temizlik(), sad: sadik() }; }
+export function bizDefaults() { return { shop: null, stock: {}, boxes: [], reviews: [], online: { on: false, list: [], n: 0 }, look: {}, lookOwn: {}, ads: {}, disc: false, fin: newFin(), hist: [], fis: [], nav: '', h: OPEN_H, tut: 0, bf: false, up: false, run: null, tabs: [], depo: {}, staff: [], ups: {}, aday: null, dkd: {}, ekd: {}, ambar: {}, sip: null, spot: null, uy: 0, srv: 2, oz: [], dog: {}, raf: 100, koh: {}, kasa: 0, os: null, kpl: {}, bsec: 'on', cih: {}, lek: [], due: null, borc: null, bec: { hiz: 0, paz: 0, yan: 0 }, kir: temizlik(), sad: sadik() }; }
 export const newFin = () => ({ ciro: 0, online: 0, malzeme: 0, fatura: 0, reklam: 0, yatirim: 0, maas: 0, bahsis: 0, tost: 0, patso: 0, izgara: 0, burger: 0, icecek: 0, firin: 0, kasap: 0, manav: 0, bakkal: 0 }); // alt satırlar ciro ve malzeme toplamının dökümüdür;
 /* ---------- bölmeler: her biri ayrı açılır, seçilir ve gerektiğinde müşteriye kapatılır ---------- */
 export const BOL = {
@@ -125,7 +141,7 @@ export const AMBAR = 24, TESLIM = 20, koliler = (S) => Object.values(S.ambar).re
 /* ---------- 2. Elci: her uyanışta yeni liste ---------- */
 export function spotList(S) {
   if (S.spot && S.spot.d === S.uy) return S.spot.L; const L = [], M = Object.keys(MASA), kd = () => Math.round(rand(28, 88)); for (let i = 0; i < 3; i++) { const k = i ? pick(M) : pick(['masa2', 'masa4']), q = kd(); L.push({ id: k, kd: q, p: ikinciEl(k, q), n: 1 }); }
-  const E = ['izgara', 'fritoz', 'tost3', 'turbo', 'jenerator', 'radyo', 'neon'].filter((k) => !S.owned[k] && !(S.boxes || []).some((b) => b.id === k)); for (let i = 0; i < 2; i++) { if (E.length && Math.random() < .8) { const k = E.splice(Math.floor(Math.random() * E.length), 1)[0], q = kd(); L.push({ id: k, kd: q, p: ikinciEl(k, q), n: 1 }); } else { const k = pick(M), q = kd(); L.push({ id: k, kd: q, p: ikinciEl(k, q), n: 1 }); } }
+  const E = ['izgara', 'fritoz', 'donerlik', 'tost3', 'turbo', 'jenerator', 'radyo', 'neon'].filter((k) => !S.owned[k] && !(S.boxes || []).some((b) => b.id === k)); for (let i = 0; i < 2; i++) { if (E.length && Math.random() < .8) { const k = E.splice(Math.floor(Math.random() * E.length), 1)[0], q = kd(); L.push({ id: k, kd: q, p: ikinciEl(k, q), n: 1 }); } else { const k = pick(M), q = kd(); L.push({ id: k, kd: q, p: ikinciEl(k, q), n: 1 }); } }
   { const G2 = Object.keys(COST), k = pick(G2), n = pick([12, 16, 20]); L.push({ id: k, kd: 60, p: Math.max(5, Math.round(COST[k] * n * .55)), n }); } S.spot = { d: S.uy, L }; return L;
 }
 const kdN = (v) => Math.max(5, Math.min(100, Math.round(num(v, 85))));
@@ -146,7 +162,11 @@ export function bizMerge(d, e) {
   if (obj(e.ekd)) for (const k in EQ) if (num(e.ekd[k], 0) > 0) d.ekd[k] = kdN(e.ekd[k]); if (obj(e.ambar)) for (const k in COST) if (num(e.ambar[k], 0) >= 1) d.ambar[k] = Math.min(AMBAR * BOX, e.ambar[k] | 0);
   if (obj(e.sip) && Array.isArray(e.sip.L)) { const L = e.sip.L.filter((q) => q && q.id in COST && q.n > 0).slice(0, AMBAR).map((q) => ({ id: q.id, n: Math.min(BOX, q.n | 0) })); if (L.length) d.sip = { L, t: Math.max(0, num(e.sip.t, 5)) }; }
   d.uy = Math.max(0, num(e.uy, 0) | 0); if (obj(e.spot) && Array.isArray(e.spot.L)) d.spot = { d: num(e.spot.d, 0), L: e.spot.L.filter((q) => q && (q.id in COST || q.id in EQ) && q.p > 0 && q.n > 0).slice(0, 6).map((q) => ({ id: q.id, kd: kdN(q.kd), p: q.p | 0, n: q.n | 0, ...(q.sat ? { sat: 1 } : {}) })) };
-  d.srv = e.srv === undefined ? ((Array.isArray(e.staff) && e.staff.some((p) => p && p.r === 'garson')) ? 1 : 0) : e.srv ? 1 : 0; if (obj(e.os)) d.os = e.os; if (e.bsec in BOL) d.bsec = e.bsec;
+  d.srv = e.srv === undefined ? ((Array.isArray(e.staff) && e.staff.some((p) => p && p.r === 'garson')) ? 1 : 2) : e.srv === 1 || e.srv === true ? 1 : num(e.v, 0) < 10 ? 2 : e.srv ? 2 : 0;
+  /* 3.0 alanları */
+  if (Array.isArray(e.oz)) d.oz = e.oz.filter((q) => obj(q) && typeof q.n === 'string' && q.b in BREADS && Array.isArray(q.i) && q.i.length > 1 && q.i.length <= OZI && q.i.every((k) => k in INGS)).slice(0, OZMAX).map((q) => ({ n: q.n.slice(0, 22), b: q.b, i: [...new Set(q.i)].sort(), f: Math.max(0, Math.min(2, num(q.f, 1) | 0)) }));
+  if (obj(e.dog)) for (const k in DOGRA) d.dog[k] = Math.max(0, Math.min(DOGN * 2, num(e.dog[k], 0) | 0)); d.raf = Math.max(0, Math.min(100, num(e.raf, 100))); d.kasa = e.kasa ? 1 : 0; if (obj(e.koh)) for (const id in SITES) if (obj(e.koh[id])) { d.koh[id] = {}; for (const k in KOHNE) if (e.koh[id][k]) d.koh[id][k] = 1; }
+  if (obj(e.os)) d.os = e.os; if (e.bsec in BOL) d.bsec = e.bsec;
   if (obj(e.kpl)) for (const id in SITES) if (Array.isArray(e.kpl[id])) d.kpl[id] = e.kpl[id].filter((k) => k in BOL && k !== 'on'); if (obj(e.cih)) for (const id in SITES) if (obj(e.cih[id])) { d.cih[id] = {}; for (const b in BOL) if (obj(e.cih[id][b])) d.cih[id][b] = { ...(e.cih[id][b].v ? { v: 1 } : {}), ...(e.cih[id][b].k ? { k: 1 } : {}) }; }
   if (Array.isArray(e.lek)) d.lek = e.lek.filter((q) => obj(q) && Number.isFinite(q.x) && Number.isFinite(q.z)).slice(0, 8).map((q) => ({ x: q.x, z: q.z, k: ['sos', 'su', 'cop'].includes(q.k) ? q.k : 'sos', ...(q.u ? { u: 1 } : {}) }));
   if (Array.isArray(e.due)) d.due = e.due.filter((q) => Array.isArray(q) && typeof q[0] === 'string' && num(q[1], -1) >= 0).slice(0, 5).map((q) => [q[0].slice(0, 24), Math.round(q[1])]); if (obj(e.borc) && num(e.borc.n, 0) > 0 && num(e.borc.tak, 0) > 0) d.borc = { n: e.borc.n | 0, tak: Math.round(e.borc.tak), t: num(e.borc.t, 0) }; if (obj(e.bec)) for (const k in BEC) d.bec[k] = Math.max(0, Math.min(3, num(e.bec[k], 0) | 0));
@@ -156,7 +176,7 @@ export const rating = (S) => S.reviews.length ? S.reviews.reduce((a, r) => a + r
 /* müşteri çekiciliği: konum, puan, görünüş, ilan ve indirim (1 = normal) */
 /* masaların çekiciliği: oturma yeri kalabalık çeker, kirli masa kaçırır */
 export const crowd = (S) => 1 + Math.min(.4 + .08 * up(S, 'kat'), S.tabs.reduce((a, t) => a + (acik(S, secOf(t)) ? MASA[t.k].s * (t.kd < 40 ? .7 : t.kd > 90 ? 1.1 : 1) : 0), 0) * .025) - S.tabs.filter((t) => t.d).length * .03;
-export function attract(S) { const lk = Object.values(S.look).filter((v) => v > 0).length; return Math.max(.6, Math.min(2.6, crowd(S) * (SITES[S.shop] || SITES.meydan).flow * (1 + lk * .03) * (1 + ((rating(S) || 4) - 4) * .12) * (S.ads.ilan ? 1.25 : 1) * (S.ads.sosyal ? 1.35 : 1) * (S.disc ? 1.2 : 1))); }
+export function attract(S) { const lk = Object.values(S.look).filter((v) => v > 0).length; return Math.max(.6, Math.min(2.6, crowd(S) * (SITES[S.shop] || SITES.meydan).flow * (1 + lk * .03) * (1 + ((rating(S) || 4) - 4) * .12) * (S.ads.ilan ? 1.25 : 1) * (S.ads.sosyal ? 1.35 : 1) * (S.disc ? 1.2 : 1) * (1 - kohneN(S) * .04))); }
 
 const WHO = ['Ayşe T.', 'Mehmet K.', 'Elif S.', 'Hasan B.', 'Zeynep A.', 'Murat D.', 'Fatma Y.', 'Can Ö.', 'Derya G.', 'Emre Ş.'];
 const TXT = { 5: ['Tam kıvamında, eline sağlık.', 'Hem hızlı hem lezzetli, yine geleceğim.', 'Mahallenin en iyi büfesi.'], 4: ['Güzeldi, biraz bekledim.', 'Lezzetli, fiyatı da makul.'], 3: ['Tadı iyi ama epey bekledim.', 'Fena değil, daha hızlı olabilir.'], 2: ['Sıra hiç ilerlemedi, siparişimi alamadım.', 'Siparişim gelmeden gitmek zorunda kaldım.'], 1: ['Beklemekten vazgeçtim.', 'Kimse ilgilenmedi, bir daha zor.'] };

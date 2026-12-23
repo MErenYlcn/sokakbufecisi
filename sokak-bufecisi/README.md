@@ -11,6 +11,18 @@ Yatay ekranda, birinci şahıs gözünden oynanan 3D bir büfe işletme oyunu (T
 
 **Plan ve mimari: [docs/PLAN.md](docs/PLAN.md).** Kaynaklar ve lisanslar: [CREDITS.md](CREDITS.md). İlk 2B sürüm `v2d/` klasöründe.
 
+## Yenilikler (3.0)
+
+- **Elden teslim:** tosttan, ızgaradan, tahtadan ya da dolaptan alınan ürün eline gelir. Müşteriye bakıp sen verirsin; tabağa bırakabilir, çöpe atabilirsin.
+- **Paket:** "PAKET" yazan siparişi paketleme köşesinde sarar, poşete koyar, poşeti verirsin.
+- **Masaya servis:** masanın siparişi bilgisayardaki Siparişler uygulamasına düşer. Hazırlığa alır, ürünleri masanın tepsisine koyar, tepsiyi götürüp önlerine bırakırsın. Garson ve self-servis düzeni de durur.
+- **Mutfak:** domates, biber ve marul elle doğranır; döner ocağından kıvamında kesilir; isteyene pul biber ya da kekik serpilir; "çıtır" isteyenin tostu biraz daha tutulur.
+- **Kasa:** ürünleri okut, kartı çek ya da para üstünü say. Siparişler'deki "Hızlı kasa" bunu tek dokunuşa indirir.
+- **Arabaya servis, telefonla toplu sipariş, yoğun saat, ünlü misafir ve gezi otobüsü.**
+- **Tarif Defteri:** bilgisayardan en çok üç kendi tarifini menüye eklersin.
+- **Sipariş ekranı** tezgâhın üstünde. **Raf düzeni** zamanla bozulur, düzeltirsin. **Yeni alınan dükkân köhnedir:** molozu topla, ağları sil, duvarı boya, ampulü değiştir.
+- Eski kayıtlar açılır. Yeni kod `js/servis.js`, `js/kasa.js` ve `js/istasyon.js` içindedir.
+
 ## Yenilikler (2.2)
 
 - Yangın söndürücü, paspas ve koku giderici her zaman kullanılır; hedef yoksa da çalışır, yerde ıslaklık ya da köpük izi bırakır.

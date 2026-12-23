@@ -153,3 +153,13 @@ body{background:#0c0d11}
 .fare #keys{white-space:pre;font-size:12.5px}.fare #jump{display:none}
 kbd{display:none;font:inherit;opacity:.7}.fare kbd{display:inline}
 .fare #msg{top:auto;bottom:40px}
+
+/* 3.0: paket ve istek etiketleri, kasa ekranı */
+.tk p em{display:inline-block;font:800 11px/1 Nunito,sans-serif;color:#fff;background:#a8702a;border-radius:4px;padding:3px 6px;margin:0 4px 2px 0}.tk .ln b small{display:inline-block;margin-left:5px;padding:1px 5px;border-radius:4px;background:#f3d9a4;color:#7a2a12;font:800 .78em Nunito,sans-serif;vertical-align:1px}
+.tk.ode{width:auto;min-width:112px;text-align:center;border-top:5px solid #2f8a4a}.tk.ode b{display:block;font:800 clamp(17px,4.6vh,24px)/1.1 "Baloo 2",sans-serif;color:#1f6b34}
+#ks{max-width:760px;padding-top:12px;padding-bottom:14px;text-align:left}#ks header{display:flex;align-items:center;gap:12px;margin-bottom:8px}#ks h2{margin:0}#ks .k-t{flex:1;font-weight:800;color:#d9cdb8}
+.k-g{display:grid;grid-template-columns:1.15fr 1fr;gap:14px;align-items:start}.k-b{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:8px;background:#2c3033;border-radius:10px;padding:10px;min-height:150px;align-content:start}
+.k-u{display:flex;flex-direction:column;align-items:center;gap:2px;background:#fffdf6;border-radius:8px;padding:6px 6px 7px;color:#2a1710;min-height:104px;box-shadow:0 3px 0 #0005}.k-u img{width:50px;height:50px}.k-u b{font:800 13px/1.15 Nunito,sans-serif;text-align:center}.k-u svg{width:62px;height:15px;margin-top:auto}.k-u.ok{opacity:.32;box-shadow:none}.k-u:active{transform:translateY(2px)}
+.k-s{background:#10261a;color:#9df0b4;border-radius:8px;padding:8px 12px;font:800 14px/1.45 Nunito,sans-serif;min-height:74px;font-variant-numeric:tabular-nums}.k-s p{display:flex;justify-content:space-between;gap:10px;margin:0}.k-s .t{font-size:19px;border-top:1px solid #2f5a40;margin-top:4px;padding-top:3px}
+.k-n{margin:9px 0;font-size:16px;font-weight:700;color:#f4ead8}.k-n b{font-size:20px;color:#ffc94d}.k-p{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}.k-p button{min-height:48px;border-radius:7px;color:#fff;font:800 18px "Baloo 2",sans-serif;box-shadow:inset 0 0 0 2px #fff6}.k-p button:active{transform:translateY(2px)}.k-v{display:flex;align-items:center;gap:8px;margin-top:9px}.k-v span{flex:1}.k-e>.btn{width:100%}
+@media(max-height:430px){#ks header{margin-bottom:5px}.k-u{min-height:86px}.k-u img{width:38px;height:38px}.k-s{min-height:54px;font-size:13px;padding:5px 10px}.k-n{margin:6px 0;font-size:14px}.k-p button{min-height:42px}.k-v{margin-top:6px}}
