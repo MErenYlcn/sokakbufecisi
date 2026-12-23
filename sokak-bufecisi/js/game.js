@@ -462,15 +462,16 @@ const up = (e) => { const p = ptr.get(e.pointerId); if (!p) return; ptr.delete(e
 canvas.addEventListener('pointerup', up); canvas.addEventListener('pointercancel', up);
 canvas.addEventListener('wheel', (e) => { e.preventDefault(); if (kilitli() && EK.placing && performance.now() - tekT > 160) { tekT = performance.now(); yap(1); } }, { passive: false });
 /* ---- bilgisayar faresi: imleç kilitlenir, bakış serbest döner; sol, sağ ve orta tık sıradaki işlemi yapar ---- */
-let kilitVar = FARE && !!canvas.requestPointerLock && (!window.__TEST || !!window.__KILIT), kilitOldu = false, serbest = false, tekT = 0; const kilitli = () => document.pointerLockElement === canvas;
+let kilitVar = FARE && !!canvas.requestPointerLock && (!window.__TEST || !!window.__KILIT), kilitOldu = false, serbest = false, tekT = 0, kilitHata = null; const kilitli = () => document.pointerLockElement === canvas;
 function yap(i) { if (mode !== 'walk' || paused) return; if (i === 0 && pcOn) { AU.play('tap'); return openPC(); } actKey = '-'; actsUI(); if (acts[i]) { AU.play('tap'); acts[i][1](); actKey = '-'; } else if (i === 0 && busy() && !hand) tap(innerWidth / 2, innerHeight / 2); }
 function kilitle(tik) {
   if (!kilitVar || kilitli() || mode !== 'walk' || paused) return; serbest = false;
-  const olmadi = () => { if (kilitOldu) { if (tik !== 2) setTimeout(() => kilitle(2), 1300); } else { kilitVar = false; tus(); if (tik === 1) yap(0); } }; // izin verilmeyen yerde sürükleyerek bakış ve tıklama çalışır
-  try { const s = canvas.requestPointerLock(); if (s && s.catch) s.catch(olmadi); } catch (e) { olmadi(); }
+  const olmadi = kilitHata = () => { kilitHata = null; if (kilitOldu) { if (tik !== 2) setTimeout(() => kilitle(2), 1300); } else { kilitVar = false; tus(); if (tik === 1) yap(0); } }; // izin verilmeyen yerde sürükleyerek bakış ve tıklama çalışır
+  try { const s = canvas.requestPointerLock(); if (s && s.catch) s.catch(() => kilitHata && kilitHata()); } catch (e) { olmadi(); }
 }
 const birak = (s) => { serbest = !!s; if (kilitli()) document.exitPointerLock(); };
 const tus = () => { if (FARE) $('#keys').textContent = `Yürü: W A S D   Bak: ${kilitVar ? 'fare' : 'fareyle sürükle'}   İşlem: sol tık   Diğer işlem: sağ tık   Koş: Shift   Zıpla: Boşluk   Harita: M   Görevler: Tab${kilitVar ? '   İmleç: Alt' : ''}`; };
+document.addEventListener('pointerlockerror', () => kilitHata && kilitHata()); // söz döndürmeyen tarayıcılar
 document.addEventListener('pointerlockchange', () => { if (kilitli()) { kilitOldu = true; if (paused || mode !== 'walk') birak(); } else { look.drag = false; if (!serbest && kilitOldu && mode === 'walk' && !paused) bigMap ? mapBig(false) : panel('pause'); } });
 document.addEventListener('mousemove', (e) => { if (!kilitli() || paused || mode !== 'walk' || Math.abs(e.movementX) > 400 || Math.abs(e.movementY) > 400) return; const s = S.sens * .0024; look.yaw -= e.movementX * s; look.pitch = clamp(look.pitch + e.movementY * s, -1.15, 1.42); });
 canvas.addEventListener('mousedown', (e) => { if (e.button === 1) e.preventDefault(); if (kilitli()) { AU.unlock(); yap(e.button === 2 ? 1 : e.button === 1 ? 2 : 0); } });
