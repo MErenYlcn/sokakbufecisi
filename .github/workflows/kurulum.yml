@@ -5,6 +5,10 @@ on:
   push:
     tags: ['v*']
   workflow_dispatch:
+    inputs:
+      sistem:
+        description: Yalnız bu sistem (boşsa hepsi)
+        default: ''
 
 permissions:
   contents: write
@@ -16,7 +20,7 @@ jobs:
       matrix:
         include:
           - { sistem: windows, makine: windows-latest, betik: exe, dosya: Sokak-Bufecisi-Kurulum.exe }
-          - { sistem: mac, makine: macos-latest, betik: mac, dosya: Sokak-Bufecisi-Mac.dmg }
+          - { sistem: mac, makine: macos-15, betik: mac, dosya: Sokak-Bufecisi-Mac.dmg }
           - { sistem: linux, makine: ubuntu-latest, betik: linux, dosya: Sokak-Bufecisi-Linux.AppImage }
     name: ${{ matrix.sistem }}
     runs-on: ${{ matrix.makine }}
@@ -29,7 +33,10 @@ jobs:
       - name: Derle
         working-directory: pc
         shell: bash
+        env:
+          SEC: ${{ inputs.sistem }}
         run: |
+          [ -z "$SEC" ] || [ "$SEC" = "${{ matrix.sistem }}" ] || { echo 'bu sistem seçilmedi'; exit 1; }
           npm ci --no-audit --no-fund
           npm run ${{ matrix.betik }} -- --publish never
           ls -l dist/${{ matrix.dosya }}
@@ -53,10 +60,10 @@ jobs:
           cp -R /tmp/dmg/*.app /Applications/
           app=$(ls -d /Applications/Sokak*.app); codesign --verify --deep --strict "$app" && echo "imza bütün"
           lipo -archs "$app"/Contents/MacOS/*
-          export ELECTRON_ENABLE_LOGGING=1; kod=0; "$app"/Contents/MacOS/* --sinama="$PWD/sinama.png" --use-gl=angle --use-angle=swiftshader --enable-unsafe-swiftshader || kod=$?
+          export ELECTRON_ENABLE_LOGGING=1; kod=0; "$app"/Contents/MacOS/* --sinama="$PWD/sinama.png" || kod=$? # Türkçe harfli uygulama adı Mac'te Electron'u çökertir, ad bu yüzden "Sokak Bufecisi"
           if [ $kod -ne 0 ]; then
             cat sinama.png.txt || true; ls "$app"/Contents/Frameworks; sleep 15
-            f=$(ls -t ~/Library/Logs/DiagnosticReports/*.ips | head -1); python3 - "$f" <<'PY'
+            f=$(ls -t ~/Library/Logs/DiagnosticReports/*.ips 2>/dev/null | head -1); [ -z "$f" ] || python3 - "$f" <<'PY'
           import json, sys
           d = json.loads(open(sys.argv[1]).read().split('\n', 1)[1]); print(d.get('exception'), d.get('termination'), d.get('asi'))
           t = d['threads'][d.get('faultingThread', 0)]

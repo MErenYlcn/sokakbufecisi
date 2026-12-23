@@ -1,7 +1,7 @@
 {
   "name": "sokak-bufecisi",
   "productName": "Sokak Büfecisi",
-  "version": "2.1.0",
+  "version": "2.1.1",
   "description": "3D büfe işletme oyunu",
   "author": "Sokak Büfecisi",
   "private": true,
@@ -9,7 +9,7 @@
   "scripts": {
     "start": "electron .",
     "exe": "electron-builder --win nsis --x64",
-    "mac": "electron-builder --mac dmg --universal",
+    "mac": "electron-builder --mac dmg --universal -c.productName=\"Sokak Bufecisi\"",
     "linux": "electron-builder --linux AppImage --x64"
   },
   "devDependencies": {
@@ -76,7 +76,10 @@
       "category": "public.app-category.simulation-games",
       "identity": "-",
       "hardenedRuntime": false,
-      "artifactName": "Sokak-Bufecisi-Mac.dmg"
+      "artifactName": "Sokak-Bufecisi-Mac.dmg",
+      "extendInfo": {
+        "CFBundleDisplayName": "Sokak Büfecisi"
+      }
     },
     "linux": {
       "icon": "../magaza/simge-512.png",
