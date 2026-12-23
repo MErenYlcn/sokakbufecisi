@@ -1,8 +1,13 @@
 name: Kurulum dosyaları
 
-# Sürüm (Release) yayınlanınca v* etiketi oluşur; dosyalar derlenir, kurulup sınanır ve o sürüme eklenir.
+# Yeni sürüm iki yoldan çıkar:
+#  1) SURUM dosyasındaki numarayı değiştirip main'e göndermek (örn. 3.3): etiket ve Release kendiliğinden açılır.
+#  2) GitHub'dan elle v* etiketli Release açmak.
+# Dosyalar derlenir, kurulup sınanır ve o sürüme eklenir; hepsi tamamsa sürüm "son sürüm" olur.
 on:
   push:
+    branches: [main]
+    paths: ['SURUM']
     tags: ['v*']
   workflow_dispatch:
 
@@ -12,24 +17,33 @@ permissions:
 jobs:
   # 1) Sürümü taslak olarak açar ve APK'yı ekler. İnsanlar yarım sürüm görmesin diye en sonda yayınlanır.
   taslak:
-    if: startsWith(github.ref, 'refs/tags/')
+    if: startsWith(github.ref, 'refs/tags/') || github.ref == 'refs/heads/main' && github.event_name == 'push'
     runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.ac.outputs.tag }}
+      atla: ${{ steps.ac.outputs.atla }}
     steps:
       - uses: actions/checkout@v4
       - name: Taslak sürümü aç
+        id: ac
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          sur="${GITHUB_REF_NAME#v}"
+          if [[ "$GITHUB_REF" == refs/tags/* ]]; then tag="$GITHUB_REF_NAME"; else tag="v$(tr -d '[:space:]' < SURUM)"; fi
+          sur="${tag#v}"
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          # Bu sürüm zaten yayınlanmışsa yeniden derleme
+          if [ "$(gh release view "$tag" --json isDraft -q .isDraft 2>/dev/null)" = "false" ]; then echo "atla=true" >> "$GITHUB_OUTPUT"; echo "$tag zaten yayında, atlandı"; exit 0; fi
+          echo "atla=false" >> "$GITHUB_OUTPUT"
           # README'deki "Yenilikler (x)" bölümlerinden bu sürümün notunu al
           awk -v s="$sur" '$0 ~ "^## Yenilikler \\(" s "\\)" {on=1; next} on && /^## / {exit} on' sokak-bufecisi/README.md > notlar.md
           [ -s notlar.md ] || echo "Sokak Büfecisi $sur" > notlar.md
-          gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1 || gh release create "$GITHUB_REF_NAME" --draft --title "Sokak Büfecisi $sur" --notes-file notlar.md
-          gh release upload "$GITHUB_REF_NAME" site/Sokak-Bufecisi.apk --clobber
+          gh release view "$tag" >/dev/null 2>&1 || gh release create "$tag" --draft --target "$GITHUB_SHA" --title "Sokak Büfecisi $sur" --notes-file notlar.md
+          gh release upload "$tag" site/Sokak-Bufecisi.apk --clobber
 
   derle:
     needs: [taslak]
-    if: always() && (needs.taslak.result == 'success' || needs.taslak.result == 'skipped')
+    if: always() && (needs.taslak.result == 'skipped' || needs.taslak.result == 'success' && needs.taslak.outputs.atla != 'true')
     strategy:
       fail-fast: false
       matrix:
@@ -97,21 +111,21 @@ jobs:
           path: sinama.png*
           if-no-files-found: ignore
       - name: Sürüme ekle
-        if: startsWith(github.ref, 'refs/tags/')
+        if: needs.taslak.outputs.tag != ''
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release upload "$GITHUB_REF_NAME" "pc/dist/${{ matrix.dosya }}" --clobber
+          gh release upload "${{ needs.taslak.outputs.tag }}" "pc/dist/${{ matrix.dosya }}" --clobber
 
   # 3) Üç kurulum dosyası da yüklendiyse sürümü yayınlar. Sürümü GitHub'dan "ön sürüm" olarak açtıysan burada son sürüm olur; "latest" bağlantıları ancak o zaman yeni sürümü verir.
   yayinla:
-    needs: [derle]
-    if: startsWith(github.ref, 'refs/tags/') && needs.derle.result == 'success'
+    needs: [taslak, derle]
+    if: needs.taslak.outputs.tag != '' && needs.derle.result == 'success'
     runs-on: ubuntu-latest
     steps:
       - name: Sürümü yayınla
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
-        run: gh release edit "$GITHUB_REF_NAME" --draft=false --prerelease=false --latest
+        run: gh release edit "${{ needs.taslak.outputs.tag }}" --draft=false --prerelease=false --latest
