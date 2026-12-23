@@ -1,0 +1,39 @@
+name: Mac deneme
+
+on: workflow_dispatch
+
+permissions:
+  contents: read
+
+jobs:
+  dene:
+    strategy:
+      fail-fast: false
+      matrix:
+        makine: [macos-latest, macos-15, macos-14]
+    runs-on: ${{ matrix.makine }}
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Dene
+        working-directory: pc
+        run: |
+          npm ci --no-audit --no-fund --silent
+          cat > /tmp/rapor.py <<'PY'
+          import json, sys
+          d = json.loads(open(sys.argv[1]).read().split('\n', 1)[1]); print(d.get('exception'), d.get('termination'), d.get('asi'))
+          t = d['threads'][d.get('faultingThread', 0)]
+          for f in t['frames'][:22]: print('  ', d['usedImages'][f['imageIndex']].get('name'), f.get('symbol'), f.get('imageOffset'))
+          PY
+          export ELECTRON_ENABLE_LOGGING=1
+          dene() { ad=$1; shift; rm -f /tmp/r.png*; echo "=== $ad"; "$@" --sinama=/tmp/r.png > /tmp/c.txt 2>&1 & p=$!; for i in $(seq 100); do kill -0 $p 2>/dev/null || break; sleep 1; done; kill -9 $p 2>/dev/null && echo "süre doldu"; k=0; wait $p || k=$?; echo "SONUC $ad kod=$k $(tr '\n' ' ' < /tmp/r.png.txt 2>/dev/null)"; tail -5 /tmp/c.txt | cut -c1-300; if [ $k -ne 0 ]; then sleep 12; f=$(ls -t ~/Library/Logs/DiagnosticReports/*.ips 2>/dev/null | head -1); [ -n "$f" ] && python3 /tmp/rapor.py "$f" || true; rm -f ~/Library/Logs/DiagnosticReports/*.ips; fi; }
+          G="--use-gl=angle --use-angle=swiftshader --enable-unsafe-swiftshader"
+          dene ham npx electron . $G
+          dene ham-bayraksiz npx electron .
+          npx electron-builder --mac dir --arm64 --publish never > /tmp/b1.txt 2>&1 || tail -5 /tmp/b1.txt
+          A=$(ls dist/mac-arm64/*.app/Contents/MacOS/*); dene paket "$A" $G; dene paket-bayraksiz "$A"
+          npx electron-builder --mac dir --arm64 --publish never -c.productName="Sokak Bufecisi" -c.directories.output=dist2 > /tmp/b2.txt 2>&1 || tail -5 /tmp/b2.txt
+          B=$(ls dist2/mac-arm64/*.app/Contents/MacOS/*); dene ascii-ad "$B" $G
