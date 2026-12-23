@@ -49,6 +49,12 @@ DÜKKÂN BİLGİSAYARI
 
 Önlüğünü tak, tezgâhı aç. Mahalle acıktı!
 
+SÜRÜM NOTU (3.2)
+• Her ürünün fiyatını artık sen koyuyorsun. Pahalı satarsan müşteri vazgeçer.
+• Esnafın malzeme fiyatları her gün değişiyor.
+• Ekmek, yeşillik ve et zamanla bozuluyor.
+• Kirli mutfağa fare ve böcek geliyor: yakala, kapan kur ya da ilaçlat.
+
 SÜRÜM NOTU (3.1)
 • Oyun arka plandan dönünce ekranın donması giderildi.
 • 2. Elci artık eczanenin yanındaki karanlık ara sokakta. Fiş yok, soru yok.

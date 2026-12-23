@@ -11,6 +11,13 @@ Yatay ekranda, birinci şahıs gözünden oynanan 3D bir büfe işletme oyunu (T
 
 **Plan ve mimari: [docs/PLAN.md](docs/PLAN.md).** Kaynaklar ve lisanslar: [CREDITS.md](CREDITS.md). İlk 2B sürüm `v2d/` klasöründe.
 
+## Yenilikler (3.2)
+
+- **Kendi fiyatın:** bilgisayardaki Fiyatlar uygulamasında her ürünün satış fiyatını sen koyarsın; maliyet ve kâr yanında yazar. Pahalı ürün daha az istenir, bazı müşteri fiyatı görünce kalkıp gider.
+- **Günlük piyasa:** esnafın koli fiyatı her uyanışta değişir. Etiketteki ve Störe'deki ok zamlıyı ve ucuzu gösterir.
+- **Tazelik:** ekmek, yeşillik, et ve peynir zamanla bozulur, önce eskisi kullanılır. Gece bozulacaklar bilgisayarda yazar.
+- **Haşere:** çöp ve kir birikince mutfağa fare ve böcek gelir. Elle yakalanır, kapan kurulur ya da ilaçlanır; müşteri kaçar, denetçi ceza yazar.
+
 ## Yenilikler (3.1)
 
 - **Arka plandan dönüş:** telefon oyunu arka planda tutarken grafik belleğini geri alırsa oyun dokuları, gölgeleri ve gökyüzünü yeniden kurar. Bağlantı geri gelmezse kaydeder, sayfayı yeniler ve aynı noktadan açar.
