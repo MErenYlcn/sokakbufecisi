@@ -1,0 +1,20 @@
+plugins { id 'com.android.application' }
+def imza = new Properties(), imzaDosya = rootProject.file('imza/imza.properties')
+if (imzaDosya.exists()) imzaDosya.withInputStream { imza.load(it) }
+android {
+    namespace 'com.sokakbufecisi.oyun'
+    compileSdk 36
+    defaultConfig { applicationId 'com.sokakbufecisi.oyun'; minSdk 26; targetSdk 36; versionCode 13; versionName '2.0' }
+    signingConfigs { release { if (imzaDosya.exists()) { storeFile rootProject.file('imza/' + imza.dosya); storePassword imza.parola; keyAlias imza.takma; keyPassword imza.parola } } }
+    buildTypes { release { minifyEnabled false; signingConfig signingConfigs.release } }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_11; targetCompatibility JavaVersion.VERSION_11 }
+}
+// oyun dosyaları tek yerden gelir: yandaki sokak-bufecisi klasörü
+def oyun = tasks.register('oyunKopyala', Sync) {
+    from('../../sokak-bufecisi') {
+        include 'index.html', 'css/style.css', 'css/ui.css', 'css/wendows.css', 'js/**', 'vendor/**', 'fonts/**', 'assets/**', 'icons/**', 'manifest.webmanifest', 'CREDITS.md'
+        exclude 'js/art.js', 'js/game3d.js', 'js/models.js'
+    }
+    into 'src/main/assets/www'
+}
+preBuild.dependsOn oyun

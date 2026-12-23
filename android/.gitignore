@@ -1,0 +1,5 @@
+.gradle/
+build/
+local.properties
+imza/
+app/src/main/assets/

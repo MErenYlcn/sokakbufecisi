@@ -1,0 +1,36 @@
+SOKAK BÜFECİSİ GİZLİLİK POLİTİKASI
+
+Yürürlük tarihi: 23 Aralık 2026
+Uygulama: Sokak Büfecisi (com.sokakbufecisi.oyun)
+Geliştirici: [GELİŞTİRİCİ ADIN]
+İletişim: [E-POSTA ADRESİN]
+
+Kısaca
+Sokak Büfecisi senden kişisel veri toplamaz, kimseyle veri paylaşmaz ve reklam göstermez. Oyun kaydın kendi cihazında durur.
+
+1. Topladığımız veriler
+Hiçbir kişisel veri toplamıyoruz. Oyun hesap açmanı istemez. Ad, e-posta, telefon numarası, konum, rehber, fotoğraf, kamera, mikrofon ya da reklam kimliği bilgisine erişmez.
+
+2. Cihazında saklanan bilgiler
+Oyun kaldığın yerden devam edebilmen için şunları yalnızca cihazında saklar: gün, para, stok, dükkânın ve ayarların. Bu bilgiler bize gönderilmez ve biz bunları göremeyiz.
+
+Android'in yedekleme özelliği açıksa telefonun, oyun kaydını senin kendi Google hesabına yedekleyebilir. Bu yedeklemeyi Google yapar, bizim erişimimiz yoktur. Telefonunun ayarlarından kapatabilirsin.
+
+3. İzinler
+İnternet: Oyun uygulamanın içindeki dosyalardan açılır ve sunucularımıza ya da başka bir siteye veri göndermez. İzin, uygulamanın kullandığı Android bileşeni için tanımlıdır.
+Titreşim: Oyun içindeki olaylarda kısa titreşim vermek için kullanılır.
+
+4. Reklam, satın alma ve üçüncü taraflar
+Oyunda reklam, uygulama içi satın alma ve analiz ya da izleme aracı yoktur. Uygulamayı Google Play'den indirdiğinde Google'ın kendi gizlilik politikası da geçerlidir.
+
+5. Çocukların gizliliği
+Oyun hiç kimseden, çocuklardan da, kişisel veri toplamaz.
+
+6. Verilerini silme
+Oyunu kaldırdığında ya da telefon ayarlarından uygulama verilerini temizlediğinde cihazındaki kayıtlar silinir. Google hesabındaki yedekleri Google Drive ayarlarından silebilirsin.
+
+7. Değişiklikler
+Bu politika değişirse yeni hali bu sayfada yayınlanır ve üstteki tarih güncellenir.
+
+8. İletişim
+Soruların için: [E-POSTA ADRESİN]

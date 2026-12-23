@@ -1,0 +1,175 @@
+# Sokak Büfecisi
+
+Yatay ekranda, birinci şahıs gözünden oynanan 3D bir büfe işletme oyunu (Three.js). Evinde uyan, kahvaltını yap, bir büfe satın al, apartman altındaki fırın, kasap, manav ve marketten malzemeni topla, siparişi **yakmadan** yetiştir, dükkânını bilgisayardan yönet, akşam eve dönüp uyu.
+
+![Menü](docs/3d-menu.png)
+![Tezgâh](docs/3d-oyun.png)
+![Ev ve ayna](docs/3d-kamera.png)
+![Bilgisayar](docs/3d-market.png)
+![Mahalle](docs/3d-mahalle.png)
+![Esnaf dükkânı](docs/3d-esnaf.png)
+
+**Plan ve mimari: [docs/PLAN.md](docs/PLAN.md).** Kaynaklar ve lisanslar: [CREDITS.md](CREDITS.md). İlk 2B sürüm `v2d/` klasöründe.
+
+## Yenilikler (2.0)
+
+- **Ağaçlar:** köklü ve kıvrımlı gövde, dallanan tepe, yeniden çizilen yapraklar, dört yeşil tonu, döküm ızgara. Rüzgârda sallanır.
+- **Ev:** yatak, gardırop, mutfak, yemek masası, kanepe, televizyon, banyo, perdeler, halılar, duvar kâğıdı ve kapılar baştan yapıldı.
+- **Bitkiler:** saksılar, pencere çiçeklikleri, taş çiçeklikler ve beş yapraklı çiçekler.
+- **Sokak:** mermer çeşme, çay bahçesi, gazoz kasaları, antikacı ve ikinci elci önü, çöp torbaları.
+- Oynanış, harita, çarpışmalar ve kayıtlar değişmedi. Modeller `js/evesya.js` ve `js/cevre.js` içindedir.
+
+## Yenilikler (1.9)
+
+- **Yeni arabalar:** sedan, hatchback, taksi, hafif ticari ve minibüs baştan modellendi. Tekerlekler döner, ön tekerlekler virajda kırılır.
+- **Yeni yiyecekler:** ekmekler, malzemeler, tostlar, burger, dürüm, patates ve içecekler yenilendi. Pişen peynir erir.
+- **Mutfak:** tost makinesi, kor ateşli ızgara, fritöz, dokunmatik kasa, sos şişeleri ve baharat kavanozları.
+- **Dükkânlar ve salon:** raflarda gerçek 3B ürünler, yeni masa, sandalye, tabure ve localar.
+- **Sokak:** konteynerler, banklar, lambalar, simit arabası, manav kasaları, klimalar ve koliler.
+- Oynanış, harita ve kayıtlar değişmedi. Modeller `js/vehicles.js`, `js/yemek.js` ve `js/esya.js` içindedir.
+
+## Yenilikler (1.8)
+
+- **Yeni görünüm:** ıslak kaldırımda ışık yansımaları, ışıklı tabelalar, neon yazı, kirli ve yaşanmış duvarlar, duvar yazıları, afişler, çanak antenler, çöp torbaları ve koliler. Akşam ve gece ışığı baştan ayarlandı.
+- **Yeni insanlar:** 11 karakterin yüzü, saçı ve kıyafeti yenilendi, 5 yeni karakter eklendi (genç, hanım, emekli, sarışın, kurye).
+- **İç mekân:** dama zemin, eskimiş sıva, ahşap dolaplar, gerçekçi raflar.
+- **Arayüz:** koyu, yarı saydam göstergeler ve menüler.
+- **Kalite:** Düşük ayarda ışık yansımaları hesapla çizilir. Orta ayar parıltı ekler. Yüksek ayarda gerçek ayna yansıması, köşe gölgesi ve sokak lambası gölgesi vardır.
+- Oynanış, harita ve kayıtlar değişmedi.
+
+## Yenilikler (1.7.2)
+
+- Yeni uygulama simgesi ve çizimli yükleme ekranı. Çizimlerin kaynağı `magaza/kaynak/cizim.js` dosyasıdır.
+
+## Yenilikler (1.7)
+
+- **Self-servis:** masanın siparişi bilgisayardaki Siparişler uygulamasına düşer, sen hazırlığa alırsın. Tepsi teslim kenarına konur, müşteri kalkıp alır ve masasına döner. İstersen garson servisine geçersin.
+- **Bilgisayar:** kapalıyken ekran siyahtır. "Bilgisayardan Çık" oturumu açık bırakır, dönünce pencereler yerinde durur. Yeniden Başlat ve Tam Kapat Başlat menüsündedir.
+- **Arka depo:** Störe'den söylediğin koliyi araç arka kapıya bırakır. Kolileri kucaklayıp depo rafına ya da mutfak rafına dizersin.
+- **Mobilyacı ve 2. Elci:** masalar mobilyacıdan sıfır, 2. Elci'den çizikli ve ucuz alınır. 2. Elci'nin malı her gün değişir.
+- **Bölmeler:** Arka Salon, Koridor, Merdiven ve Üst Kat ayrı ayrı açılır, seçilir, müşteriye kapatılır. Her birinin ısısı, buharı ve kokusu ayrıdır; vantilatör ve klima takılır.
+- **Müdahale:** paspas, koku giderici ve yangın söndürücü mutfağın arka duvarında asılıdır.
+- **Risk:** sigorta atar, elektrik kesilir (jeneratör devralır), hırsız ve huysuz müşteri gelir (kamera ve alarm levhası caydırır).
+- **Gece ödemesi:** uyuyunca kira, elektrik, su ve kredi taksiti kasadan düşer. Üç beceri yükseltilir: Eli çabuk, Pazarlıkçı, Ocağa hâkim.
+- **Boş raflar (1.7.1):** almadığın malzemenin kabı, dolap gözü ve etiketi boş durur, alıp rafa dizince görünür. Menü panosunda yalnız satabildiğin ürünler yazar.
+
+![Arka depo ve gelen koliler](docs/3d-depo.png)
+
+## Yenilikler (1.6)
+
+- Arka salona koridor ve merdiven, üstüne hol, büyük salon ve caddeye bakan balkon. Her biri Bölmeler uygulamasından ayrı açılır.
+- Üst kata ve balkona masa konur; müşteri ve garson merdiveni kullanır. Masa sınırı 18'e çıkar.
+
+![Balkon](docs/3d-balkon.png)
+
+## Yenilikler (1.5)
+
+- Büfe apartmanın zemin katına gömüldü: kolon, tabela, kepenk ve eşik komşu dükkânlarla aynı hizada.
+- Aceleci memur, seçici gurme, geç kalan öğrenci ve arkadaş grubu farklı bekler, söylenir, bahşiş bırakır.
+- Yağmur, sis ve rüzgâr; hafta sonu kalabalığı, elektrik kesintisi, kampanya ve denetim.
+- Yanan ürün duman çıkarır, müşteri kabul etmez. Çöp, bulaşık ve tezgâh temizlenmezse hijyen düşer.
+- Ödemede fiş, nakit ve kart farkı; gün sonunda kapanış raporu.
+
+## Oyna
+
+3D sürüm ES modül kullandığı için bir sunucuyla açılır (aşağıya bak). GitHub Pages'te doğrudan çalışır. Telefonda yatay tut. Reklam yok, ilk açılıştan sonra internet gerekmez.
+
+Yerel sunucuyla denemek için:
+
+```bash
+python3 -m http.server 8000
+# http://localhost:8000
+```
+
+## GitHub Pages ile yayınlama
+
+1. Bu klasörü bir GitHub deposuna yükle (`main` dalı).
+2. Depoda **Settings → Pages → Source: GitHub Actions** seç.
+3. `.github/workflows/pages.yml` her push'ta oyunu yayınlar. Adres: `https://KULLANICI.github.io/DEPO/`
+
+Telefonda tarayıcı menüsünden "Ana ekrana ekle" dersen tam ekran, çevrimdışı çalışan bir uygulama gibi açılır (PWA).
+
+## Kontroller
+
+| | Telefon | Bilgisayar |
+|---|---|---|
+| Yürü | sol alttaki kol | W A S D veya oklar |
+| Bak | sağ tarafı kaydır | fareyle sürükle |
+| Koş | Koş düğmesi ya da kolu halkanın dışına it | Shift |
+| Zıpla | Koş düğmesinin üstündeki Zıpla | Boşluk |
+| Al, kullan, konuş | sağ alttaki büyük düğme | E |
+| Harita | sol üstteki kareye dokun, tekrar dokununca küçülür | M |
+| Mola | sağ üst | P veya Esc |
+
+## Nasıl oynanır
+
+1. **Ev.** Yataktan kalk, mutfakta tostunu yap ve ye (3 dakika hızlı yürürsün), banyoda aynaya bak, kapıyı açıp doğrudan sokağa yürü. İlk girişte öğretici bu dört adımı gösterir.
+2. **Dükkân al.** Başlangıç sermayen 5.000 ₺. Satılık dükkânların üçü de aynı mahallede: Geçit (27 m², 2.800 ₺), Çarşı (38 m², 4.200 ₺) ve Köşe (51 m², 8.500 ₺). Önüne yürüyüp satın alırsın. Büyük dükkânın rafı daha çok alır, müşterisi daha sıktır, aidatı yüksektir.
+3. **Alışveriş.** Seviye ya da kilit yok, paran yeten her şeyi alırsın. Dükkâna kapısından gir, reyonun önünde koliyi kucağına al (en çok 6 koli, kolide 20 adet), kasaya geçip öde, büfene dönüp arkadaki rafa yerleştir. Ödenmemiş koliyle kapıdan çıkılmaz. İlk üç koli büfeyle birlikte gelir.
+   - Fırın: tost, sandviç, kumru ve burger ekmeği, lavaş. Kasap: sucuk, köfte, sosis, döner, şnitzel, salam.
+   - Manav şarküteri: patates, kaşar, cheddar, turşu, marul, domates, biber, sos. Market: kola, ayran, su, portakal suyu.
+   - İstersen Wendöws Störe'den koli söyle: araç arka kapıya getirir (teslimat 20 ₺).
+   - Züccaciye: ızgara, fritöz, 3. tost makinesi, turbo plaka, jeneratör, kamera, alarm levhası. Mobilyacı: masalar. 2. Elci: kullanılmış masa ve ekipman. Çay ocağı ve antikacı: büfe için ek eşya.
+   - Bir malzeme biterse hangi ürünlerin satılamadığı ve nereden alınacağı söylenir. Müşteri yalnız o an yapabileceğin ürünleri ister.
+4. **Dükkânı aç.** Dükkâna arka kapıdan gir, bilgisayara yaklaşıp bak, üstünde beliren "Bilgisayarı aç" düğmesine dokun. Dükkân Kontrol penceresinden aç ve kapat. Saat açana kadar 07.00'de durur. 07.00 ile 10.00 arası toplam 6 gerçek dakika sürer (1 saat = 2 dakika), sonra her saat biraz daha uzundur. Dükkân 21.00'de kendiliğinden kapanır, istediğin an kendin de kapatabilirsin.
+5. **İstasyonlar.** Önde tost makineleri, ekmek ve hazırlık tahtası, servis tabakları ve kasa; solda ızgara ve fritöz; sağda sos, garnitür ve içecek dolabı; arkada raf var. Köfte, sosis, sucuk ve döner ızgarada, patates ve şnitzel fritözde pişer. Ekmeği tahtaya al, malzemeyi ekle. Tost ve kumru makineye girer, diğerleri tahtadan servis edilir. "AL" yazınca bekletme, tost 6,5, ızgara ve fritöz 10 saniyede yanar.
+6. **Bilgisayar (Wendöws).** Siparişler (masa siparişleri), Bölmeler (bölme aç ve seç), Dükkân Kontrol (aç/kapat), Wendöws Störe (stok, koli siparişi ve yol tarifi), Yorumlar (puan ve yanıt), Chrmoe (görünürlük, indirim, reklam), Paitn (tabela, ışık, zemin, duvar, vitrin, sunum, etiket, canlı menü ve fiyatlar), Exelc (kategori geliri, esnaf giderleri, kasa fişleri, kâr-zarar), Wrod (görevler), Mpas (harita) ve YöuTube (nasıl oynanır). Pencereler sürüklenir, küçültülür, büyütülür. Bilgisayar açıkken oyun durur.
+   - **Tam kıvam:** makine "AL" yazdıktan sonraki 1,8 saniyede (parlak halka) alınan tost +4 ₺ bahşiş getirir.
+   - **Hızlı seri:** sabrının yarısı dolmadan servis edilen ardışık müşteriler artan bahşiş verir (en çok +10 ₺).
+   - Bazı günlerin sabahı yağmur yağar (ilki 4. gün). Yerler ıslanır, yayalar şemsiye açar.
+   - Sokaktaki kedileri sevebilirsin, bir süre peşinden gelirler.
+7. **Esnaf.** Dükkânların hepsi gün boyu açıktır. Büfe açıkken de çıkıp malzeme alabilirsin, ama müşteri beklemez.
+8. **Dükkânı geliştir.** Bilgisayarda Dükkân Kontrol, Geliştir sekmesi: havalandırma (2 kademe), ek tezgâh ve soğuk dolap. Salon, koridor, merdiven ve üst kat Bölmeler uygulamasından, fiyatı ve tahmini geri dönüşü görülerek açılır. Seviye şartı yoktur, tadilat dükkân kapalıyken yapılır. Işık, zemin ve duvar Paitn'den değişir, salona da uygulanır.
+9. **Masalar.** Mobilyacıdan ya da 2. Elci'den masa ya da loca al, taşı, kaldırıma ya da açık bir bölmeye yerleştir (döndür, taşı, depoya kaldır). En çok 8 masa. Masa sayısı kapasiteyi ve kalabalık puanını artırır. Her masanın numarası vardır, kirli masaya kimse oturmaz.
+10. **Ekip.** Ekip sekmesinden garson (en çok 2), tezgâh yardımcısı ve kasiyer işe al. Maaş gün sonunda kasadan ödenir. Verim, moral, yorgunluk ve o anki görev görünür. Vardiya değiştirilir, prim verilir, işten çıkarılır. Garson servisini açarsan siparişi garson alır ve götürür. Self-serviste sipariş bilgisayara düşer, kasiyer varsa birkaç saniyede kendisi kabul eder. Maaş ödenmezse moral düşer, küsen ayrılır.
+11. **Akşam.** Eve yürü ve uyu. Kira, elektrik, su ve kredi taksiti gece ödenir. Hedefi tuttuysan sonraki güne geçersin, tutmadıysan aynı gün tekrarlanır. Para ve stok kalır.
+
+## Mahalle
+
+Halka yol iki bölümlü bir bloğu çevirir. Sol üstten batıya, sağ alttan doğuya birer kol çıkar. Üst blokta apartmanlar ve evin, alt blokta büfe ile dükkânlar vardır. İkisinin arasından yaya sokağı Ihlamur Geçidi geçer: ev kapın ve büfelerin arka kapıları buraya açılır.
+
+## Proje yapısı
+
+```
+index.html, css/ui.css   giriş sayfası ve arayüz (css/wendows.css: bilgisayar ekranı)
+js/data.js               müşteri tipleri, süreler, hedef (2B sürümle ortak)
+js/audio.js              sesler (WebAudio)
+js/build.js              kaplamalar, malzemeler, geometri birleştirici
+js/sokak.js              sokağın planı: halka yol, araç ve yaya yolları, leke ve levha dokuları
+js/world.js              mahalle: binalar, yol, Ihlamur Geçidi, direkler, gökyüzü
+js/people.js             karakterler ve hareketleri
+js/vehicles.js           araçlar ve trafik
+js/kiosk.js              büfe ve istasyonları, yiyecekler, simgeler
+js/ekler.js              teslim kenarı, depo rafı, araç gereç, jeneratör, sigorta modelleri
+js/depo.js               teslimat aracı ve koliler
+js/arac.js               paspas, sprey, söndürücü, leke ve yangın
+js/iklim.js              bölme başına ısı, buhar, koku
+js/suc.js                hırsız ve huysuz müşteri
+js/ust.js                koridor, merdiven, üst kat ve balkon
+js/vardiya.js            hava, hijyen, elektrik ve müşteri çekimi
+js/masa.js               masa, salon ve ek donanım modelleri, masa konabilen alanlar
+js/ekip.js               oturan müşteriler, garson, yardımcı, kasiyer, masa yerleştirme
+js/kayit.js              üç kayıt yuvası ve ortak ayarlar
+js/dukkan.js             içine girilen esnaf dükkânlarının reyonları
+js/life.js               yağmur, gece ışıkları, gölgeler, kediler, yapraklar
+js/home.js               ev: odalar, ayna, kahvaltı
+js/biz.js                ürünler, menü ve fiyatlar, büfe yerleri, saat, stok, yorum, finans kuralları
+js/wendows.js            Wendöws: açılış ekranı, masaüstü, pencereler, bildirimler
+js/uygulamalar.js        bilgisayardaki uygulamalar
+js/game.js               oyun mantığı, kamera, kontroller, kayıt
+assets/                  karakter modelleri ve kaplamalar
+v2d/                     ilk 2B sürüm (js/art.js kullanır)
+js/game3d.js, js/models.js, css/ui3d.css   eski 3D sürüm, artık kullanılmıyor
+```
+
+## Kayıt
+
+Üç kayıt yuvası vardır (ana menü, Kayıtlar). Her yuva tarayıcının yerel hafızasında tek anahtardır: `sokak-bufecisi-slot_1`, `slot_2`, `slot_3`. İçinde gün, kasa, stok, masalar, depo, çalışanlar, tadilatlar, açık ve kapalı bölmeler, arka depo, yoldaki ve kapıdaki koliler, masa kondisyonları, jeneratör, kredi, açık bilgisayar oturumu, görünüm, finans geçmişi ve gün ortası durumu bulunur. Ses, görüntü ve kamera ayarı `sokak-bufecisi-ayar` anahtarında ortaktır. 20 saniyede bir ve önemli işlemlerde kaydedilir. Önceki sürümün tek kaydı ilk açılışta 1. yuvaya aktarılır, eski anahtarlar silinmez. Gün ortasında kapatılırsa o an masada oturanlar kayda girmez, masalar ve çalışanlar kalır.
+
+## Play Store için
+
+Oyun saf HTML5 olduğu için [Capacitor](https://capacitorjs.com/) ile Android uygulamasına sarılabilir (`orientation: landscape`). Yayın öncesi: uygulama ikonu (`icons/` hazır), gizlilik politikası ve kapalı test (12 testçi, 14 gün) gerekir.
+
+## Lisans
+
+Kod için lisansı sen seç. Yazı tipleri Baloo 2 ve Nunito, SIL Open Font License 1.1 altındadır (`fonts/LICENSE-*.txt`).

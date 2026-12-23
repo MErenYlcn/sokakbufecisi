@@ -1,0 +1,14 @@
+.DS_Store
+node_modules/
+*.log
+.gradle/
+build/
+local.properties
+# imza anahtarı asla depoya girmez
+imza/
+*.jks
+*.keystore
+IMZA-*
+android/app/src/main/assets/
+*.apk
+*.aab

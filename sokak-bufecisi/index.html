@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Sokak Büfecisi</title>
+<meta name="claude:search" content="Sokak Büfecisi: birinci şahıs 3B büfe işletme oyunu. Oyuncu evinde uyanır, kahvaltı yapar, bir dükkân satın alır, mahalledeki fırın, kasap, manav ve marketten koli alıp kasada öder, tost, patso, köfte ve burger hazırlar, dükkân bilgisayarından yorumları, kampanyaları ve finansı yönetir. Yatay ekran, dokunmatik ve klavye desteği. A first-person 3D toast kiosk management game set in a Turkish neighbourhood.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="description" content="Sokak Büfecisi: mahallede gez, dükkânlara girip malzeme al, siparişi yakmadan yetiştir. 3D büfe işletme oyunu.">
+<meta name="theme-color" content="#2a1a45">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Sokak Büfecisi">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="preload" as="image" href="assets/yukleme.webp">
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/ui.css">
+<link rel="stylesheet" href="css/wendows.css">
+<script type="importmap">
+{ "imports": { "three": "./vendor/three.module.min.js", "rounded-box": "./vendor/RoundedBoxGeometry.js" } }
+</script>
+</head>
+<body>
+<canvas id="c"></canvas><div id="vig"></div>
+
+<div id="hud" class="hidden">
+  <div id="h-left">
+    <canvas id="map" width="240" height="240" role="button" aria-label="Haritayı büyüt"></canvas>
+    <div id="h-col"><div id="h-day"><b id="d-no">Gün 1</b><span id="d-time">Sabah</span></div><div id="obj" class="hidden"><p></p><button id="o-skip" class="hidden">Geç</button></div><div id="bag" class="hidden"></div></div>
+  </div>
+  <div id="h-goal" class="hidden"><div class="gl"><span id="g-t">90 sn</span><b id="g-v">₺0 / ₺190</b></div><div class="gb"><i id="g-bar"></i><u style="left:55.5%"></u><u style="left:77.7%"></u></div></div>
+  <div id="h-right">
+    <div id="h-money"><b id="m-v">₺0</b><span id="m-lv">Çırak</span></div>
+    <button class="ic" id="b-tasks" aria-label="Görevler"><svg viewBox="0 0 24 24"><path d="M5 4h14v17H5zM9 2.6h6v3H9zM8.5 11l1.6 1.6 3-3M8.500 16.600l1.600 1.600 3-3" /></svg><i id="t-dot"></i></button>
+    <button class="ic" id="b-pause" aria-label="Mola"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" stroke-width="4"/></svg></button>
+  </div>
+</div>
+
+<div id="tickets"></div>
+<div id="rings"></div>
+<div id="marks"></div>
+<div id="fl"></div>
+<div id="msg"></div>
+<div id="say" class="hidden"><b></b><p></p></div>
+<div id="fis" aria-live="polite"></div>
+<div id="ode" aria-live="polite"></div>
+<div id="bal"></div>
+<div id="olay" class="hidden"></div>
+<div id="guide" class="hidden"><i></i><p></p></div>
+
+<div id="dot" class="hidden"></div>
+<div id="walk" class="hidden">
+  <div id="stick"><i></i></div>
+  <button id="run">Koş</button>
+  <button id="jump">Zıpla</button>
+  <div id="acts"></div>
+  <p id="keys">Yürü: W A S D &nbsp; Bak: fareyle sürükle &nbsp; Koş: Shift &nbsp; Zıpla: Boşluk &nbsp; İşlem: E &nbsp; Harita: M</p>
+</div>
+<div id="cook" class="hidden">
+  <div id="mtk"></div>
+  <button id="b-cancel" class="hidden">Tahtayı boşalt</button>
+</div>
+
+<section class="screen" id="scr-menu">
+  <div class="mtitle"><h1>Sokak<br>Büfecisi</h1><p>Büfeni al, siparişi yetiştir, masalar koy, ekibini kur, dükkânı büyüt.</p>
+    <div class="btns"><button class="btn red" id="m-start">Oyuna başla</button><button class="btn" id="m-slot">Kayıtlar</button><button class="btn" id="m-set">Ayarlar</button></div></div>
+</section>
+
+<section class="screen dim hidden" id="scr-slots"><div class="panel wide shop"><header><div><h2>Kayıt yuvaları</h2></div><button class="btn sm" id="sl-x">Geri</button></header><div class="cards" id="sl-c"></div><p class="nt">Her yuvada ayrı bir oyun durur. Oyun kendiliğinden kaydedilir.</p></div></section>
+
+<section class="screen dim hidden" id="scr-pause"><div class="panel"><h2>Mola</h2>
+  <div class="set"><span>Ses</span><button class="btn sm" id="o-snd">Açık</button></div>
+  <div class="set"><span>Görüntü kalitesi</span><div class="seg" id="o-q"><button data-q="0">Düşük</button><button data-q="1">Orta</button><button data-q="2">Yüksek</button></div></div>
+  <div class="set"><span>Kamera hızı</span><input type="range" id="o-s" min="0.4" max="2" step="0.1" aria-label="Kamera hızı"></div>
+  <div class="set"><span>Kayıt</span><small id="p-slot"></small></div>
+  <div class="set"><span>Tam ekran</span><button class="btn sm" id="o-f">Aç</button></div>
+  <div class="row"><button class="btn red" id="p-resume">Devam</button><button class="btn" id="p-menu">Ana menü</button></div></div></section>
+
+<section class="screen dim hidden" id="scr-sum"><div class="panel wide"><h2 id="s-title"></h2><div class="stars" id="s-stars"></div>
+  <div class="grid" id="s-grid"></div><p id="s-note"></p>
+  <div class="row"><button class="btn red" id="s-next">Devam</button></div></div></section>
+
+<section class="screen dim hidden" id="scr-tasks"><div class="panel"><h2>Günün görevleri</h2><div id="t-list"></div><div class="lv"><b id="t-lv"></b><div class="gb"><i id="t-xp"></i></div><p id="t-lt"></p></div><div class="row"><button class="btn red" id="t-back">Tamam</button></div></div></section>
+
+<section class="screen dim hidden" id="scr-go"><div class="panel wide shop"><header><div><h2 id="go-t"></h2></div><b id="go-m" class="mny"></b><button class="btn sm" id="go-x">Kapat</button></header><div class="cards" id="go-c"></div><div class="go-f"><p id="go-n" class="nt"></p></div></div></section>
+
+<section class="screen hidden" id="scr-pc" aria-label="Dükkân bilgisayarı"><div id="wos"></div></section>
+
+<div id="fade"></div>
+<div id="rotate"><svg viewBox="0 0 64 64"><rect x="20" y="6" width="24" height="44" rx="4"/><path d="M10 40c2 12 14 18 26 16M36 56l-6-5M36 56l-6 4"/></svg><p>Telefonu yatay çevir</p></div>
+<div id="boot"><div><h1>Sokak Büfecisi</h1><div class="gb"><i id="b-bar"></i></div><p id="b-t">Mahalle kuruluyor…</p></div></div>
+
+<script src="js/data.js"></script>
+<script src="js/audio.js"></script>
+<script type="module" src="js/game.js"></script>
+</body>
+</html>
