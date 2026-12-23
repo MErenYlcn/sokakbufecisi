@@ -463,7 +463,7 @@ canvas.addEventListener('pointerup', up); canvas.addEventListener('pointercancel
 canvas.addEventListener('wheel', (e) => { e.preventDefault(); if (kilitli() && EK.placing && performance.now() - tekT > 160) { tekT = performance.now(); yap(1); } }, { passive: false });
 /* ---- bilgisayar faresi: imleç kilitlenir, bakış serbest döner; sol, sağ ve orta tık sıradaki işlemi yapar ---- */
 let kilitVar = FARE && !!canvas.requestPointerLock && (!window.__TEST || !!window.__KILIT), kilitOldu = false, serbest = false, tekT = 0; const kilitli = () => document.pointerLockElement === canvas;
-function yap(i) { if (mode !== 'walk' || paused) return; if (i === 0 && pcOn) { AU.play('tap'); return openPC(); } actKey = '-'; actsUI(); if (acts[i]) { AU.play('tap'); acts[i][1](); actKey = '-'; } }
+function yap(i) { if (mode !== 'walk' || paused) return; if (i === 0 && pcOn) { AU.play('tap'); return openPC(); } actKey = '-'; actsUI(); if (acts[i]) { AU.play('tap'); acts[i][1](); actKey = '-'; } else if (i === 0 && busy() && !hand) tap(innerWidth / 2, innerHeight / 2); }
 function kilitle(tik) {
   if (!kilitVar || kilitli() || mode !== 'walk' || paused) return; serbest = false;
   const olmadi = () => { if (kilitOldu) { if (tik !== 2) setTimeout(() => kilitle(2), 1300); } else { kilitVar = false; tus(); if (tik === 1) yap(0); } }; // izin verilmeyen yerde sürükleyerek bakış ve tıklama çalışır
