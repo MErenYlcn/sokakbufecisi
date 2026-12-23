@@ -11,6 +11,12 @@ Yatay ekranda, birinci şahıs gözünden oynanan 3D bir büfe işletme oyunu (T
 
 **Plan ve mimari: [docs/PLAN.md](docs/PLAN.md).** Kaynaklar ve lisanslar: [CREDITS.md](CREDITS.md). İlk 2B sürüm `v2d/` klasöründe.
 
+## Yenilikler (3.3)
+
+- **Kısa gün:** 07.00-21.00 arası 6 gerçek dakika sürer.
+- **Sakin akış:** müşteriler yaklaşık 20 saniyede bir gelir, yavaş yürür. Üç kişi beklerken yenisi gelmez.
+- **Denge:** günlük hedef, görev, maaş, kredi taksiti, reklam ücreti, malzeme ömrü ve olayların sıklığı kısa güne göre ayarlandı.
+
 ## Yenilikler (3.2)
 
 - **Kendi fiyatın:** bilgisayardaki Fiyatlar uygulamasında her ürünün satış fiyatını sen koyarsın; maliyet ve kâr yanında yazar. Pahalı ürün daha az istenir, bazı müşteri fiyatı görünce kalkıp gider.
@@ -148,7 +154,7 @@ Telefonda tarayıcı menüsünden "Ana ekrana ekle" dersen tam ekran, çevrimdı
    - İstersen Wendöws Störe'den koli söyle: araç arka kapıya getirir (teslimat 20 ₺).
    - Züccaciye: ızgara, fritöz, 3. tost makinesi, turbo plaka, jeneratör, kamera, alarm levhası. Mobilyacı: masalar. 2. Elci: kullanılmış masa ve ekipman. Çay ocağı ve antikacı: büfe için ek eşya.
    - Bir malzeme biterse hangi ürünlerin satılamadığı ve nereden alınacağı söylenir. Müşteri yalnız o an yapabileceğin ürünleri ister.
-4. **Dükkânı aç.** Dükkâna arka kapıdan gir, bilgisayara yaklaşıp bak, üstünde beliren "Bilgisayarı aç" düğmesine dokun. Dükkân Kontrol penceresinden aç ve kapat. Saat açana kadar 07.00'de durur. 07.00 ile 10.00 arası toplam 6 gerçek dakika sürer (1 saat = 2 dakika), sonra her saat biraz daha uzundur. Dükkân 21.00'de kendiliğinden kapanır, istediğin an kendin de kapatabilirsin.
+4. **Dükkânı aç.** Dükkâna arka kapıdan gir, bilgisayara yaklaşıp bak, üstünde beliren "Bilgisayarı aç" düğmesine dokun. Dükkân Kontrol penceresinden aç ve kapat. Saat açana kadar 07.00'de durur. Bir iş günü (07.00-21.00) 6 gerçek dakika sürer. Dükkân 21.00'de kendiliğinden kapanır, istediğin an kendin de kapatabilirsin.
 5. **İstasyonlar.** Önde tost makineleri, ekmek ve hazırlık tahtası, servis tabakları ve kasa; solda ızgara ve fritöz; sağda sos, garnitür ve içecek dolabı; arkada raf var. Köfte, sosis, sucuk ve döner ızgarada, patates ve şnitzel fritözde pişer. Ekmeği tahtaya al, malzemeyi ekle. Tost ve kumru makineye girer, diğerleri tahtadan servis edilir. "AL" yazınca bekletme, tost 6,5, ızgara ve fritöz 10 saniyede yanar.
 6. **Bilgisayar (Wendöws).** Siparişler (masa siparişleri), Bölmeler (bölme aç ve seç), Dükkân Kontrol (aç/kapat), Wendöws Störe (stok, koli siparişi ve yol tarifi), Yorumlar (puan ve yanıt), Chrmoe (görünürlük, indirim, reklam), Paitn (tabela, ışık, zemin, duvar, vitrin, sunum, etiket, canlı menü ve fiyatlar), Exelc (kategori geliri, esnaf giderleri, kasa fişleri, kâr-zarar), Wrod (görevler), Mpas (harita) ve YöuTube (nasıl oynanır). Pencereler sürüklenir, küçültülür, büyütülür. Bilgisayar açıkken oyun durur.
    - **Tam kıvam:** makine "AL" yazdıktan sonraki 1,8 saniyede (parlak halka) alınan tost +4 ₺ bahşiş getirir.

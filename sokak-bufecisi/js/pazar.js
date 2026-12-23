@@ -15,14 +15,14 @@ export const cekim = (S) => { const o = ortalama(S) - 1; return cl(1 - o * (o > 
 export const istek = (S, id, tip) => oran(S, id) ** -({ ogrenci: 3, gurme: .8 }[tip] || 2);
 const DAY = { ogrenci: 1.04, normal: 1.1, memur: 1.15, grup: 1.1, gurme: 1.35 };
 /* siparişine bakan müşteri: 2 kalkıp gider, 1 söylenir, 0 sorun etmez, −1 sevinir */
-export function bakis(S, c) { let a = 0, b = 0; for (const l of c.lines) { a += l.price; b += normal(l.id); } if (!b) return 0; const r = a / b / (1 + .04 * beceri(S, 'paz')), e = DAY[c.tip] || DAY.normal; if (r > e && Math.random() < Math.min(.92, .16 + (r - e) * 4)) return 2; return r > e - .06 ? 1 : r < .9 ? -1 : 0; }
+export function bakis(S, c) { let a = 0, b = 0; for (const l of c.lines) { a += l.price; b += normal(l.id); } if (!b) return 0; const r = a / b / (1 + .04 * beceri(S, 'paz')), e = DAY[c.tip] || DAY.normal; if (r > e && Math.random() < Math.min(.92, .16 + (r - e) * 4)) return 2; return r > Math.max(1.03, e - .06) ? 1 : r < .9 ? -1 : 0; }
 
 /* ---------- esnafın günlük fiyatı: ilk gün düz, sonra her uyanışta değişir ---------- */
 const zar = (a, b) => { const x = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return x - Math.floor(x); }, sira = (id) => Object.keys(GOODS).indexOf(id) + 1;
 export const piyasa = (S, id) => (S.uy < 1 ? 1 : Math.round((.78 + zar(S.uy, sira(id)) * .44) * 100) / 100);
 
 /* ---------- tazelik. OMUR: alındıktan kaç gece sonra bozulur; burada olmayan ürün bozulmaz ---------- */
-export const OMUR = { beyaz: 5, baget: 5, ayvalik: 5, hamburger: 5, lavas: 6, marul: 5, domates: 6, biber: 6, patates: 10, kasar: 9, cheddar: 9, kofte: 6, doner: 6, sinitzel: 7, sosis: 8, salam: 8, sucuk: 11 };
+export const OMUR = { beyaz: 7, baget: 7, ayvalik: 8, hamburger: 7, lavas: 8, marul: 7, domates: 8, biber: 8, patates: 14, kasar: 12, cheddar: 12, kofte: 9, doner: 9, sinitzel: 9, sosis: 11, salam: 11, sucuk: 15 };
 export const omur = (S, id) => OMUR[id] + (S.shop && up(S, 'depo') ? 2 : 0);
 /* S.taz[id] = [[adet, alındığı gece], ...], eskisi başta. T(id): elindeki bütün adet (raf, depo, koli, yoldaki). Eksilen en eskiden düşer, fazlası tazedir */
 export function esitle(S, T) { for (const id in OMUR) { const L = S.taz[id] || (S.taz[id] = []); let f = T(id) - L.reduce((a, q) => a + q[0], 0); if (f > 0) { const s = L[L.length - 1]; if (s && s[1] === S.uy) s[0] += f; else L.push([f, S.uy]); } while (f < 0 && L.length) { const n = Math.min(-f, L[0][0]); L[0][0] -= n; f += n; if (!L[0][0]) L.shift(); } if (!L.length) delete S.taz[id]; } }

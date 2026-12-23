@@ -2,7 +2,7 @@
 import { temizlik, sadik } from './vardiya.js';
 import * as PZ from './pazar.js';
 const pick = (a) => a[Math.floor(Math.random() * a.length)], rand = (a, b) => a + Math.random() * (b - a);
-export const START_MONEY = 5000, OPEN_H = 7, CLOSE_H = 21, GOAL_X = 3;
+export const START_MONEY = 5000, OPEN_H = 7, CLOSE_H = 21, GOAL_X = 1;
 /* anahtarlar eski kayıtlarla aynı kalır. r: 0 cephe caddeye; w: yan depo genişliği (m); far: müşterinin geldiği hat */
 export const SITES = {
   meydan: { name: 'Geçit büfesi', m2: 27, kira: 32, price: 2800, x: -1.95, z: 10.22, r: 1, w: 0, far: -3.38, cap: 40, flow: 1, desc: 'Evinin tam karşısında. Arka kapısı Ihlamur Geçidi\'ne açılır.' },
@@ -43,12 +43,12 @@ export const UPS = {
 };
 /* çalışanlar. w: 1. seviyenin tam gün maaşı, a: seviye başına ek, max: aynı anda en çok */
 export const ROLE = {
-  garson: { n: 'Garson', w: 110, a: 50, max: 2, d: 'Masaların siparişini alır, servisi götürür, boşalan masayı siler.' },
-  yardimci: { n: 'Tezgâh yardımcısı', w: 140, a: 60, max: 1, d: 'Izgarayı ve fritözü doldurur, pişeni alır, içecekleri verir.' },
-  kasiyer: { n: 'Kasiyer', w: 90, a: 40, max: 1, d: 'Hesapları alır, tezgâhtaki sırayı hızlandırır.' },
+  garson: { n: 'Garson', w: 55, a: 25, max: 2, d: 'Masaların siparişini alır, servisi götürür, boşalan masayı siler.' },
+  yardimci: { n: 'Tezgâh yardımcısı', w: 70, a: 30, max: 1, d: 'Izgarayı ve fritözü doldurur, pişeni alır, içecekleri verir.' },
+  kasiyer: { n: 'Kasiyer', w: 45, a: 20, max: 1, d: 'Hesapları alır, tezgâhtaki sırayı hızlandırır.' },
 };
 export const maxRole = (S, r) => ROLE[r].max + (r === 'garson' && up(S, 'kat') > 1 ? 1 : 0);
-export const SHIFT = { tam: { n: 'Tam gün', k: 1, on: () => true }, sabah: { n: 'Sabah', k: .55, on: (h) => h < 14 }, aksam: { n: 'Akşam', k: .55, on: (h) => h >= 14 }, izin: { n: 'İzinli', k: 0, on: () => false } }, PRIM = 60;
+export const SHIFT = { tam: { n: 'Tam gün', k: 1, on: () => true }, sabah: { n: 'Sabah', k: .55, on: (h) => h < 14 }, aksam: { n: 'Akşam', k: .55, on: (h) => h >= 14 }, izin: { n: 'İzinli', k: 0, on: () => false } }, PRIM = 40;
 export const wage = (p) => Math.round((ROLE[p.r].w + ROLE[p.r].a * (p.lv - 1)) * SHIFT[p.v].k), wages = (S) => S.staff.reduce((a, p) => a + wage(p), 0);
 export const up = (S, k) => (S.ups[S.shop] && S.ups[S.shop][k]) || 0, upSpent = (S, id) => Object.entries(S.ups[id] || {}).reduce((a, [k, n]) => a + UPS[k].c.slice(0, n).reduce((x, y) => x + y, 0), 0);
 /* iş arayanlar her gün değişir; aynı günün listesi kayıtta durur */
@@ -80,13 +80,13 @@ export const FIY = [['Uygun', .85, 1.35], ['Normal', 1, 1], ['Pahalı', 1.2, .6]
 export function ozKur(S) { for (const k of Object.keys(MENU)) if (/^oz\d$/.test(k)) delete MENU[k]; for (let i = LIST.length - 1; i >= 0; i--) if (/^oz\d$/.test(LIST[i].id)) LIST.splice(i, 1); (S.oz || []).forEach((q, j) => { const id = 'oz' + (j + 1), u = uyum(q.b, q.i), c = PRESS[q.b] ? 'tost' : q.b === 'baget' ? 'patso' : 'burger', m = (MENU[id] = M(q.n, c, q.b, q.i.join(' '), Math.round(ozFiyat(q.b, q.i) * FIY[q.f][1]), +((.5 + u * 1.5) * FIY[q.f][2]).toFixed(2))); m.oz = 1; const at = LIST.findIndex((e) => e.c === 'icecek'); LIST.splice(at, 0, { id, n: m.n, c, p: m.p }); }); }
 export const DOGRA = { domates: 1, biber: 1, marul: 1 }, DOGN = 6; // tahtada doğranmadan ekmeğe girmeyenler; bir doğramada çıkan porsiyon
 export const LOW = 5, bill = (id) => 30 + SITES[id].kira; // yaklaşık günlük gider; kesin tutar `giderler` ile hesaplanır
-/* 07.00-10.00 tam 6 dakika sürer (1 oyun saati = 2 dakika); sonra akış gittikçe yavaşlar. Dönüş: oyun saati / gerçek saniye */
-export const clockRate = (h) => (h < 10 ? 1 / 120 : 1 / 120 / (1 + .14 * (h - 10)));
+/* 07.00-21.00 arası 6 gerçek dakika sürer, akış gün boyu aynıdır. Dönüş: oyun saati / gerçek saniye */
+export const GUN_SN = 360, clockRate = () => (CLOSE_H - OPEN_H) / GUN_SN;
 /* günün kalabalığı: kahvaltı, öğle, akşam çıkışı */
 export const rush = (h) => (h < 9.5 ? 1 : h < 11.7 ? .75 : h < 14 ? 1.15 : h < 17 ? .75 : h < 19.5 ? 1.1 : .7);
 
 /* yoğun saat: öğle ve akşam çıkışı */
-export const yogun = (h) => (h >= 12.2 && h < 13.2) || (h >= 18 && h < 19);
+export const yogun = (h) => (h >= 12 && h < 14) || (h >= 18 && h < 19.5);
 /* yeni alınan dükkân köhnedir. c: malzeme parası */
 export const KOHNE = { moloz: { n: 'Moloz ve eski tahtalar', a: 'Molozu topla', c: 0, x: 4 }, orumcek: { n: 'Örümcek ağları', a: 'Örümcek ağını sil', c: 0, x: 3 }, duvar: { n: 'Lekeli ve çatlak duvar', a: 'Duvarı boya', c: 40, x: 4 }, tabela: { n: 'Yanmayan ampul', a: 'Ampulü değiştir', c: 20, x: 2 } }, kohneN = (S) => Object.values((S.koh && S.koh[S.shop]) || {}).filter(Boolean).length;
 
@@ -100,7 +100,7 @@ export const LOOK = {
   sus: { n: 'Duvar süsü', o: [['Yok', 0], ['Eski İstanbul resimleri', 140], ['Bakır tepsiler', 190], ['Sarmaşık ve ışık', 230]] },
   tag: { n: 'Fiyat etiketleri', o: [['Yalnız isim', 0], ['İsim ve fiyat', 60], ['Kara tahta', 110]] },
 };
-export const ADS = { ilan: { n: 'El ilanı', c: 80, d: 'Bugün dükkâna %25 daha sık müşteri gelir.' }, sosyal: { n: 'Sosyal medya reklamı', c: 120, d: 'Bugün dükkâna %35 daha sık müşteri gelir.' } };
+export const ADS = { ilan: { n: 'El ilanı', c: 40, d: 'Bugün dükkâna %25 daha sık müşteri gelir.' }, sosyal: { n: 'Sosyal medya reklamı', c: 60, d: 'Bugün dükkâna %35 daha sık müşteri gelir.' } };
 
 /* eski kayıtta olmayan alanların güvenli varsayılanları */
 export function bizDefaults() { return { shop: null, stock: {}, boxes: [], reviews: [], online: { on: false, list: [], n: 0 }, look: {}, lookOwn: {}, ads: {}, disc: false, fin: newFin(), hist: [], fis: [], nav: '', h: OPEN_H, tut: 0, bf: false, up: false, run: null, tabs: [], depo: {}, staff: [], ups: {}, aday: null, dkd: {}, ekd: {}, ambar: {}, sip: null, spot: null, uy: 0, srv: 2, oz: [], dog: {}, raf: 100, koh: {}, kasa: 0, os: null, kpl: {}, bsec: 'on', cih: {}, lek: [], due: null, borc: null, bec: { hiz: 0, paz: 0, yan: 0 }, kir: temizlik(), sad: sadik(), fy: {}, taz: {}, boz: [], hsr: { f: 0, b: 0, kap: 0, ilac: 0 } }; }
@@ -119,13 +119,13 @@ export const kapali = (S) => (S.kpl && S.kpl[S.shop]) || [];
 export function acik(S, id) { for (let k = id; k; k = BOL[k].ust) if (!kurulu(S, k) || kapali(S).includes(k)) return false; return true; }
 export const secOf = (t) => (t.u ? 'ust' : t.z > 5 ? 'arka' : 'on');
 export const sonraki = (S, id) => { const b = BOL[id]; if (!b.u) return null; const n = up(S, b.u), L = UPS[b.u].c; if (n < (b.a || 0) || n >= (b.b || L.length)) return null; return { c: L[n], n, t: UPS[b.u].t[n], ad: UPS[b.u].s ? UPS[b.u].s[n] : b.n, ks: b.ks[n - (b.a || 0)] || 0 }; };
-export const geriDonus = (S, q) => Math.max(2, Math.round(q.c / (q.ks * 34 * (.6 + .4 * attract(S))))); // gün
+export const geriDonus = (S, q) => Math.max(2, Math.round(q.c / (q.ks * 14 * (.6 + .4 * attract(S))))); // gün
 export const CIH = { v: { n: 'Vantilatör', c: 120, d: 'Buharı ve kokuyu dağıtır. Günlük ₺2 elektrik.' }, k: { n: 'Klima', c: 420, d: 'Bölmeyi serin tutar. Günlük ₺7 elektrik.' } };
 export const cihaz = (S, id) => ((S.cih[S.shop] || {})[id]) || {};
 const cihN = (S, k) => Object.values(S.cih[S.shop] || {}).reduce((a, q) => a + (q[k] ? 1 : 0), 0);
 
 /* ---------- gider, kredi, beceri ---------- */
-export const KREDI = [{ t: 1500, n: 10, tak: 170 }, { t: 3000, n: 12, tak: 290 }, { t: 6000, n: 15, tak: 480 }];
+export const KREDI = [{ t: 1500, n: 20, tak: 85 }, { t: 3000, n: 24, tak: 145 }, { t: 6000, n: 30, tak: 240 }];
 /* uyuyunca ödenecekler. is: o gün pişen ürün sayısı */
 export function giderler(S, is = 0) { const L = [['Kira', SITES[S.shop].kira], ['Elektrik', Math.round(16 + Math.min(26, is * .35) + cihN(S, 'v') * 2 + cihN(S, 'k') * 7 + up(S, 'hava') * 2 + up(S, 'kat') * 2)], ['Su', Math.round(6 + Math.min(10, is * .12))]]; if (S.borc) L.push(['Kredi taksiti', S.borc.tak]); return L; }
 export const BEC = { hiz: { n: 'Eli çabuk', d: ['Yemek %6 daha hızlı pişer, tezgâhta %5 daha hızlı yürürsün.'] }, paz: { n: 'Pazarlıkçı', d: ['Müşteri %4 daha yüksek fiyatı sorun etmez, esnaf %2 indirim yapar.'] }, yan: { n: 'Ocağa hâkim', d: ['Pişen ürün %20 daha geç yanar.'] } };

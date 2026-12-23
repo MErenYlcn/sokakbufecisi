@@ -16,7 +16,7 @@ export function yagmur(d, h) { if (hava(d) !== 'yagmur') return 0; const s = 7.3
 export const sis = (d, h) => (hava(d) === 'sis' ? Math.max(.35, 1 - Math.max(0, h - 9.5) * .16) : 0), ruzgar = (d) => (hava(d) === 'ruzgar' ? 1 : hava(d) === 'yagmur' ? .35 : 0);
 /* hafta sonu kalabalığı, elektrik kesintisi, fırın ya da kasap kampanyası, belediye denetimi */
 export const olay = (d) => (haftasonu(d) ? 'haftasonu' : OL[(d - 1 - 2 * Math.floor((d - 1) / 7)) % OL.length]);
-export const olaySaat = (d) => 10.5 + zar(d, 4) * 5.5, KESINTI = .75, JEN = 90, IND = .75;
+export const olaySaat = (d) => 10.5 + zar(d, 4) * 5.5, KESINTI = 1.5, JEN = 90, IND = .75;
 const clk = (h) => String(Math.floor(h)).padStart(2, '0') + '.' + String(Math.floor(h % 1 * 4) * 15).padStart(2, '0');
 export function olayYazi(d) { const s = clk(olaySaat(d)); return { haftasonu: 'Hafta sonu, mahalle kalabalık olacak', kesinti: `Saat ${s} civarı elektrik kesintisi bekleniyor`, firin: 'Fırında bugün %25 indirim var', kasap: 'Kasapta bugün %25 indirim var', denetim: `Saat ${s} civarı belediye hijyen denetimi var` }[olay(d)] || ''; }
 
@@ -95,8 +95,8 @@ export function createVardiya(g) {
     const e = elektrik(); if (!r.sig && (r.sg || 0) < 2 && BZ.rush(s.h) > 1 && Math.random() < dt * .0011 * yuk()) { r.sig = 1; r.sg = (r.sg || 0) + 1; g.sig(1); g.sfx('burn'); if (s.owned.jenerator) g.msg('Yüklenince sigorta attı, jeneratör devrede. Arka duvardaki sigortayı kaldır.'); }
     if (jenCalis()) { if (!r.jy) { r.jy = 1; s.money -= 15; s.fin.fatura += 15; g.jenSes(); if (!r.sig) g.msg('Elektrik gitti, jeneratör devraldı. Yakıt: −₺15.'); g.hud(); } } else r.jy = 0;
     if (e !== elk0) { elk0 = e; g.isik(); g.msg(e ? 'Elektrik geldi.' : r.sig ? 'Yüklenince sigorta attı! Mutfağın arka duvarındaki sigortayı kaldır.' : 'Elektrik kesildi! Izgara tüple çalışır, soğuk içecek satılır.'); }
-    if (o === 'kesinti' && !r.jen && !s.owned.jenerator) { if (s.h > a - .5 && s.h < a + KESINTI) kartAc(e ? 'k0' : 'k1', e ? `Elektrik ${clk(a)} civarı kesilecek.` : 'Elektrik kesik. Tost, fritöz, POS durdu.', `Jeneratör: ₺${JEN}`, jenerator); else if (kart === 'k1' || kart === 'k0') kartKapa(); }
-    if (o === 'denetim') { if (!r.den && s.h > a - .75 && s.h < a) kartAc('d0', `${clk(a)} civarı denetim var. Hijyen şu an %${puan()}. ${s.hsr.f + s.hsr.b ? 'Mutfaktaki haşereyi yok et.' : 'Çöpü, bulaşığı ve masaları temizle.'}`); denetle(dt); }
+    if (o === 'kesinti' && !r.jen && !s.owned.jenerator) { if (s.h > a - 1 && s.h < a + KESINTI) kartAc(e ? 'k0' : 'k1', e ? `Elektrik ${clk(a)} civarı kesilecek.` : 'Elektrik kesik. Tost, fritöz, POS durdu.', `Jeneratör: ₺${JEN}`, jenerator); else if (kart === 'k1' || kart === 'k0') kartKapa(); }
+    if (o === 'denetim') { if (!r.den && s.h > a - 1.75 && s.h < a) kartAc('d0', `${clk(a)} civarı denetim var. Hijyen şu an %${puan()}. ${s.hsr.f + s.hsr.b ? 'Mutfaktaki haşereyi yok et.' : 'Çöpü, bulaşığı ve masaları temizle.'}`); denetle(dt); }
     dumT = yanan() ? dumT + dt : 0; if (dumT > 5 && uyar < 2) { uyar = 2; g.warn('Duman çıkıyor! Yananı hemen at, müşteriler rahatsız oluyor.'); } if (!yanan() && uyar === 2) uyar = 0;
     if (!uyar && enKirli(11)) { uyar = 1; g.msg({ cop: 'Çöp kovası taştı, boşalt.', bul: 'Bulaşık birikti, yıka.', tez: 'Tezgâh kirlendi, sil.' }[enKirli(11)] + ' Hijyen: %' + puan()); }
   }

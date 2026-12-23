@@ -56,8 +56,8 @@ const LV = [[0, 'Çırak'], [120, 'Kalfa'], [340, 'Usta'], [750, 'Baş usta'], [
 const level = () => { let i = 0; while (i < LV.length - 1 && S.xp >= LV[i + 1][0]) i++; return i; };
 function xp(n) { const a = level(); S.xp += n; if (level() > a) { msg('Yeni unvan: ' + LV[level()][1] + '. Bahşişler arttı.'); sfx('dayWin'); } }
 const TASKS = [
-  ['happy', 'müşteriyi mutlu et', (d) => 6 + Math.min(8, d), 40], ['drink', 'içecek sat', (d) => 3 + Math.min(5, d >> 1), 30], ['toast', 'yiyecek servis et', (d) => 7 + Math.min(10, d), 35], ['fast', 'siparişi sabrın yarısı bitmeden ver', (d) => 4 + Math.min(6, d >> 1), 45],
-  ['talk', 'mahalleliyle konuş', () => 4, 25], ['earn', '₺ kazan', (d) => 150 + 50 * d, 40], ['tip', '₺ bahşiş topla', (d) => 30 + 10 * d, 35],
+  ['happy', 'müşteriyi mutlu et', (d) => 5 + Math.min(6, d >> 1), 40], ['drink', 'içecek sat', (d) => 3 + Math.min(3, d >> 2), 30], ['toast', 'yiyecek servis et', (d) => 6 + Math.min(8, d >> 1), 35], ['fast', 'siparişi sabrın yarısı bitmeden ver', (d) => 4 + Math.min(4, d >> 2), 45],
+  ['talk', 'mahalleliyle konuş', () => 4, 25], ['earn', '₺ kazan', (d) => Math.min(900, 200 + 35 * d), 40], ['tip', '₺ bahşiş topla', (d) => Math.min(120, 25 + 5 * d), 35],
 ];
 function newTasks() { const p = TASKS.slice(), o = []; for (let i = 0; i < 3; i++) { const t = p.splice(Math.floor(Math.random() * p.length), 1)[0]; const n = t[2](S.day); o.push({ k: t[0], t: t[1], n, v: 0, r: t[3] + S.day * 5 }); } S.tasks = o; }
 function emit(k, n = 1) { if (!S.tasks) return; for (const t of S.tasks) if (t.k === k && t.v < t.n) { t.v = Math.min(t.n, t.v + n); if (t.v >= t.n) { S.money += t.r; xp(25); msg('Görev tamam: +₺' + t.r); AU.cash(); hud(true); $('#t-dot').classList.add('on'); } } }
@@ -168,7 +168,7 @@ function gelsin(slot, c, kind) { const side = Math.random() < .5 ? -1 : 1, p = g
 const giy = (p) => { if (life && life.rain > .3 && !p.umb) p.g.add((p.umb = umbrella(semN++))); return p; }; // yağmurda gelen şemsiyeyle gelir
 /* tezgâha gelen arkadaş grubunun öbür kişileri arkada bekler, birlikte gider */
 function yanci(c, side) { c.yan = []; const n = S.q ? 2 : 1; for (let i = 0; i < n; i++) { const L = CK.filter((k) => ready(k) && VR.TIP.grup.k.includes(k) && k !== c.kind), p = giy(dress(new Person(pick(L.length ? L : CK.filter(ready)), { tint: pick(TINT) }), '')); p.g.position.copy(kp(SX[c.slot] + side * (6.4 + i * .8), .14, site.far)); scene.add(p.g); people.push(p); c.yan.push(p); } }
-function yanciUp(c, dt) { if (c.yan) c.yan.forEach((p, i) => { const q = kp(SX[c.slot] + (i ? .62 : -.5), 0, -2.05 - i * .12); if (p.walkTo(q.x, q.z, 2.2, dt)) { p.speed = 0; p.turnTo(kr(), dt); p.mode = i ? 'phone' : 'cross'; } }); }
+function yanciUp(c, dt) { if (c.yan) c.yan.forEach((p, i) => { const q = kp(SX[c.slot] + (i ? .62 : -.5), 0, -2.05 - i * .12); if (p.walkTo(q.x, q.z, 1.6, dt)) { p.speed = 0; p.turnTo(kr(), dt); p.mode = i ? 'phone' : 'cross'; } }); }
 function yanciGit(c) { if (c.yan) for (const p of c.yan) EK.leave(p, c.side); c.yan = null; }
 function dropCust(c) { if (c.yan) for (const p of c.yan) { people.splice(people.indexOf(p), 1); p.dispose(); } c.yan = null; c.el && c.el.remove(); const i = people.indexOf(c.p); if (i >= 0) people.splice(i, 1); c.p.dispose(); }
 function ticket(c) {
@@ -290,14 +290,15 @@ function logic(dt) { // gün mantığı
   });
   IK.update(dt); AR.update(dt); SU.update(dt); HS.saatlik(); EK.update(dt); SV.update(dt); const rate = S.day === 1 ? .6 : 1, quick = EK.cashier() ? .5 : 1.1;
   run.cust.forEach((c, i) => { if (!c) { run.delay[i] -= dt; return; } c.age += dt; yanciUp(c, dt);
-    if (c.st === 'in') { if (c.p.walkTo(kp(SX[i], 0, -1.18).x, kp(0, 0, -1.18).z, 2.4, dt)) { c.st = 'wait'; c.p.speed = 0; if (!V.geldi(c)) c.pat = 0; ticket(c); } return; }
+    if (c.st === 'in') { if (c.p.walkTo(kp(SX[i], 0, -1.18).x, kp(0, 0, -1.18).z, 1.55, dt)) { c.st = 'wait'; c.p.speed = 0; if (!V.geldi(c)) c.pat = 0; ticket(c); } return; }
     if (c.st === 'wait') { c.p.speed = Math.max(0, c.p.speed - dt * 8); c.p.turnTo(kr(), dt); c.p.look = busy() ? cw : null; c.pat -= dt * rate * V.bekle(c, dt, c.pat / c.max); const f = c.pat / c.max; c.p.mood = f < .3 ? -1 : 0; c.p.mode = f < .3 ? 'hips' : f < .6 ? 'cross' : 'stand'; if (c.pat <= 0) { c.st = 'out'; c.happy = false; c.lt = 0; run.lost++; run.streak = 0; c.son = V.kacti(c); if (c.ned) c.son = { hijyen: 'Burası kirli, yemem!', pahali: 'Çok pahalı, kalsın!', hasere: 'Burada haşere var, yemem!' }[c.ned]; c.p.angry = true; c.p.mood = -1; c.p.mode = 'stand'; sfx('angry'); ticket(c); } return; }
     if (c.st === 'ode') { c.p.speed = 0; c.p.turnTo(kr(), dt); c.p.look = busy() ? cw : null; c.ot += dt; if (EK.cashier() && c.ot > 1.5) odeme(c); else if (c.ot > 45) { msg('Bekleyen müşteri parayı tezgâha bırakıp gitti, bahşiş vermedi.'); odeme(c, 0, 0); } return; }
     c.lt += dt; if (c.lt > quick) { yanciGit(c); run.cust[i] = null; run.delay[i] = (rand(1.5, 4) - .5) * (quick < 1 ? .6 : 1); if (c.happy && EK.selfSeat(c)) { if (c.el) c.el.remove(); const j = c; j.el = null; return; } leaving.push(c); c.p.look = null; c.p.angry = false; c.p.mode = 'stand'; if (c.happy) c.p.eat = true; c.way = [[SX[i] + c.side * 1.2, site.r ? -2.4 : -2.6], [c.side * 7, site.far - .1], [c.side * 26, site.far - .2]].map(([x, z]) => { const q = kp(x, 0, z); return [clamp(q.x, -31, 31), q.z]; }); }
   });
-  if (run.open) { run.cd -= dt; if (run.cd <= 0 && EK.canSeat() && Math.random() < (life.rain > .4 ? .8 : .5) && canSell().some((q) => q.c !== 'icecek') && EK.spawn()) run.cd = gap(); if (run.cd <= 0) { const f = [0, 1, 2].filter((i) => !run.cust[i] && run.delay[i] <= 0); if (f.length) { if (!spawn(pick(f))) run.cd = 4; else run.cd = gap(); } } } else if (run.cust.every((c) => !c) && !EK.busy() && !SV.mesgul()) finishDay();
+  if (run.open) { if (waits().filter((c) => c && c.st !== 'out' && c.st !== 'ode').length < 3) run.cd -= dt; if (run.cd <= 0 && EK.canSeat() && Math.random() < (life.rain > .4 ? .8 : .5) && canSell().some((q) => q.c !== 'icecek') && EK.spawn()) run.cd = gap(); if (run.cd <= 0) { const f = [0, 1, 2].filter((i) => !run.cust[i] && run.delay[i] <= 0); if (f.length) { if (!spawn(pick(f))) run.cd = 4; else run.cd = gap(); } } } else if (run.cust.every((c) => !c) && !EK.busy() && !SV.mesgul()) finishDay();
 }
-const gap = () => rand(.75, 1.25) * (S.day === 1 ? 10 : Math.max(5.5, 8.5 - S.day * .35)) / BZ.rush(S.h) / BZ.attract(S) / V.cekim() * SV.hiz();
+/* iki müşteri arası gerçek saniye. Kalabalık puanı aralığı yumuşakça kısaltır, art arda yığılma olmaz */
+const gap = () => Math.max(6, rand(.8, 1.2) * (S.day === 1 ? 20 : Math.max(14, 18.5 - S.day * .4)) / Math.sqrt(BZ.rush(S.h) * BZ.attract(S) * V.cekim()) * SV.hiz());
 function leaveUp(dt) { EK.outUp(dt); for (let i = leaving.length - 1; i >= 0; i--) { const c = leaving[i]; c.lt += dt; if (c.el && c.lt > 2.6) { c.el.remove(); c.el = null; } if (c.p.walkTo(c.way[0][0], c.way[0][1], 1.5, dt)) { c.way.shift(); if (!c.way.length) { leaving.splice(i, 1); dropCust(c); } } } }
 
 /* ---------- tezgâh / yürüyüş geçişi ---------- */

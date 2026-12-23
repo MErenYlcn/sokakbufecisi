@@ -6,7 +6,7 @@ const rand = (a, b) => a + Math.random() * (b - a), pick = (a) => a[Math.floor(M
 export function createSuc(g) {
   const S = () => g.S(); let P = [], A = null; // P: günün planı, A: süren olay
   const oran = () => (S().owned.kamera ? .45 : 1) * (S().owned.levha ? .65 : 1);
-  function basla(kal) { A = null; P = []; const d = S().day; if (d < 2) return; const h = (a, b) => rand(Math.max(a, S().h + .4), Math.max(b, S().h + .5)); if (kal) return; if (Math.random() < .55 * oran()) P.push({ k: 'hirsiz', h: h(10, 20) }); if (Math.random() < .4 * (S().owned.levha ? .5 : 1)) P.push({ k: 'huysuz', h: h(9.5, 19.5) }); }
+  function basla(kal) { A = null; P = []; const d = S().day; if (d < 2) return; const h = (a, b) => rand(Math.max(a, S().h + .4), Math.max(b, S().h + .5)); if (kal) return; if (Math.random() < .3 * oran()) P.push({ k: 'hirsiz', h: h(10, 20) }); if (Math.random() < .22 * (S().owned.levha ? .5 : 1)) P.push({ k: 'huysuz', h: h(9.5, 19.5) }); }
   const birak = (d) => { if (!A) return; const p = A.p; A = null; p.angry = false; p.carry = null; g.EK().leave(p, d); };
   function gel(k) {
     if (k === 'hirsiz') {

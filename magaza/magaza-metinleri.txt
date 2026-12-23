@@ -49,6 +49,11 @@ DÜKKÂN BİLGİSAYARI
 
 Önlüğünü tak, tezgâhı aç. Mahalle acıktı!
 
+SÜRÜM NOTU (3.3)
+• Bir iş günü artık 6 dakika sürüyor.
+• Müşteriler tek tek, sakin sakin geliyor.
+• Hedefler, maaşlar ve krediler yeni güne göre ayarlandı.
+
 SÜRÜM NOTU (3.2)
 • Her ürünün fiyatını artık sen koyuyorsun. Pahalı satarsan müşteri vazgeçer.
 • Esnafın malzeme fiyatları her gün değişiyor.
