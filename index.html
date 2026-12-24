@@ -27,12 +27,12 @@
 <link rel="icon" href="site/icon-192.png">
 <link rel="apple-touch-icon" href="site/icon-192.png">
 <link rel="preload" as="image" href="site/kapak.webp">
-<link rel="stylesheet" href="site/site.css">
+<link rel="stylesheet" href="site/site.css?v=3.3">
 </head>
 <body>
 <a class="atla" href="#indir">İndirmeye geç</a>
 <header class="kapak">
-  <nav aria-label="Sayfa bölümleri"><a class="logo" href="#"><img src="site/icon-192.png" alt="" width="40" height="40"><span>Sokak Büfecisi</span></a><a href="#oyun">Oyun</a><a href="#kontroller">Kontroller</a><a href="#kurulum">Kurulum</a><a class="nav-in" href="#indir">İndir</a></nav>
+  <nav aria-label="Sayfa bölümleri"><a class="logo" href="#"><img src="site/icon-192.png" alt="" width="40" height="40"><span>Sokak Büfecisi</span></a><a href="#yenilikler">Yenilikler</a><a href="#oyun">Oyun</a><a href="#kontroller">Kontroller</a><a href="#kurulum">Kurulum</a><a class="nav-in" href="#indir">İndir</a></nav>
   <img class="resim" src="site/kapak.webp" width="2000" height="900" alt="Gece ışıklarıyla süslü kırmızı beyaz tenteli büfe, tezgâhın arkasında bıyıklı usta">
 </header>
 
@@ -62,6 +62,12 @@
   </div>
 </section>
 
+<section class="yeni" id="yenilikler">
+  <div class="ic"><h2>Yenilikler</h2>
+    <ul><li><b>Bir gün 6 dakika.</b> Müşteriler tek tek, sakin sakin gelir.</li><li><b>Fiyatı sen koy.</b> Pahalıya kaçarsan müşteri kalkıp gider.</li><li><b>Piyasa her gün değişir.</b> Ucuzken al, zamlıyken bekle.</li><li><b>Malzeme bayatlar.</b> Ekmek 7 gece dayanır, fazlası çöpe gider.</li></ul>
+    <p><a href="https://github.com/MErenYlcn/sokakbufecisi/releases/latest">3.3 sürüm notları</a></p></div>
+</section>
+
 <section class="oyun" id="oyun">
   <article><img src="site/tezgah.webp" width="1440" height="810" loading="lazy" alt="Oyundan: tezgâhta ekmek sepetleri, tahta ve bekleyen siparişler">
     <div><h2>Tezgâhın başına geç</h2><p>Tost, patso, köfte ekmek, burger, kumru ve dürüm senin elinden çıkar. Kıvamında alırsan bahşiş gelir, geç kalırsan yanar. Domatesi sen doğrar, döneri sen keser, baharatı sen serpersin.</p></div></article>
@@ -75,7 +81,7 @@
 
 <section class="olay">
   <div class="ic"><h2>İşler her zaman yolunda gitmez</h2>
-    <ul><li><b>Izgara alev alır.</b> Yangın söndürücü duvarda, elini çabuk tut.</li><li><b>Sigorta atar.</b> Karanlıkta müşteri beklemez.</li><li><b>Yoğun saat başlar.</b> Bir saat boyunca kuyruk bitmez, prim de öyle.</li><li><b>Mutfağa fare girer.</b> Çöpü biriktirme, malzemeyi de bayatlatma.</li><li><b>Hırsız gelir.</b> Güvenlik kamerası çoğunu caydırır.</li><li><b>Gün sonu hesabı gelir.</b> Kira, fatura ve maaşlar kasadan çıkar.</li></ul></div>
+    <ul><li><b>Izgara alev alır.</b> Yangın söndürücü duvarda, elini çabuk tut.</li><li><b>Sigorta atar.</b> Karanlıkta müşteri beklemez.</li><li><b>Yoğun saat başlar.</b> Müşteri artar, mutlu ettiğin herkes prim bırakır.</li><li><b>Mutfağa fare girer.</b> Çöpü biriktirme, malzemeyi de bayatlatma.</li><li><b>Hırsız gelir.</b> Güvenlik kamerası çoğunu caydırır.</li><li><b>Gün sonu hesabı gelir.</b> Kira, fatura ve maaşlar kasadan çıkar.</li></ul></div>
 </section>
 
 <section class="galeri" aria-label="Oyundan görüntüler">
@@ -132,7 +138,7 @@
 <script>
 // İndirme sayacı: GitHub Sürümleri'ndeki dosyaların indirilme sayısını okur (ek servis ve anahtar gerekmez).
 {
-  const API = 'https://api.github.com/repos/MErenYlcn/sokakbufecisi/releases?per_page=100', KEY = 'sb-indirme-v1';
+  const API = 'https://api.github.com/repos/MErenYlcn/sokakbufecisi/releases?per_page=100', KEY = 'sb-indirme-v2';
   const tur = { android: /\.apk$/i, windows: /\.exe$/i, mac: /\.dmg$/i, linux: /\.AppImage$/i };
   const mb = (b) => Math.round(b / 1048576) + ' MB', fmt = (n) => n.toLocaleString('tr-TR');
   function goster(sur) {
@@ -153,8 +159,9 @@
     if (ilk) document.getElementById('s-surum').textContent = ilk.tag_name.replace(/^v/, '');
     document.getElementById('sayac').hidden = false;
   }
-  try { const c = JSON.parse(localStorage.getItem(KEY) || 'null'); if (c && Date.now() - c.t < 18e5) goster(c.d); else throw 0; }
-  catch (e) {
+  // Kayıtlı sayı hemen gösterilir, 2 dakikadan eskiyse arkadan yenisi alınır: yeni sürüm sayfada geç görünmez
+  let eski = 0; try { const c = JSON.parse(localStorage.getItem(KEY) || 'null'); if (c) { goster(c.d); eski = c.t; } } catch (e) {}
+  if (Date.now() - eski > 12e4) {
     fetch(API).then((r) => (r.ok ? r.json() : Promise.reject())).then((d) => { goster(d); try { localStorage.setItem(KEY, JSON.stringify({ t: Date.now(), d: d.map((r) => ({ tag_name: r.tag_name, draft: r.draft, prerelease: r.prerelease, assets: (r.assets || []).map((a) => ({ name: a.name, size: a.size, download_count: a.download_count })) })) })); } catch (x) {} }).catch(() => {});
   }
 }

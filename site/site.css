@@ -83,3 +83,6 @@ nav{position:static;background:var(--gece);padding-block:8px}nav a{text-shadow:n
 /* indirme sayacı */
 .levha .say{grid-column:2;font:800 13px/1.2 Nunito,sans-serif;font-style:normal;color:var(--kir);margin-top:2px}.levha .say:empty{display:none}.levha.sen .say{color:var(--bor)}
 .sayac{margin:4px 0 0;font:700 16px/1.4 Nunito,sans-serif;color:var(--krem);grid-column:1/-1}.sayac[hidden]{display:none}.sayac b{font:800 22px "Baloo 2",sans-serif;color:var(--san)}
+
+/* yenilikler */
+.yeni{padding-block:clamp(40px,5vw,68px) 0}.yeni h2{color:var(--bor)}.yeni ul{list-style:none;margin:22px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:18px 28px}.yeni li b{display:block;font:800 23px/1.15 "Baloo 2",sans-serif;color:var(--kir);margin-bottom:4px}.yeni p{margin:20px 0 0}.yeni a{color:var(--bor)}
