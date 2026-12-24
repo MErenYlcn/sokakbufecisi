@@ -49,6 +49,11 @@ DÜKKÂN BİLGİSAYARI
 
 Önlüğünü tak, tezgâhı aç. Mahalle acıktı!
 
+SÜRÜM NOTU (3.7)
+• Dükkânlar mahallenin dört caddesine dağıldı.
+• Haritadaki kırmızı çizgi gideceğin yeri gösterir.
+• Kuzey, batı ve doğu sokakları da artık canlı.
+
 SÜRÜM NOTU (3.6)
 • Evden girip çıkarken takılma giderildi, harita hep açık.
 • Tezgâh sadeleşti; mavi bezi alıp lekeleri kendin silersin.

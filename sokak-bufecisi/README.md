@@ -11,6 +11,12 @@ Yatay ekranda, birinci şahıs gözünden oynanan 3D bir büfe işletme oyunu (T
 
 **Plan ve mimari: [docs/PLAN.md](docs/PLAN.md).** Kaynaklar ve lisanslar: [CREDITS.md](CREDITS.md). İlk 2B sürüm `v2d/` klasöründe.
 
+## Yenilikler (3.7)
+
+- **Dükkânlar mahalleye dağıldı:** hepsi tek caddede yan yana durmuyor. Fırın ve berber batı sokağında, kasap ve lokanta doğuda, manav, züccaciye ve antikacı kuzey caddesinde, market, mobilyacı ve eczane güneyde, çay ocağı Ihlamur Geçidi'nde.
+- **Yol çizgisi:** gideceğin yer haritada sokakları izleyen kırmızı bir çizgiyle görünür. Eksik malın varsa en yakın esnafı, kucağında koli varsa dükkânını, akşam evini gösterir.
+- **Canlı sokaklar:** kuzey, batı ve doğu kaldırımlarında da yürüyen komşular ve yeni sokak lambaları var.
+
 ## Yenilikler (3.6)
 
 - **Eskisini silmeden güncelleme:** yeni sürümü üstüne kur, kaydın kalır. Windows ve Linux sürümü bundan sonra yenisini kendisi indirir, menüde "Güncelle" düğmesi çıkar.

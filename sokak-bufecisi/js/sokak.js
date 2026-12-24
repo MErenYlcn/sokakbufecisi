@@ -30,7 +30,7 @@ const N1 = -22.6, N2 = -25.7, S1 = 17.6, S2 = 20.7, X1 = 35.6, X2 = 38.7, IN = [
 /* sağdan akan trafik: kollardan girip çıkan iki yol, iki yönde dönen iki halka */
 export const CARS = [path(IN), path([[X1, S1, 3], [-X1, S1, 3], [-X1, N1, 3], [X1, N1, 3]], true), path(IN.map(([x, z, r]) => [-x, 2 * CZ - z, r])), path([[-X2, S2, 4], [X2, S2, 4], [X2, N2, 4], [-X2, N2, 4]], true)];
 /* yaya yolları: loop değilse uçta geri döner */
-export const WALKS = [{ loop: true, p: [[-32, 13], [32, 13], [32, -4.4], [-32, -4.4]] }, { p: [[-43.5, 26.7], [40, 26.7]] }, { loop: true, p: [[-32, 13], [32, 13], [32, -19], [-32, -19]] }];
+export const WALKS = [{ loop: true, p: [[-32, 13], [32, 13], [32, -4.4], [-32, -4.4]] }, { p: [[-43.5, 26.7], [40, 26.7]] }, { loop: true, p: [[-32, 13], [32, 13], [32, -19], [-32, -19]] }, { p: [[-43.5, -30.9], [43.5, -30.9]] }, { p: [[-44, -15.5], [-44, 26]] }, { p: [[44, 10.5], [44, -31]] }];
 /* park yerleri: tür, renk, x, z, çeyrek dönüş (0 doğuya, 1 kuzeye, 2 batıya, 3 güneye bakar) */
 export const PARK = [['taxi', 0xd9a420, -14.2, 23.3, 0], ['hatch', 0x7a1f22, 3.2, 23.3, 0], ['ticari', 0xe6e4dc, 24, 23.3, 0], ['sedan', 0x34495e, 10, -28.3, 2], ['hatch', 0xc2c5c7, -17, -28.3, 2], ['sedan', 0x51604a, -41.3, 4.5, 3], ['ticari', 0x3c5a4a, 41.3, -9, 1]];
 
