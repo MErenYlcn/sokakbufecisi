@@ -15,7 +15,7 @@ export function loadTextures(aniso, onStep) {
 }
 export const TEXTURE_COUNT = 27;
 
-export const SCALE = { asphalt: 4, paver: 2, cobble: 2.4, plaster: 3, brick: 2, stone: 3, concrete: 3, roof: 2, wood: 1, tile: .8, grass: 3, bark: 1, dama: 1.6, sva: 3 };
+export const SCALE = { asphalt: 4, paver: 2, cobble: 2.4, plaster: 3, brick: 2, stone: 3, concrete: 3, roof: 2, wood: 1, tile: .8, grass: 3, bark: 1, dama: 1.6, fayans: .6, karo: .9, mermer: 1.3, sva: 3 };
 const TONE = { wood: new THREE.Color(.8, .92, 1.12), brick: new THREE.Color(1.0, 1.12, 1.2), roof: new THREE.Color(.84, .9, .98), asphalt: 0xf0f0f2 }; // dokuların fazla sıcak tonunu dengeler
 export const MAT = {};
 export function makeMaterials() {
@@ -33,6 +33,10 @@ export function makeMaterials() {
   { const t = canvasTex(512, 512, (c) => { const R = rng(21); for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) { c.fillStyle = (i + j) % 2 ? '#74403a' : '#cbbfa8'; c.fillRect(i * 128, j * 128, 128, 128); c.fillStyle = `rgba(0,0,0,${R.r(0, .14)})`; c.fillRect(i * 128, j * 128, 128, 128); for (let k = 0; k < 40; k++) { c.fillStyle = R() < .5 ? 'rgba(255,240,215,.05)' : 'rgba(30,18,10,.07)'; c.beginPath(); c.ellipse(i * 128 + R.r(8, 120), j * 128 + R.r(8, 120), R.r(2, 16), R.r(1, 7), R() * 3, 0, 7); c.fill(); } c.strokeStyle = '#4a4036'; c.lineWidth = 3; c.strokeRect(i * 128, j * 128, 128, 128); } }, { repeat: true }); t.anisotropy = 8; MAT.dama = islak(S({ map: t, roughness: .42 }), .5, 1); } // eskimiş dama zemin
   MAT.ev = kirli(S({ normalMap: TEX.plaster_n || null, normalScale: new THREE.Vector2(.3, .3), roughness: .92 }), .12); MAT.yaprak = new THREE.MeshStandardMaterial({ map: TEX.leaf, color: 0xdcd2cc, vertexColors: true, alphaTest: .42, side: THREE.DoubleSide, roughness: .8, emissive: 0x9ab070, emissiveMap: TEX.leaf, emissiveIntensity: .07 });
   MAT.sva = kirli(tx('plaster', .4, .92), .55); // iç duvar sıvası
+  /* dükkân içleri: beyaz fayans, büyük karo, mermer, ateş */
+  { const kare = (n, bg, der, N) => canvasTex(512, 512, (c) => { const R = rng(n * 7), s = 512 / n; c.fillStyle = der; c.fillRect(0, 0, 512, 512); for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) { const v = Math.round(R.r(-N, N)); c.fillStyle = `rgb(${bg + v},${bg + v},${bg - 3 + v})`; c.fillRect(i * s + 1.6, j * s + 1.6, s - 3.2, s - 3.2); const q = c.createLinearGradient(i * s, j * s, i * s + s, j * s + s); q.addColorStop(0, 'rgba(255,255,255,.35)'); q.addColorStop(.5, 'rgba(255,255,255,0)'); q.addColorStop(1, 'rgba(60,60,50,.07)'); c.fillStyle = q; c.fillRect(i * s + 1.6, j * s + 1.6, s - 3.2, s - 3.2); } }, { repeat: 1 });
+    MAT.fayans = S({ map: kare(4, 244, '#a9a69c', 4), roughness: .16, envMapIntensity: .7 }); MAT.karo = S({ map: kare(2, 232, '#8f897c', 7), roughness: .3, envMapIntensity: .6 });
+    MAT.mermer = S({ roughness: .2, envMapIntensity: .7, map: canvasTex(512, 512, (c) => { const R = rng(19); c.fillStyle = '#efece4'; c.fillRect(0, 0, 512, 512); for (let i = 0; i < 46; i++) { c.strokeStyle = `rgba(${R() < .3 ? '150,128,96' : '112,112,116'},${R.r(.05, .26)})`; c.lineWidth = R.r(.6, 5); let x = R.r(-40, 540), y = R.r(-40, 540); c.beginPath(); c.moveTo(x, y); for (let k = 0; k < 7; k++) { x += R.r(10, 60); y += R.r(-16, 44); c.lineTo(x, y); } c.stroke(); } }, { repeat: 1 }) }); MAT.kor = new THREE.MeshBasicMaterial({ vertexColors: true }); }
   islak(MAT.asphalt, 1); islak(MAT.paver, .8); islak(MAT.cobble, .8); kirli(MAT.plaster, .75); kirli(MAT.brick, .6); kirli(MAT.stone, .7); kirli(MAT.concrete, .7); kirli(MAT.tile, .5); kirli(MAT.roof, .5); kirli(MAT.wood, .4, .36); kirli(MAT.cloth, .4); kirli(MAT.paint, .32);
   return MAT;
 }
