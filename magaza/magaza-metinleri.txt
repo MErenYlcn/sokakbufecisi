@@ -51,6 +51,7 @@ DÜKKÂN BİLGİSAYARI
 
 SÜRÜM NOTU (3.5)
 • Logo, uygulama simgesi ve açılış ekranı yenilendi: hepsi oyunun içinden 3D sahneler.
+• Masa siparişi hazır olunca oyunu durduran hata giderildi.
 
 SÜRÜM NOTU (3.4)
 • Ödeme eskisi gibi: müşteri siparişini alınca kendisi öder.

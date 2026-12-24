@@ -15,6 +15,7 @@ Yatay ekranda, birinci şahıs gözünden oynanan 3D bir büfe işletme oyunu (T
 
 - **Yeni logo ve simge:** çizim yerine oyunun kendi 3D ustası, burgeri ve ışıklı levhası.
 - **Yeni açılış ekranı:** tezgâh, akşam sokağı ve balkon oyunun içinden çekildi, yüklenirken sırayla geçer.
+- **Düzeltme:** masa siparişi hazır olunca oyunu durduran hata giderildi.
 
 ## Yenilikler (3.4)
 
