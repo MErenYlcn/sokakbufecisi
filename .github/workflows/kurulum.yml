@@ -43,6 +43,8 @@ jobs:
           # README'deki "Yenilikler (x)" bölümlerinden bu sürümün notunu al
           awk -v s="$sur" '$0 ~ "^## Yenilikler \\(" s "\\)" {on=1; next} on && /^## / {exit} on' sokak-bufecisi/README.md > notlar.md
           [ -s notlar.md ] || echo "Sokak Büfecisi $sur" > notlar.md
+          # Yarım kalmış taslak varsa yeni koda ve yeni notlara çevrilir
+          if [ "$(gh release view "$tag" --json isDraft -q .isDraft 2>/dev/null)" = "true" ]; then gh release edit "$tag" --draft --target "$GITHUB_SHA" --notes-file notlar.md; fi
           gh release view "$tag" >/dev/null 2>&1 || gh release create "$tag" --draft --target "$GITHUB_SHA" --title "Sokak Büfecisi $sur" --notes-file notlar.md
           gh release upload "$tag" site/Sokak-Bufecisi.apk --clobber
 
