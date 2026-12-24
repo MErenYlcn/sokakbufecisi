@@ -51,7 +51,9 @@ DÜKKÂN BİLGİSAYARI
 
 SÜRÜM NOTU (3.7)
 • Dükkânlar mahallenin dört caddesine dağıldı.
-• Haritadaki kırmızı çizgi gideceğin yeri gösterir.
+• Kasap, fırın, market ve öbür dükkânların içi yenilendi.
+• 2. Elci artık ara sokakta gizli bir depo.
+• Harita sadeleşti; kırmızı çizgi gideceğin yeri gösterir.
 • Kuzey, batı ve doğu sokakları da artık canlı.
 
 SÜRÜM NOTU (3.6)

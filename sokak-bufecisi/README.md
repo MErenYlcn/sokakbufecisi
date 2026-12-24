@@ -14,6 +14,9 @@ Yatay ekranda, birinci şahıs gözünden oynanan 3D bir büfe işletme oyunu (T
 ## Yenilikler (3.7)
 
 - **Dükkânlar mahalleye dağıldı:** hepsi tek caddede yan yana durmuyor. Fırın ve berber batı sokağında, kasap ve lokanta doğuda, manav, züccaciye ve antikacı kuzey caddesinde, market, mobilyacı ve eczane güneyde, çay ocağı Ihlamur Geçidi'nde.
+- **Dükkânların içi baştan kuruldu:** kasapta soğutmalı et reyonu ve asılı etler, fırında taş ocak, markette buzdolapları ve raf araları, manavda kademeli kasalar, züccaciyede tencere tezgâhları, mobilyacıda sergi köşeleri var. Malı durduğu yerden alırsın.
+- **2. Elci artık dükkân değil:** tabelasız, yarım kepenkli bir depo. Mallar palet üstünde, fiyatlar mukavvada, para elden, fiş yok.
+- **Harita sadeleşti:** binalar bütün olarak boyanır, adları içinde yazar. Ev mavi, dükkânın kırmızı, satılıklar sarı, esnaf yeşil.
 - **Yol çizgisi:** gideceğin yer haritada sokakları izleyen kırmızı bir çizgiyle görünür. Eksik malın varsa en yakın esnafı, kucağında koli varsa dükkânını, akşam evini gösterir.
 - **Canlı sokaklar:** kuzey, batı ve doğu kaldırımlarında da yürüyen komşular ve yeni sokak lambaları var.
 
