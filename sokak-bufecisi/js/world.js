@@ -231,6 +231,7 @@ export class World {
     for (const q of P.sol) solid(...q); solid(0, -D, p, 0); solid(x1, -D, w, 0); solid(p, -.3, dx, -.02); solid(x1 - .1, -1.4, x1, -.02);
     const O = B._t(p, 0, -D), Q = B._t(x1, 0, 0), t = B._t(P.t[0], 0, P.t[1]), g0 = B._t(dx, 0, -.28), g1 = B._t(x1, 0, -.02), c = B._t(w / 2, 0, -D * .52);
     this.rooms.push({ P, w, id: k, name: S.name, r: f[0], ox: f[1], oz: f[3], till: { x: t[0], z: t[2] }, c: { x: c[0], z: c[2] }, box: { x0: Math.min(O[0], Q[0]), z0: Math.min(O[2], Q[2]), x1: Math.max(O[0], Q[0]), z1: Math.max(O[2], Q[2]) }, gate: { x0: Math.min(g0[0], g1[0]), z0: Math.min(g0[2], g1[2]), x1: Math.max(g0[0], g1[0]), z1: Math.max(g0[2], g1[2]) } });
+    if (k === 'cay') { const q = this.rooms[this.rooms.length - 1]; q.tavla = [...B._t(1.5, 0, -1.55), ...B._t(1.5 + Math.cos(.5 + Math.PI / 2 * 3) * .66, 0, -1.55 + Math.sin(.5 + Math.PI / 2 * 3) * .66)]; }
     return P;
   }
   /* 2. Elci'nin cephesi: dükkân gibi değil, yarım inik kepenkli bir depo kapısı. Tabela, vitrin ve yan tabela yok */

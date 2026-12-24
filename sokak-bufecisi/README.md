@@ -11,6 +11,11 @@ Yatay ekranda, birinci şahıs gözünden oynanan 3D bir büfe işletme oyunu (T
 
 **Plan ve mimari: [docs/PLAN.md](docs/PLAN.md).** Kaynaklar ve lisanslar: [CREDITS.md](CREDITS.md). İlk 2B sürüm `v2d/` klasöründe.
 
+## Yenilikler (3.8)
+
+- **Sokak müzisyeni:** Ihlamur Geçidi'nde bağlama çalan biri duruyor. Sesi yalnız yaklaşınca duyulur, uzaklaştıkça kısılır.
+- **Çay ocağında tavla:** tavla masasındaki emekliyle parasız oyna. Kırma, kapı, çift zar ve mars kuralları tam; oynanabilen pullar parlar, hamle geri alınır. Oyun sürerken saat durur.
+
 ## Yenilikler (3.7)
 
 - **Dükkânlar mahalleye dağıldı:** hepsi tek caddede yan yana durmuyor. Fırın ve berber batı sokağında, kasap ve lokanta doğuda, manav, züccaciye ve antikacı kuzey caddesinde, market, mobilyacı ve eczane güneyde, çay ocağı Ihlamur Geçidi'nde.

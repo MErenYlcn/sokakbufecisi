@@ -164,6 +164,7 @@ export function bizMerge(d, e) {
   if (obj(e.sip) && Array.isArray(e.sip.L)) { const L = e.sip.L.filter((q) => q && q.id in COST && q.n > 0).slice(0, AMBAR).map((q) => ({ id: q.id, n: Math.min(BOX, q.n | 0) })); if (L.length) d.sip = { L, t: Math.max(0, num(e.sip.t, 5)) }; }
   d.uy = Math.max(0, num(e.uy, 0) | 0); if (obj(e.spot) && Array.isArray(e.spot.L)) d.spot = { d: num(e.spot.d, 0), L: e.spot.L.filter((q) => q && (q.id in COST || q.id in EQ) && q.p > 0 && q.n > 0).slice(0, 6).map((q) => ({ id: q.id, kd: kdN(q.kd), p: q.p | 0, n: q.n | 0, ...(q.sat ? { sat: 1 } : {}) })) };
   d.srv = e.srv === undefined ? ((Array.isArray(e.staff) && e.staff.some((p) => p && p.r === 'garson')) ? 1 : 2) : e.srv === 1 || e.srv === true ? 1 : num(e.v, 0) < 10 ? 2 : e.srv ? 2 : 0;
+  if (obj(e.tv)) d.tv = { g: Math.max(0, num(e.tv.g, 0) | 0), y: Math.max(0, num(e.tv.y, 0) | 0) }; // tavla skoru
   /* 3.0 alanları */
   if (Array.isArray(e.oz)) d.oz = e.oz.filter((q) => obj(q) && typeof q.n === 'string' && q.b in BREADS && Array.isArray(q.i) && q.i.length > 1 && q.i.length <= OZI && q.i.every((k) => k in INGS)).slice(0, OZMAX).map((q) => ({ n: q.n.slice(0, 22), b: q.b, i: [...new Set(q.i)].sort(), f: Math.max(0, Math.min(2, num(q.f, 1) | 0)) }));
   if (obj(e.dog)) for (const k in DOGRA) d.dog[k] = Math.max(0, Math.min(DOGN * 2, num(e.dog[k], 0) | 0)); d.raf = Math.max(0, Math.min(100, num(e.raf, 100))); if (obj(e.koh)) for (const id in SITES) if (obj(e.koh[id])) { d.koh[id] = {}; for (const k in KOHNE) if (e.koh[id][k]) d.koh[id][k] = 1; }
