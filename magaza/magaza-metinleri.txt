@@ -49,6 +49,9 @@ DÜKKÂN BİLGİSAYARI
 
 Önlüğünü tak, tezgâhı aç. Mahalle acıktı!
 
+SÜRÜM NOTU (3.5)
+• Logo, uygulama simgesi ve açılış ekranı yenilendi: hepsi oyunun içinden 3D sahneler.
+
 SÜRÜM NOTU (3.4)
 • Ödeme eskisi gibi: müşteri siparişini alınca kendisi öder.
 • Barkod okutma, kart çekme ve para üstü sayma kaldırıldı.

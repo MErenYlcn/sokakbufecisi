@@ -9,7 +9,7 @@ app.commandLine.appendSwitch('force_high_performance_gpu'); // iki ekran kartı 
 let pencere = null;
 function ac() {
   pencere = new BrowserWindow({
-    width: 1280, height: 720, minWidth: 800, minHeight: 450, show: false, title: 'Sokak Büfecisi', backgroundColor: '#2a1a45',
+    width: 1280, height: 720, minWidth: 800, minHeight: 450, show: false, title: 'Sokak Büfecisi', backgroundColor: '#2b0f0c',
     webPreferences: { contextIsolation: true, nodeIntegration: false, sandbox: true, backgroundThrottling: true },
   });
   const sinama = process.argv.find((a) => a.startsWith('--sinama='));

@@ -42,7 +42,7 @@ public class MainActivity extends Activity {
                 Toast.makeText(this, "Oyun için Play Store'dan \"Android System WebView\" güncellenmeli.", Toast.LENGTH_LONG).show();
         } catch (RuntimeException e) { /* sürüm okunamadı */ }
         web = new WebView(this);
-        web.setBackgroundColor(0xFF2A1A45);
+        web.setBackgroundColor(0xFF2B0F0C);
         web.setOverScrollMode(View.OVER_SCROLL_NEVER);
         web.setVerticalScrollBarEnabled(false);
         web.setHorizontalScrollBarEnabled(false);

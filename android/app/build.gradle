@@ -4,7 +4,7 @@ if (imzaDosya.exists()) imzaDosya.withInputStream { imza.load(it) }
 android {
     namespace 'com.sokakbufecisi.oyun'
     compileSdk 36
-    defaultConfig { applicationId 'com.sokakbufecisi.oyun'; minSdk 26; targetSdk 36; versionCode 20; versionName '3.4' }
+    defaultConfig { applicationId 'com.sokakbufecisi.oyun'; minSdk 26; targetSdk 36; versionCode 21; versionName '3.5' }
     signingConfigs { release { if (imzaDosya.exists()) { storeFile rootProject.file('imza/' + imza.dosya); storePassword imza.parola; keyAlias imza.takma; keyPassword imza.parola } } }
     buildTypes { release { minifyEnabled false; signingConfig signingConfigs.release } }
     compileOptions { sourceCompatibility JavaVersion.VERSION_11; targetCompatibility JavaVersion.VERSION_11 }

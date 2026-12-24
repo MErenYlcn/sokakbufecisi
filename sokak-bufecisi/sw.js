@@ -1,10 +1,10 @@
 /* Sokak Büfecisi: çevrimdışı çalışması için basit önbellek */
-const CACHE = 'sokak-bufecisi-v25';
+const CACHE = 'sokak-bufecisi-v26';
 const FILES = [
   './',
   'index.html',
   'css/style.css',
-  'css/ui.css', 'assets/yukleme.webp',
+  'css/ui.css', 'assets/yukleme.webp', 'assets/yukleme-2.webp', 'assets/yukleme-3.webp', 'assets/logo.webp',
   'css/wendows.css',
   'js/data.js',
   'js/audio.js',

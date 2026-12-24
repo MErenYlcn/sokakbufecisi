@@ -9,4 +9,4 @@ gizlilik-politikasi.txt / .html   Önce [GELİŞTİRİCİ ADIN] ve [E-POSTA ADRE
 Politikaya bağlantı almak için: sites.google.com > boş site > metni yapıştır > Yayınla.
 Çıkan adresi Uygulama içeriği > Gizlilik politikası alanına yaz.
 
-kaynak/cizim.js çizimlerin kaynağıdır, mağazaya yüklenmez.
+kaynak/ içinde logo ve simgenin büyük halleri durur, mağazaya yüklenmez.

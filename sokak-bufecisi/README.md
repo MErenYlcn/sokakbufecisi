@@ -11,6 +11,11 @@ Yatay ekranda, birinci şahıs gözünden oynanan 3D bir büfe işletme oyunu (T
 
 **Plan ve mimari: [docs/PLAN.md](docs/PLAN.md).** Kaynaklar ve lisanslar: [CREDITS.md](CREDITS.md). İlk 2B sürüm `v2d/` klasöründe.
 
+## Yenilikler (3.5)
+
+- **Yeni logo ve simge:** çizim yerine oyunun kendi 3D ustası, burgeri ve ışıklı levhası.
+- **Yeni açılış ekranı:** tezgâh, akşam sokağı ve balkon oyunun içinden çekildi, yüklenirken sırayla geçer.
+
 ## Yenilikler (3.4)
 
 - **Ödeme eskisi gibi:** tezgâhtaki müşteri siparişini alınca kendisi öder. Barkod okutma, kart çekme ve para üstü sayma kalktı. Masadan kalkan müşterinin hesabı kasaya tek dokunuşla alınır.
@@ -86,7 +91,7 @@ Yatay ekranda, birinci şahıs gözünden oynanan 3D bir büfe işletme oyunu (T
 
 ## Yenilikler (1.7.2)
 
-- Yeni uygulama simgesi ve çizimli yükleme ekranı. Çizimlerin kaynağı `magaza/kaynak/cizim.js` dosyasıdır.
+- Yeni uygulama simgesi ve yükleme ekranı (3.5 sürümünde 3D sahnelerle değişti).
 
 ## Yenilikler (1.7)
 

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Sokak Büfecisi</string>
-    <color name="zemin">#2A1A45</color>
+    <color name="zemin">#2B0F0C</color>
     <style name="Oyun" parent="@android:style/Theme.Material.NoActionBar">
         <item name="android:windowBackground">@color/zemin</item>
         <item name="android:statusBarColor">@android:color/transparent</item>
