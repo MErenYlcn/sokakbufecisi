@@ -8,7 +8,7 @@ import { gecitYol, gecitKoy, gecitEngel } from './depo.js';
 import { buildPoset, buildTepsi, buildEl, buildPaket } from './istasyon.js';
 
 const rand = (a, b) => a + Math.random() * (b - a), pick = (a) => a[Math.floor(Math.random() * a.length)], cl = (v, a, b) => Math.max(a, Math.min(b, v)), kucuk = (t) => t.toLocaleLowerCase('tr');
-const POZ = { urun: { p: [.21, -.25, -.56], r: [.22, -.25, 0] }, icecek: { p: [.17, -.24, -.42], r: [.05, 0, 0] }, poset: { p: [.25, -.42, -.62], r: [.04, -.3, 0] }, tepsi: { p: [0, -.25, -.52], r: [.16, 0, 0] } };
+const POZ = { urun: { p: [.21, -.25, -.56], r: [.22, -.25, 0] }, icecek: { p: [.17, -.24, -.42], r: [.05, 0, 0] }, poset: { p: [.25, -.42, -.62], r: [.04, -.3, 0] }, tepsi: { p: [.04, -.33, -.8], r: [.22, 0, 0] } };
 export const BAH = { pul: 'Pul biber', kekik: 'Kekik' }, POSMAX = 8, KESIM = 4;
 
 export function createServis(g) {
@@ -188,8 +188,8 @@ export function createServis(g) {
   function gor(dt) {
     const s = S(), r = R(), k = K(); if (!s.shop) return; if (bicT > 0) { bicT -= dt; const v = Math.max(0, bicT / .3); k.bicak.position.set(.02, .035 + Math.abs(Math.sin(v * Math.PI)) * .09, .02); k.bicak.rotation.set(0, Math.PI / 2, 0); } else if (!r || !r.dog) { k.bicak.position.set(.12, .03, .09); k.bicak.rotation.set(Math.PI / 2, 0, .2); }
     if (g.has('donerlik')) { const n = s.stock.doner || 0, d = r ? r.don : 0; k.don.visible = n > 0; k.don.scale.set(.55 + .45 * Math.min(1, n / 14), 1, .55 + .45 * Math.min(1, n / 14)); if (r) k.don.rotation.y += dt * .8; k.donR.emissiveIntensity = r ? 1.6 : 0; k.donM.color.copy(d < 1 ? col.copy(ham).lerp(kiz, d) : col.copy(kiz).lerp(kuru, Math.min(1, (d - 1) / .8))); }
-    kdT -= dt; if (kdT > 0) return; kdT = .45; k.setRaf(s.raf); const el = !!r && g.V().elektrik(), L = r ? istek().map((c) => ({ ad: c.masa ? 'Masa ' + c.masa.n : c.dis ? c.ad : `Tezgâh ${c.slot + 1}`, tur: c.masa ? 'Tepsi' : c.paket ? 'PAKET' : '', f: c.max ? c.pat / c.max : 1, l: c.lines.map((l) => [ist(l), l.done ? 1 : 0, notu(l)]) })) : []; k.setKds(L, r && r.yg ? 'YOĞUN SAAT' : 'SİPARİŞLER', el);
+    kdT -= dt; if (kdT > 0) return; kdT = .45; k.setRaf(s.raf); k.serF.visible = k.serG[1].children.length + k.serG[2].children.length > 0 || k.serG[0].children.length > 1; const el = g.V().elektrik() && (r ? 1 : 2), L = r ? istek().map((c) => ({ ad: c.masa ? 'Masa ' + c.masa.n : c.dis ? c.ad : `Tezgâh ${c.slot + 1}`, tur: c.masa ? 'Tepsi' : c.paket ? 'PAKET' : '', f: c.max ? c.pat / c.max : 1, l: c.lines.map((l) => [ist(l), l.done ? 1 : 0, notu(l)]) })) : []; k.setKds(L, r && r.yg ? 'YOĞUN SAAT' : 'SİPARİŞLER', el);
   }
-  function sifirla() { const r = R(); if (r && r.el) { if (r.el.k === 'tepsi') r.el.c.by = null; bos(); } arabaGit(); if (r) { for (const c of (r.dis || []).slice()) biter(c); r.poset = []; r.dog = null; } K().poset.clear(); K().dogY.clear(); K().setKds([], '', false); g.kartKapa('tel'); }
+  function sifirla() { const r = R(); if (r && r.el) { if (r.el.k === 'tepsi') r.el.c.by = null; bos(); } arabaGit(); if (r) { for (const c of (r.dis || []).slice()) biter(c); r.poset = []; r.dog = null; } K().poset.clear(); K().dogY.clear(); K().setKds([], '', 2); g.kartKapa('tel'); }
   return { otoIcecek, poseteKoy, ist, notu, ad, esles, parca, elde, istek, kalan, yeni, cikar, al, tut, bos, ver, uzat, musteri, paket, servis, masa, masaIst, birakti, at, tabak, dogN, dogBasla, dogra, dogla, bah, donerlik, lbl, izin, adim, tepsiCiz, posetCiz, rafta, hazirT, arabaGel, araba, disBitti, telGel, telAl, telRed, hiz, donat, istekEk, odendi, koh, kohneIs, acts, raf, update, gor, basla, sifirla, mesgul: () => !!(R() && R().dis.length), dolu: () => !!A, SUR, get A() { return A; } };
 }

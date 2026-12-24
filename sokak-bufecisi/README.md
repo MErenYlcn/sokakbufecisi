@@ -11,6 +11,16 @@ Yatay ekranda, birinci şahıs gözünden oynanan 3D bir büfe işletme oyunu (T
 
 **Plan ve mimari: [docs/PLAN.md](docs/PLAN.md).** Kaynaklar ve lisanslar: [CREDITS.md](CREDITS.md). İlk 2B sürüm `v2d/` klasöründe.
 
+## Yenilikler (3.6)
+
+- **Eskisini silmeden güncelleme:** yeni sürümü üstüne kur, kaydın kalır. Windows ve Linux sürümü bundan sonra yenisini kendisi indirir, menüde "Güncelle" düğmesi çıkar.
+- **Evden girip çıkarken takılma yok:** gerekli hazırlık yüklemede bitiyor. Mini harita evde ve tezgâhta da açık kalıyor.
+- **Sade tezgâh:** ekmekler tek vitrinde, etiketler aynı boyda, boş raflar kalktı.
+- **Tezgâhı bezle sil:** mavi bezi eline al, lekeleri tek tek sil.
+- **Temizlik ve koku panosu:** duvarda, görev panelinde ve bilgisayarda hangi işin beklediği görünür.
+- **Servis:** yemekler tabakta, içecekler tabaksız gelir. Müşteri tostunu eline alıp yer. Tepsi artık ekranı kapatmaz.
+- **Düzeltmeler:** salon duvarına gerçek resimler, sipariş ekranı tabelanın yanına taşındı, sprey ve poşet yeniden çizildi, para kutusundan unvan kalktı, alttaki yazılar üst üste binmiyor.
+
 ## Yenilikler (3.5)
 
 - **Yeni logo ve simge:** çizim yerine oyunun kendi 3D ustası, burgeri ve ışıklı levhası.

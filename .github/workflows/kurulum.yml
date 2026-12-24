@@ -76,8 +76,17 @@ jobs:
       - name: Kur ve sına (Windows)
         if: matrix.sistem == 'windows'
         shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
+          # Önce yayındaki eski sürüm kurulur, yenisi onun üstüne: eskisini silmeden güncellenmeli
+          $yol = 'HKCU:/Software/Microsoft/Windows/CurrentVersion/Uninstall/*'
+          gh release download --repo $env:GITHUB_REPOSITORY --pattern Sokak-Bufecisi-Kurulum.exe --dir eski
+          if ($LASTEXITCODE -eq 0) { Start-Process -Wait eski/Sokak-Bufecisi-Kurulum.exe -ArgumentList '/S'; Get-ItemProperty $yol | Where-Object { $_.DisplayName -like 'Sokak*' } | ForEach-Object { "eski: $($_.DisplayVersion)" } } else { 'Eski sürüm indirilemedi, yalnız yeni kurulum denenir'; $global:LASTEXITCODE = 0 }
           Start-Process -Wait pc/dist/Sokak-Bufecisi-Kurulum.exe -ArgumentList '/S'
+          $kayit = @(Get-ItemProperty $yol | Where-Object { $_.DisplayName -like 'Sokak*' }); $kayit | ForEach-Object { "kurulu: $($_.DisplayVersion)" }
+          $olmali = (Get-Content pc/package.json -Raw -Encoding utf8 | ConvertFrom-Json).version
+          if ($kayit.Count -ne 1 -or $kayit[0].DisplayVersion -ne $olmali) { throw "Üstüne kurulum olmadı: $($kayit.Count) kayıt, beklenen $olmali" }
           $exe = Get-ChildItem "$env:LOCALAPPDATA/Programs" -Recurse -Filter '*.exe' | Where-Object { $_.Name -like 'Sokak*' } | Select-Object -First 1
           if (-not $exe) { throw 'Kurulan oyun bulunamadı' }
           $resim = "$env:GITHUB_WORKSPACE/sinama.png"
@@ -123,7 +132,10 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release upload "${{ needs.taslak.outputs.tag }}" "pc/dist/${{ matrix.dosya }}" --clobber
+          # .yml ve .blockmap: kurulu oyunun yeni sürümü görüp kendini yenilemesi için
+          case "${{ matrix.sistem }}" in windows) ek="pc/dist/latest.yml pc/dist/${{ matrix.dosya }}.blockmap";; linux) ek="pc/dist/latest-linux.yml";; *) ek=;; esac
+          [ -z "$ek" ] || ls -l $ek
+          gh release upload "${{ needs.taslak.outputs.tag }}" "pc/dist/${{ matrix.dosya }}" $ek --clobber
 
   # 3) Üç kurulum dosyası da yüklendiyse sürümü yayınlar. Sürümü GitHub'dan "ön sürüm" olarak açtıysan burada son sürüm olur; "latest" bağlantıları ancak o zaman yeni sürümü verir.
   yayinla:

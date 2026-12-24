@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { masaKur } from './esya.js';
 import { neon } from './gorunum.js';
+import { tabloMat } from './evesya.js';
 import { Batch, MAT, canvasTex } from './build.js';
 import { MASA } from './biz.js';
 import { salonTavan, bosAlt, bosUst, ustAlan } from './ust.js';
@@ -39,7 +40,7 @@ export function buildSalon(w, lv, look, col, kat) {
   B.box(fm, -2.7, 0, BACK, x1, .03, E, fc, 'd'); B.box(wm, -2.7, 0, BACK, -2.58, 2.75, Z, wc); B.box(wm, x1 - .12, 0, BACK, x1, 2.75, Z, wc); kat ? salonTavan(B, x1, Z, W) : B.box('sva', -2.7, 2.75, BACK, x1, 2.86, Z, W); B.box('plaster', -2.87, 0, BACK, -2.7, 2.75, Z, col); B.box('stone', -2.9, 0, BACK, -2.87, .62, Z, 0xcfc4b2); if (w) B.box(wm, 2.7, 0, BACK, x1, 2.75, BACK + .02, wc);
   for (const X of [-2.58, x1 - .145]) B.box('wood', X, .03, BACK + .02, X + .025, .95, Z - .1, 0x7a4a2c); const xs = []; for (let x = kat ? -.5 : -1.6; x < x1 - .6; x += 1.9) if (!kat || x < .3 || x > 2.2) xs.push(x);
   const lz = kat ? 7.9 : 7.1; for (const x of xs) { B.cyl('iron', x, 2.25, 2.75, lz, .008, .008, 0x222222, 5); B.cyl('paint', x, 2.1, 2.27, lz, .17, .05, R, 14); B.cyl('lit', x, 2.09, 2.11, lz, .1, .1, 0xfff0cc, 10); }
-  if (!kat) [0xc8a24a, 0x4f7f8f, 0xa8463a].forEach((c, i) => { B.box('wood', -2.575, 1.45, 5.95 + i * .85, -2.55, 1.95, 6.45 + i * .85, 0x5a3a22); B.box('paint', -2.552, 1.5, 6.0 + i * .85, -2.545, 1.9, 6.4 + i * .85, c); });
+  if (!kat) [0, 1, 2].forEach((i) => { B.box('wood', -2.575, 1.45, 5.95 + i * .85, -2.55, 1.95, 6.45 + i * .85, 0x5a3a22); const z0 = 6.0 + i * .85, z1 = z0 + .4, x = -2.548, U = [.5, 0, .5][i], V = [0, 0, .5][i]; B.quad('tablo', [[x, 1.5, z1], [x, 1.5, z0], [x, 1.9, z0], [x, 1.9, z1]], [[U, V], [U + .5, V], [U + .5, V + .5], [U, V + .5]], 0xffffff); });
   /* cam cephe: kapı boşluğunun iki yanı parapet ve cam */
   const front = (z, top) => { const P = (p, q) => { if (q - p < .1) return; B.box('paint', p, 0, z - .1, q, .55, z, R); B.box('stone', p, .55, z - .14, q, .6, z + .04, 0xe4dccb); B.box('glass', p, .6, z - .06, q, top, z - .045, 0xffffff); for (let x = p; x <= q + .01; x += Math.max(.6, (q - p) / Math.max(1, Math.round((q - p) / 1.1)))) B.box('sva', Math.min(x, q - .06), .55, z - .1, Math.min(x, q - .06) + .06, top, z, W); }; P(-2.7, a); P(b, x1); for (const X of [a - .06, b]) B.box('paint', X, 0, z - .12, X + .06, 2.2, z + .02, R); B.box('paint', a - .06, 2.2, z - .12, b + .06, 2.28, z + .02, R); B.box('glass', a, 2.28, z - .06, b, top, z - .045, 0xffffff); };
   if (lv === 1) { front(Z, 2.5); B.box('sva', -2.7, 2.5, Z - .12, x1, 2.86, Z, W); } else {
@@ -47,7 +48,7 @@ export function buildSalon(w, lv, look, col, kat) {
     B.quad('glass', [[-2.7, 2.52, E], [x1, 2.52, E], [x1, 2.8, Z], [-2.7, 2.8, Z]], [[0, 0], [1, 0], [1, 1], [0, 1]], 0xffffff); const n = Math.round((x1 + 2.7) / 1.1); for (let i = 0; i <= n; i++) { const x = Math.min(x1 - .05, -2.7 + (x1 + 2.7) / n * i); B.quad('paint', [[x, 2.53, E], [x + .05, 2.53, E], [x + .05, 2.81, Z], [x, 2.81, Z]], [[0, 0], [1, 0], [1, 1], [0, 1]], W); B.quad('paint', [[x + .05, 2.5, E], [x, 2.5, E], [x, 2.78, Z], [x + .05, 2.78, Z]], [[0, 0], [1, 0], [1, 1], [0, 1]], W); }
   }
   B.box('paint', -2.6, 2.78, Z, x1 - .1, 3.4, Z + .1, R); B.box('lamp', (a + b) / 2 - .14, 2.32, E, (a + b) / 2 + .14, 2.42, E + .13, 0xfff1d4);
-  B.flush(g, MAT, { glass: 1, lit: 1, lamp: 1 }); { const m = neon('Afiyet olsun', '#ff6a4a', 2.3); m.position.set(x1 - .15, 2.0, 7.3); m.rotation.y = -Math.PI / 2; g.add(m); } g.traverse((o) => { o.castShadow = false; }); return g;
+  B.flush(g, Object.assign({}, MAT, { tablo: tabloMat() }), { glass: 1, lit: 1, lamp: 1 }); { const m = neon('Afiyet olsun', '#ff6a4a', 2.3); m.position.set(x1 - .15, 2.0, 7.3); m.rotation.y = -Math.PI / 2; g.add(m); } g.traverse((o) => { o.castShadow = false; }); return g;
 }
 export function salonBoxes(w, lv) { if (!lv) return []; const E = salonEnd(lv), x1 = 2.7 + w, L = [[-2.9, BACK, -2.55, E], [x1 - .15, BACK, x1 + .05, E], [-2.9, E - .14, DOOR[0], E + .02], [DOOR[1], E - .14, x1 + .05, E + .02]]; return L; }
 /* havalandırma kanalı ve ek tezgâh */

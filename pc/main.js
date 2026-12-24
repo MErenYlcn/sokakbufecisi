@@ -1,5 +1,6 @@
-/* Sokak Büfecisi: bilgisayar penceresi. Oyun dosyaları pakettedir, internet gerekmez. */
-const { app, BrowserWindow, Menu, protocol, net, session } = require('electron');
+/* Sokak Büfecisi: bilgisayar penceresi. Oyun dosyaları pakettedir, internet gerekmez.
+   İnternet varsa açılışta yeni sürüme bakılır; Windows ve Linux kendini yeniler, eskisini silmek gerekmez. */
+const { app, BrowserWindow, Menu, protocol, net, session, shell } = require('electron');
 const path = require('path'), fs = require('fs'), { pathToFileURL } = require('url');
 
 const KOK = app.isPackaged ? path.join(process.resourcesPath, 'oyun') : path.join(__dirname, '..', 'sokak-bufecisi');
@@ -16,11 +17,25 @@ function ac() {
   if (sinama) pencere.setContentSize(800, 450); else pencere.maximize();
   pencere.show();
   pencere.webContents.on('before-input-event', (e, t) => { if (t.type === 'keyDown' && t.key === 'F11') { pencere.setFullScreen(!pencere.isFullScreen()); e.preventDefault(); } });
-  pencere.webContents.on('will-navigate', (e, u) => { if (!u.startsWith('oyun://')) e.preventDefault(); });
+  pencere.webContents.on('will-navigate', (e, u) => { if (u === 'oyun://bufe/guncelle') { e.preventDefault(); if (yeni) yeni(); } else if (!u.startsWith('oyun://')) e.preventDefault(); });
   pencere.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
   pencere.on('closed', () => { pencere = null; });
   pencere.loadURL('oyun://bufe/index.html');
-  if (sinama) sina(sinama.slice(9));
+  if (sinama) sina(sinama.slice(9)); else if (app.isPackaged) pencere.webContents.once('did-finish-load', () => setTimeout(guncelle, 4000));
+}
+
+/* güncelleme: arka planda iner, menüde düğmesi çıkar; basılmazsa oyundan çıkınca kurulur. İnternet yoksa sessizce geçilir */
+let yeni = null; const DEPO = 'MErenYlcn/sokakbufecisi';
+function duyur(surum, f) { yeni = f; if (pencere) pencere.webContents.executeJavaScript(`window.yeniSurum = ${JSON.stringify(String(surum))}; window.surumGoster && window.surumGoster()`).catch(() => {}); }
+async function guncelle() {
+  try {
+    if (process.platform === 'darwin') { // imzasız Mac uygulaması kendini değiştiremez: indirme sayfası açılır
+      const y = await (await net.fetch(`https://api.github.com/repos/${DEPO}/releases/latest`)).json(), s = String(y.tag_name || '').replace(/^v/, ''), sayi = (v) => v.split('.').map(Number), a = sayi(s), b = sayi(app.getVersion());
+      if (/^\d+(\.\d+)+$/.test(s) && [0, 1, 2].reduce((k, i) => k || (a[i] || 0) - (b[i] || 0), 0) > 0) duyur(s, () => shell.openExternal('https://merenylcn.github.io/sokakbufecisi/#indir'));
+      return;
+    }
+    const { autoUpdater: g } = require('electron-updater'); g.on('error', () => {}); g.on('update-downloaded', (q) => duyur(q.version, () => g.quitAndInstall(true, true))); await g.checkForUpdates();
+  } catch { /* internet yok ya da site yanıt vermedi */ }
 }
 
 /* --sinama=resim.png: derleme sonrası denetim. Menü gelince oyunu başlatır, görüntü alır ve kapanır */

@@ -1,7 +1,7 @@
 {
   "name": "sokak-bufecisi",
   "productName": "Sokak Büfecisi",
-  "version": "3.5.0",
+  "version": "3.6.0",
   "description": "3D büfe işletme oyunu",
   "author": "Sokak Büfecisi",
   "private": true,
@@ -11,6 +11,9 @@
     "exe": "electron-builder --win nsis --x64",
     "mac": "electron-builder --mac dmg --universal -c.productName=\"Sokak Bufecisi\"",
     "linux": "electron-builder --linux AppImage --x64"
+  },
+  "dependencies": {
+    "electron-updater": "6.8.11"
   },
   "devDependencies": {
     "electron": "45.8.2",
@@ -87,6 +90,11 @@
       "category": "Game",
       "executableName": "sokak-bufecisi",
       "artifactName": "Sokak-Bufecisi-Linux.AppImage"
+    },
+    "publish": {
+      "provider": "github",
+      "owner": "MErenYlcn",
+      "repo": "sokakbufecisi"
     }
   },
   "homepage": "https://merenylcn.github.io/sokakbufecisi/"

@@ -77,7 +77,7 @@ export function createVardiya(g) {
   function yanikVer(c, ad) { c.yanik = 1; c.pat -= c.max * .22; soyle(c.p, pick([`Bu ${ad} kömür olmuş, yemem bunu!`, 'Yanmış bu usta, yenisini yap!']), 1); g.homurtu(); sikayet('yanik'); g.warn('Müşteri yanık ürünü geri çevirdi.'); }
 
   /* ---------- hijyen ---------- */
-  const kirlet = (k, n) => { S().kir[k] = Math.min(40, S().kir[k] + n); }, IS = { cop: ['Çöpü boşalt', 'Çöp boşaltıldı.'], bul: ['Bulaşığı yıka', 'Bulaşık bitti.'], tez: ['Tezgâhı sil', 'Tezgâh tertemiz.'] };
+  const kirlet = (k, n) => { const v = S().kir[k]; S().kir[k] = Math.min(40, v + n); if (k === 'tez' && v < 5 && v + n >= 5) g.msg('Tezgâh kirlendi. Lavabo arabasındaki mavi bezi al, lekeleri sil.'); }, IS = { cop: ['Çöpü boşalt', 'Çöp boşaltıldı.'], bul: ['Bulaşığı yıka', 'Bulaşık bitti.'], tez: ['Tezgâhı sil', 'Tezgâh tertemiz.'] };
   const isAdi = (k) => (S().kir[k] >= 3 ? IS[k][0] : ''), enKirli = (n) => { const k = S().kir, L = Object.keys(IS).sort((a, b) => k[b] - k[a]); return k[L[0]] >= n ? L[0] : ''; }, temizle = (k, sus) => { S().kir[k] = 0; uyar = 0; if (!sus) g.msg(IS[k][1] + ' Hijyen: %' + puan()); g.gorunum(); };
 
   /* ---------- olaylar ---------- */

@@ -17,7 +17,7 @@ Oyun kaldığın yerden devam edebilmen için şunları yalnızca cihazında sak
 Android'in yedekleme özelliği açıksa telefonun, oyun kaydını senin kendi Google hesabına yedekleyebilir. Bu yedeklemeyi Google yapar, bizim erişimimiz yoktur. Telefonunun ayarlarından kapatabilirsin.
 
 3. İzinler
-İnternet: Oyun uygulamanın içindeki dosyalardan açılır ve sunucularımıza ya da başka bir siteye veri göndermez. İzin, uygulamanın kullandığı Android bileşeni için tanımlıdır.
+İnternet: Android uygulaması kendi içindeki dosyalardan açılır ve sunucularımıza ya da başka bir siteye veri göndermez. İzin, uygulamanın kullandığı Android bileşeni için tanımlıdır. Windows, Mac ve Linux sürümü açılışta GitHub'dan yeni sürüm olup olmadığına bakar; bu istekte oyun kaydın ya da kişisel bilgin gönderilmez, GitHub her internet isteğinde olduğu gibi IP adresini görür.
 Titreşim: Oyun içindeki olaylarda kısa titreşim vermek için kullanılır.
 
 4. Reklam, satın alma ve üçüncü taraflar

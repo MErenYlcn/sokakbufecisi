@@ -49,6 +49,12 @@ DÜKKÂN BİLGİSAYARI
 
 Önlüğünü tak, tezgâhı aç. Mahalle acıktı!
 
+SÜRÜM NOTU (3.6)
+• Evden girip çıkarken takılma giderildi, harita hep açık.
+• Tezgâh sadeleşti; mavi bezi alıp lekeleri kendin silersin.
+• Duvardaki pano kiri ve kokuyu gösterir.
+• Yemekler tabakta gelir, müşteri tostunu eline alıp yer.
+
 SÜRÜM NOTU (3.5)
 • Logo, uygulama simgesi ve açılış ekranı yenilendi: hepsi oyunun içinden 3D sahneler.
 • Masa siparişi hazır olunca oyunu durduran hata giderildi.

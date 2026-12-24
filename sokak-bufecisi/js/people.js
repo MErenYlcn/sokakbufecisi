@@ -68,7 +68,9 @@ export class Person {
     if (type === 'baret') { const m = cm('baret', { color: 0xf0b414, roughness: .35 }); const t = add(new THREE.SphereGeometry(r * 1.2, 28, 14, 0, 6.3, 0, 1.6), m, 0, top - .075, cz); t.scale.set(1, .98, L / r * 1.02); const s = add(new THREE.CylinderGeometry(r * 1.32, r * 1.36, .012, 30), m, 0, top - .078, cz + .02); s.scale.z = 1.22; const k = add(new THREE.BoxGeometry(.03, .02, .22), m, 0, top + .045, cz); }
     h.add(g); return this;
   }
-  bag(col) { const g = new THREE.Group(), m = new THREE.MeshStandardMaterial({ color: col, roughness: .9 }), a = (w, h, d, y, z) => { const q = new THREE.Mesh(new THREE.CapsuleGeometry(w / 2, h, 6, 14), m); q.scale.z = d / w; q.position.set(0, y, z); q.castShadow = true; g.add(q); }; a(.29, .20, .17, .02, -.185); a(.2, .08, .1, -.06, -.27); this.b.Chest.add(g); return this; }
+  bag(col) { const g = new THREE.Group(), m = new THREE.MeshStandardMaterial({ color: col, roughness: .9 }), a = (w, h, d, y, z) => { const q = new THREE.Mesh(new THREE.CapsuleGeometry(w / 2, h, 6, 14), m); q.scale.z = d / w; q.position.set(0, y, z); q.castShadow = true; g.add(q); }; a(.29, .20, .17, .02, -.185); a(.2, .08, .1, -.06, -.27); this.b.Chest.add(g); this.canta = g; return this; }
+  /* sağ elde tutulan yiyecek */
+  elde(o) { if (this.elO) this.elO.removeFromParent(); this.elO = o; if (o) { o.traverse((m) => { m.castShadow = false; }); this.g.add(o); } }
 
   _arm(S, u, f, twist = 0) { // u: üst kol yönü, f: ön kol yönü (göğüs uzayı)
     const b = this.b, B = this.bind[S]; q1.setFromUnitVectors(B.arm, v1.copy(u).normalize()); b['Arm' + S].quaternion.copy(q1);
@@ -109,10 +111,11 @@ export class Person {
       if (this.talk > 0 && S === 'R') { const k = Math.min(1, this.talk * 2), g = sin(t * 4.2) * .3 + sin(t * 2.7) * .25; U.lerp(v2.set(s * .28, -1, .28 + g * .2), k); F.lerp(v2.set(s * (.12 + g * .4), -.1 + g, 1).clone(), k); fc = .3; tw = s * -.6 * k; }
       if (this.wave > 0 && S === 'R') { const k = Math.min(1, this.wave * 3, (this.waveT || 1.6) - 0 > 0 ? this.wave * 3 : 0); U.lerp(v2.set(s * .85, -.25, .25), k); F.lerp(v2.set(s * (.35 + sin(t * 11) * .35), 1, .2).clone(), k); fc = .1; tw = 0; }
       if (this.give > 0 && S === 'R') { const k = Math.sin(Math.min(1, this.give) * Math.PI); U.lerp(v2.set(s * .15, -.7, .7), k); F.lerp(v2.set(-s * .1, .15, 1).clone(), k); }
-      if (this.eat && S === 'R') { const k = .5 + .5 * Math.sin(t * 2.2); U.set(s * .25, -1, .5 + k * .3); F.set(-s * .42, .4 + k * 1.0, .7); fc = .9; }
+      if (this.eat && S === 'R') { const q = Math.max(0, Math.sin(t * 1.3)), k = q * q * (3 - 2 * q); U.set(s * .25, -1, .5 + k * .3); F.set(-s * .42, .35 + k * 1.05, .7); fc = .9; }
       if (this.angry && S === 'L') { U.set(s * .4, -.8, .5); F.set(-s * .1, .8 + sin(t * 9) * .3, .8); fc = .6; }
       this._arm(S, U, F, tw); this._fing(S, fc * (S === 'L' ? 1 : 1), .4); b['Hand' + S].rotation.set(0, 0, 0);
     }
+    if (this.canta) this.canta.visible = !sit; if (this.elO) { b.HandR.getWorldPosition(v1); this.g.worldToLocal(v1); this.elO.position.set(v1.x + .035, v1.y + .015, v1.z + .055); this.elO.rotation.set(-.35, 1.2, 0); }
     if (this.talk > 0) this.talk -= dt; if (this.wave > 0) this.wave -= dt; if (this.give > 0) this.give -= dt * 1.6;
     // baş: bak
     let yw = sin(t * .33 + this.scale * 9) * .22 * (1 - w * .6), pt = sin(t * .47) * .05;
