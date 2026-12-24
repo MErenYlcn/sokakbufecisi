@@ -81,7 +81,7 @@ export function createEkip(g) {
   function give(c) { if (c.tray) { c.tray.removeFromParent(); c.tray = null; trays(); teslimde(); } c.st = 'yer'; c.f = Math.max(.15, c.pat / c.max); c.t = rand(13, 20); plates(c.masa, true); c.ps.forEach((p, i) => { p.eat = i % 2 === 0; p.drink = i % 2 === 1; p.mood = 1; }); g.emitGive(c); }
   function angry(c, bad = 1) { g.SV().birakti(c); if (c.tray) { c.tray.removeFromParent(); c.tray = null; trays(); } g.untick(c); if (bad) g.lost(c); for (const p of c.ps) { if (p.mode === 'sit') rise(c.masa, p); leave(p); } c.masa.c = null; c.st = 'son'; C.splice(C.indexOf(c), 1); look(); return false; }
   function finish(c) { plates(c.masa, false); c.masa.d.d = 1; c.masa.d.kd = Math.max(8, c.masa.d.kd - rand(.1, .4)); if (Math.random() < .14) { const s = seat(c.masa, 0); g.dok(c.masa.d, s); } g.kirli(c.ps.length); c.masa.c = null; c.ps.forEach((p) => rise(c.masa, p)); C.splice(C.indexOf(c), 1); if (c.self) { g.tip(Math.round(rand(2, 5)), mid(c.masa)); leave(c.p); } else { Q.push(c); c.st = 'hesap'; c.t = 0; c.ps.slice(1).forEach((p) => leave(p)); c.i = -1; } if (!waiters().length && g.time() - warnT > 30) { warnT = g.time(); g.msg(`${c.masa.n} numaralı masa kirli. Yanına gidip temizle, yoksa kimse oturmaz.`); } look(); }
-  function settle(c, k = 1, fz = 0) { Q.splice(Q.indexOf(c), 1); const at = c.p.g.position.clone(); at.y += 2; g.settle(c, c.f * k, at, fz); c.p.mood = 1; leave(c.p); }
+  function settle(c, k = 1) { Q.splice(Q.indexOf(c), 1); const at = c.p.g.position.clone(); at.y += 2; g.settle(c, c.f * k, at); c.p.mood = 1; leave(c.p); }
   const due = () => Q.find((c) => c.arr);
   function collect() { const c = due(); if (!c) return false; settle(c); return true; }
 

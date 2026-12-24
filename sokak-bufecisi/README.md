@@ -11,6 +11,11 @@ Yatay ekranda, birinci şahıs gözünden oynanan 3D bir büfe işletme oyunu (T
 
 **Plan ve mimari: [docs/PLAN.md](docs/PLAN.md).** Kaynaklar ve lisanslar: [CREDITS.md](CREDITS.md). İlk 2B sürüm `v2d/` klasöründe.
 
+## Yenilikler (3.4)
+
+- **Ödeme eskisi gibi:** tezgâhtaki müşteri siparişini alınca kendisi öder. Barkod okutma, kart çekme ve para üstü sayma kalktı. Masadan kalkan müşterinin hesabı kasaya tek dokunuşla alınır.
+- **Sade fiş:** kart, nakit ve POS kesintisi yazmaz.
+
 ## Yenilikler (3.3)
 
 - **Kısa gün:** 07.00-21.00 arası 6 gerçek dakika sürer.
@@ -35,11 +40,10 @@ Yatay ekranda, birinci şahıs gözünden oynanan 3D bir büfe işletme oyunu (T
 - **Paket:** "PAKET" yazan siparişi paketleme köşesinde sarar, poşete koyar, poşeti verirsin.
 - **Masaya servis:** masanın siparişi bilgisayardaki Siparişler uygulamasına düşer. Hazırlığa alır, ürünleri masanın tepsisine koyar, tepsiyi götürüp önlerine bırakırsın. Garson ve self-servis düzeni de durur.
 - **Mutfak:** domates, biber ve marul elle doğranır; döner ocağından kıvamında kesilir; isteyene pul biber ya da kekik serpilir; "çıtır" isteyenin tostu biraz daha tutulur.
-- **Kasa:** ürünleri okut, kartı çek ya da para üstünü say. Siparişler'deki "Hızlı kasa" bunu tek dokunuşa indirir.
 - **Arabaya servis, telefonla toplu sipariş, yoğun saat, ünlü misafir ve gezi otobüsü.**
 - **Tarif Defteri:** bilgisayardan en çok üç kendi tarifini menüye eklersin.
 - **Sipariş ekranı** tezgâhın üstünde. **Raf düzeni** zamanla bozulur, düzeltirsin. **Yeni alınan dükkân köhnedir:** molozu topla, ağları sil, duvarı boya, ampulü değiştir.
-- Eski kayıtlar açılır. Yeni kod `js/servis.js`, `js/kasa.js` ve `js/istasyon.js` içindedir.
+- Eski kayıtlar açılır. Yeni kod `js/servis.js` ve `js/istasyon.js` içindedir.
 
 ## Yenilikler (2.2)
 
@@ -111,7 +115,7 @@ Yatay ekranda, birinci şahıs gözünden oynanan 3D bir büfe işletme oyunu (T
 - Aceleci memur, seçici gurme, geç kalan öğrenci ve arkadaş grubu farklı bekler, söylenir, bahşiş bırakır.
 - Yağmur, sis ve rüzgâr; hafta sonu kalabalığı, elektrik kesintisi, kampanya ve denetim.
 - Yanan ürün duman çıkarır, müşteri kabul etmez. Çöp, bulaşık ve tezgâh temizlenmezse hijyen düşer.
-- Ödemede fiş, nakit ve kart farkı; gün sonunda kapanış raporu.
+- Ödemede fiş; gün sonunda kapanış raporu.
 
 ## Oyna
 

@@ -87,8 +87,6 @@
   audio.cash = function () { if (!ac || !audio.on) return; chirp(2100, 2150, .3, .08); chirp(2800, 2850, .4, .06, .07); burst(5000, .08, .12); };
   audio.hiss = function () { burst(5200, .5, .16, 'highpass'); };
   audio.homurtu = function () { if (!ac || !audio.on) return; for (let i = 0; i < 3; i++) { const o = ac.createOscillator(), b = ac.createBiquadFilter(), g = ac.createGain(), t = ac.currentTime + i * .15, f = 120 + Math.random() * 45; o.type = 'sawtooth'; o.frequency.setValueAtTime(f, t); o.frequency.linearRampToValueAtTime(f * .8, t + .13); b.type = 'bandpass'; b.Q.value = 4; b.frequency.value = 500 + Math.random() * 500; g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(.16, t + .03); g.gain.exponentialRampToValueAtTime(.0001, t + .14); o.connect(b); b.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + .16); } };
-  audio.bip = function () { if (!ac || !audio.on) return; chirp(2350, 2355, .08, .08); };
-  audio.pos = function () { if (!ac || !audio.on) return; chirp(1980, 1985, .09, .07); chirp(2640, 2645, .14, .07, .12); };
   audio.door = function () { if (!ac || !audio.on) return; burst(260, .16, .5, 'lowpass'); chirp(190, 120, .32, .05); setTimeout(function () { burst(900, .06, .25); }, 260); };
   audio.boot = function () { if (!ac || !audio.on) return; const t = ac.currentTime + .25; [[293.7, 0], [440, .22], [554.4, .44], [740, .74], [659.3, 1.1]].forEach(([f, d], i) => { pluck(f, t + d, .09); tone(f / 2, t + d, i > 3 ? .9 : .35, 'sine'); }); };
   audio.notify = function () { if (!ac || !audio.on) return; chirp(880, 890, .18, .08); chirp(1318, 1325, .3, .08, .13); };

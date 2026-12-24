@@ -54,7 +54,7 @@ export function createServis(g) {
     if (e.k !== 'poset') return false; let n = 0; const L = e.L.slice(); for (const t of L) { const l = c.st === 'wait' && yeni(c, t); if (l) { e.L.splice(e.L.indexOf(t), 1); n++; t._l = l; } } if (!n) { g.warn('Poşettekiler bu müşterinin değil.'); return false; }
     const V = L.filter((t) => t._l), kalL = e.L, p = bos(); g.fly(buildPoset(V, false), p, at, .4, .16); g.sfx('place'); if (kalL.length) tut({ k: 'poset', L: kalL }, p); for (const t of V) { const l = t._l; delete t._l; if (c.st === 'wait') ver(c, l, t); } if (c.st === 'wait') g.msg(`Eksik kaldı: ${c.lines.filter((l) => !l.done).map(ist).join(', ')}.`); return true;
   }
-  const musteri = (i) => { const c = R().cust[i]; if (!c) return; if (c.st === 'ode') return g.kasa(c); if (!R().el) return; uzat(c, g.yer(c)); };
+  const musteri = (i) => { const c = R().cust[i]; if (!c) return; if (!R().el) return; uzat(c, g.yer(c)); };
 
   /* ---------- paketleme ---------- */
   function posetCiz() { const G = K().poset; G.clear(); G.add(buildPoset(R() ? R().poset : [], true)); G.traverse((m) => { m.castShadow = false; }); }
@@ -110,7 +110,7 @@ export function createServis(g) {
   /* ---------- düğme yazıları: undefined ise oyunun kendi yazısı geçerli ---------- */
   function lbl(k, a) {
     const r = R(), e = r.el, d = r.dog;
-    if (k === 'musteri') { const c = r.cust[a]; if (!c) return ''; if (c.st === 'ode') return e ? '' : 'Hesabı al: ' + g.tr(c.hs.top + c.hs.kom); if (!e || c.st !== 'wait') return ''; if (e.k === 'urun') return yeni(c, e.it) ? `Ver: ${ad(e.it)}` : ''; return e.k === 'poset' && e.L.some((t) => yeni(c, t)) ? 'Poşeti ver' : ''; }
+    if (k === 'musteri') { const c = r.cust[a]; if (!c) return ''; if (!e || c.st !== 'wait') return ''; if (e.k === 'urun') return yeni(c, e.it) ? `Ver: ${ad(e.it)}` : ''; return e.k === 'poset' && e.L.some((t) => yeni(c, t)) ? 'Poşeti ver' : ''; }
     if (k === 'paket') return e ? (e.k === 'urun' ? 'Paketle' : e.k === 'poset' ? 'Poşeti bırak' : '') : r.poset.length ? `Poşeti al: ${r.poset.length} ürün` : '';
     if (k === 'servis') { if (e && e.k === 'tepsi') return 'Tepsiyi bırak'; if (e) { const c = e.k === 'urun' && !e.it.pk && masaIst(e.it); return c ? `Masa ${c.masa.n} tepsisine koy` : ''; } const c = hazirT(); return c ? `Tepsiyi al: Masa ${c.masa.n}` : ''; }
     if (k === 'bah') return e ? (e.k === 'urun' && e.it.kind !== 'drink' && !e.it.pk && !(e.it.bah || []).includes(a) ? BAH[a] + ' serp' : '') : r.board && r.board.ings.length && !(r.board.bah || []).includes(a) ? BAH[a] + ' serp' : '';
@@ -130,7 +130,7 @@ export function createServis(g) {
       const c = istek().find((q) => yeni(q, e.it)), l = c && yeni(c, e.it); if (!c) { const p = r.plates.findIndex((q) => !q); return p >= 0 ? ['plate', p, 'İsteyen yok, tabağa bırak.'] : ['cop', undefined, 'İsteyen yok, çöpe at.']; } if (l.bah && e.it.kind !== 'drink' && !e.it.pk && !(e.it.bah || []).includes(l.bah)) return ['bah', l.bah, `${BAH[l.bah]} serp.`];
       if (c.masa) return ['servis', undefined, `Masa ${c.masa.n} tepsisine koy.`]; if ((c.paket || c.dis) && r.poset.length < POSMAX) return ['paket', undefined, 'Bu sipariş paket. Paketle.']; return ['musteri', c.slot, `${ad(e.it)} elinde, müşteriye ver.`];
     }
-    const o = r.cust.findIndex((c) => c && c.st === 'ode'); if (o >= 0 && !g.EK().cashier()) return ['musteri', o, 'Hesabı al.']; const h = hazirT(); if (h && !(g.EK().mod() === 1)) return ['servis', undefined, `Masa ${h.masa.n} hazır, tepsiyi al.`]; if (r.poset.length && posetKim(r.poset)) return ['paket', undefined, 'Poşet tamam, al ve ver.']; if (r.dog) return ['dogra', undefined, `${nm(r.dog.id)} kes.`]; return null;
+    const h = hazirT(); if (h && !(g.EK().mod() === 1)) return ['servis', undefined, `Masa ${h.masa.n} hazır, tepsiyi al.`]; if (r.poset.length && posetKim(r.poset)) return ['paket', undefined, 'Poşet tamam, al ve ver.']; if (r.dog) return ['dogra', undefined, `${nm(r.dog.id)} kes.`]; return null;
   }
 
   /* ---------- arabaya servis ---------- */

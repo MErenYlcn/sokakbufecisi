@@ -49,6 +49,10 @@ DÜKKÂN BİLGİSAYARI
 
 Önlüğünü tak, tezgâhı aç. Mahalle acıktı!
 
+SÜRÜM NOTU (3.4)
+• Ödeme eskisi gibi: müşteri siparişini alınca kendisi öder.
+• Barkod okutma, kart çekme ve para üstü sayma kaldırıldı.
+
 SÜRÜM NOTU (3.3)
 • Bir iş günü artık 6 dakika sürüyor.
 • Müşteriler tek tek, sakin sakin geliyor.
