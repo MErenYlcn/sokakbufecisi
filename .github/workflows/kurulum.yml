@@ -32,8 +32,13 @@ jobs:
           if [[ "$GITHUB_REF" == refs/tags/* ]]; then tag="$GITHUB_REF_NAME"; else tag="v$(tr -d '[:space:]' < SURUM)"; fi
           sur="${tag#v}"
           echo "tag=$tag" >> "$GITHUB_OUTPUT"
-          # Bu sürüm zaten yayınlanmışsa yeniden derleme
-          if [ "$(gh release view "$tag" --json isDraft -q .isDraft 2>/dev/null)" = "false" ]; then echo "atla=true" >> "$GITHUB_OUTPUT"; echo "$tag zaten yayında, atlandı"; exit 0; fi
+          # Bu sürüm yayınlanmış ve dört dosyası da tamamsa yeniden derleme (elle açılan sürüm dosyasız başlar, o derlenir)
+          if [ "$(gh release view "$tag" --json isDraft -q .isDraft 2>/dev/null)" = "false" ]; then
+            var=$(gh release view "$tag" --json assets -q '.assets[].name'); eksik=
+            for d in Sokak-Bufecisi.apk Sokak-Bufecisi-Kurulum.exe Sokak-Bufecisi-Mac.dmg Sokak-Bufecisi-Linux.AppImage; do grep -qxF "$d" <<< "$var" || eksik="$eksik $d"; done
+            if [ -z "$eksik" ]; then echo "atla=true" >> "$GITHUB_OUTPUT"; echo "$tag zaten yayında, atlandı"; exit 0; fi
+            echo "$tag yayında ama eksik:$eksik"
+          fi
           echo "atla=false" >> "$GITHUB_OUTPUT"
           # README'deki "Yenilikler (x)" bölümlerinden bu sürümün notunu al
           awk -v s="$sur" '$0 ~ "^## Yenilikler \\(" s "\\)" {on=1; next} on && /^## / {exit} on' sokak-bufecisi/README.md > notlar.md
