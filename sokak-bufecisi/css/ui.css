@@ -111,7 +111,7 @@ body:not(.work) #say{left:calc(max(22px,3.5vw) + 214px + var(--sl));right:calc(m
 .mt p{display:flex;justify-content:space-between;align-items:center;gap:4px;font-size:12px;line-height:1.15;border-top:1px dashed #dcc9a8;min-height:20px}.mt p.ok{opacity:.45;text-decoration:line-through}.mt span{display:flex;flex:none}.mt img{width:17px;height:17px;margin-left:-3px}.mt>i{display:block;height:4px;border-radius:4px;background:#e6d7bb;overflow:hidden;margin-top:3px}.mt u{display:block;height:100%;background:#8a6a4a}
 .stg{position:absolute;left:0;top:0;background:var(--dark);color:var(--cream);border-radius:7px;padding:2px 8px;font-size:12px;white-space:nowrap}
 .card.cur{box-shadow:inset 0 0 0 3px var(--red)}#scr-slots .card p{flex:1}.grid{grid-template-columns:repeat(auto-fit,minmax(118px,1fr))}
-@media(max-height:430px){#mtk{left:calc(var(--g) + var(--sl) + 146px);top:calc(var(--g) + var(--st) + 6px);gap:4px}.mt{padding:2px 6px 3px}.mt b{font-size:12px}.mt p{font-size:11px;min-height:16px}.mt img{width:14px;height:14px}.mtitle .btn{padding:10px 18px}}
+@media(max-height:430px){#mtk{gap:4px}.mt{padding:2px 6px 3px}.mt b{font-size:12px}.mt p{font-size:11px;min-height:16px}.mt img{width:14px;height:14px}.mtitle .btn{padding:10px 18px}}
 
 /* müşteri balonu, ödeme fişi, olay kartı */
 #bal{position:fixed;inset:0;pointer-events:none;overflow:hidden}.bl{position:absolute;left:0;top:0;max-width:min(230px,44vw);background:var(--cream);color:var(--ink);border-radius:12px;padding:5px 11px;font:800 14px/1.2 Nunito,sans-serif;text-align:center;box-shadow:0 4px 14px #0006}.bl:after{content:"";position:absolute;left:50%;bottom:-7px;margin-left:-7px;border:7px solid transparent;border-bottom:0;border-top-color:var(--cream)}.bl.no{background:#ffd9cf}.bl.no:after{border-top-color:#ffd9cf}
@@ -166,3 +166,5 @@ kbd{display:none;font:inherit;opacity:.7}.fare kbd{display:inline}
 @media(max-height:430px){#scr-tasks .panel{display:grid;grid-template-columns:1fr 1fr;gap:0 26px;width:min(760px,94vw);max-width:none;padding:12px 20px}#scr-tasks h2,#scr-tasks .row{grid-column:1/-1}#scr-tasks #t-tem{grid-column:2;grid-row:2/4}#scr-tasks #t-tem h3{margin-top:0}#scr-tasks .tm{font-size:13px;padding:1px 0}#scr-tasks .row{margin-top:8px}}
 .dur #olay{visibility:hidden}
 #m-yeni{border-color:#ffc94d88;background:#b9791f;color:#fff}
+/* dokunmatikte sol alt köşe yürüyüş çubuğunundur: masa siparişleri haritanın yanında durur */
+body:not(.fare) #mtk{left:calc(var(--g) + var(--sl) + clamp(138px,14vw,190px) + 6px);top:calc(var(--g) + var(--st));width:clamp(126px,15vw,200px)}
