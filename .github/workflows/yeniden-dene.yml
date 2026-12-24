@@ -1,0 +1,44 @@
+name: Mac'i yeniden dene
+
+# GitHub'ın Mac makineleri dolu olunca iş hiç başlamadan iptal edilir. Bu akış o durumda bekleyip yalnızca o işleri yeniden başlatır.
+# Gerçek bir derleme ya da sınama hatasında ve elle iptalde (makine almış iş varsa) devreye girmez.
+on:
+  workflow_run:
+    workflows: ['Kurulum dosyaları']
+    types: [completed]
+
+permissions:
+  actions: write
+
+concurrency:
+  group: yeniden-dene-${{ github.event.workflow_run.id }}
+
+jobs:
+  dene:
+    if: github.event.workflow_run.conclusion != 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - name: Makine bulunamadıysa bekle ve yeniden başlat
+        env:
+          GH_TOKEN: ${{ github.token }}
+          IS: repos/${{ github.repository }}/actions/runs/${{ github.event.workflow_run.id }}
+          EN_COK: 6 # ilk deneme dahil
+          BEKLE: 1200 # denemeler arası saniye
+        run: |
+          while :; do
+            until [ "$(gh api "$IS" --jq .status)" = completed ]; do sleep 60; done
+            deneme=$(gh api "$IS" --jq .run_attempt)
+            gh api "$IS/jobs?per_page=100" > isler.json
+            kotu='[.jobs[] | select(.conclusion == "failure" or .conclusion == "cancelled" or .conclusion == "timed_out")]'
+            tum=$(jq "$kotu | length" isler.json)
+            makinesiz=$(jq "$kotu | map(select((.runner_name // \"\") == \"\" and ((.steps // []) | length) == 0)) | length" isler.json)
+            echo "Deneme $deneme: başarısız $tum, makine bulamayan $makinesiz"
+            if [ "$tum" -eq 0 ]; then echo "Hepsi tamam."; exit 0; fi
+            if [ "$makinesiz" -ne "$tum" ]; then echo "Gerçek bir hata var, yeniden denenmedi."; exit 0; fi
+            if [ "$deneme" -ge "$EN_COK" ]; then echo "::error::$deneme denemede de Mac bulunamadı. Daha sonra elle yeniden başlat."; exit 1; fi
+            sleep "$BEKLE"
+            # Bu arada elle başlatıldıysa komut reddedilir, döngü onu bekler
+            gh api -X POST "$IS/rerun-failed-jobs" || true
+            sleep 30
+          done
