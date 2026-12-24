@@ -2,8 +2,8 @@ SOKAK BÜFECİSİ GİZLİLİK POLİTİKASI
 
 Yürürlük tarihi: 23 Aralık 2026
 Uygulama: Sokak Büfecisi (com.sokakbufecisi.oyun)
-Geliştirici: [GELİŞTİRİCİ ADIN]
-İletişim: [E-POSTA ADRESİN]
+Geliştirici: Eren Yalçın
+İletişim: muhammederenyalcin@gmail.com
 
 Kısaca
 Sokak Büfecisi senden kişisel veri toplamaz, kimseyle veri paylaşmaz ve reklam göstermez. Oyun kaydın kendi cihazında durur.
@@ -33,4 +33,4 @@ Oyunu kaldırdığında ya da telefon ayarlarından uygulama verilerini temizled
 Bu politika değişirse yeni hali bu sayfada yayınlanır ve üstteki tarih güncellenir.
 
 8. İletişim
-Soruların için: [E-POSTA ADRESİN]
+Soruların için: muhammederenyalcin@gmail.com

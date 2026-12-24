@@ -4,9 +4,9 @@ simge-512.png                     Mağaza girişi > Uygulama simgesi
 tanitim-gorseli-1024x500.png      Mağaza girişi > Öne çıkan grafik
 ekran/ klasörü (8 adet)           Mağaza girişi > Telefon ekran görüntüleri
 magaza-metinleri.txt              Ad, kısa açıklama, tam açıklama, sürüm notu
-gizlilik-politikasi.txt / .html   Önce [GELİŞTİRİCİ ADIN] ve [E-POSTA ADRESİN] yerlerini doldur
+gizlilik-politikasi.txt / .html   Ad ve e-posta dolduruldu, siteden yayınlanır
 
-Politikaya bağlantı almak için: sites.google.com > boş site > metni yapıştır > Yayınla.
-Çıkan adresi Uygulama içeriği > Gizlilik politikası alanına yaz.
+Politikanın bağlantısı: https://merenylcn.github.io/sokakbufecisi/magaza/gizlilik-politikasi.html
+Bu adresi Uygulama içeriği > Gizlilik politikası alanına yaz.
 
 kaynak/ içinde logo ve simgenin büyük halleri durur, mağazaya yüklenmez.
