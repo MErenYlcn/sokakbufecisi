@@ -106,6 +106,7 @@ export class Person {
       if (this.mode === 'cross') { U.set(s * .3, -1, .42); F.set(-s * 1.0, .10 + (S === 'L' ? .12 : 0), .52); fc = .5; tw = 0; }
       if (this.mode === 'phone' && S === 'R') { U.set(s * .2, -1, .4); F.set(-s * .3, .62, .9); fc = .85; }
       if (this.umb && this.umb.visible && S === 'L') { U.set(s * .2, -1, .3); F.set(-s * .12, 1, .55); fc = 1.3; }
+      if (this.mode === 'saz') { const k = sin(t * 9) * .05; if (S === 'R') { U.set(s * .62, -1, -.02); F.set(-s * .95, -.12 + k, .95); fc = .8; } else { U.set(s * .62, -1, .3); F.set(s * (.42 + sin(t * 1.7) * .1), .28, .8); fc = 1; } }
       if (this.mode === 'hips') { U.set(s * .75, -1, -.18); F.set(-s * .72, -1, .38); fc = .7; }
       if (this.mode === 'work') { const k = sin(t * 5 + (S === 'L' ? 0 : 2)) * .09; U.set(s * .3, -1, .35 + k); F.set(-s * .25, -.22 + k, 1); fc = .7; }
       if (this.talk > 0 && S === 'R') { const k = Math.min(1, this.talk * 2), g = sin(t * 4.2) * .3 + sin(t * 2.7) * .25; U.lerp(v2.set(s * .28, -1, .28 + g * .2), k); F.lerp(v2.set(s * (.12 + g * .4), -.1 + g, 1).clone(), k); fc = .3; tw = s * -.6 * k; }

@@ -1,0 +1,65 @@
+/* Tavla: kurallar, rakip ve oyun ekranı. Para yoktur, keyfine oynanır.
+   Tahta her oyuncunun kendi gözünden tutulur: P[s][1..24] haneler (1..6 kendi evi), P[s][25] kırık pul, P[s][0] toplanan pul. Rakibin aynı hanesi 25 - i */
+export const kur = () => { const a = () => { const L = new Array(26).fill(0); L[24] = 2; L[13] = 5; L[8] = 3; L[6] = 5; return L; }; return [a(), a()]; };
+const kopya = (P) => [P[0].slice(), P[1].slice()];
+export const evde = (L) => { for (let i = 7; i < 26; i++) if (L[i]) return false; return true; };
+/* tek zarla oynanabilen pullar: [nereden, nereye]; nereye 0 = topla */
+export function hamle(P, s, z) {
+  const M = P[s], O = P[1 - s], L = [], bak = (i) => { const t = i - z; if (t > 0) { if (O[25 - t] < 2) L.push([i, t]); } else if (evde(M) && (t === 0 || !M.slice(i + 1, 7).some(Boolean))) L.push([i, 0]); };
+  if (M[25]) bak(25); else for (let i = 24; i > 0; i--) if (M[i]) bak(i); return L;
+}
+export function oyna(P, s, [a, b]) { P[s][a]--; P[s][b]++; if (b && P[1 - s][25 - b] === 1) { P[1 - s][25 - b] = 0; P[1 - s][25]++; return true; } return false; }
+/* bütün tam oyunlar: en çok zar kullanan oyunlar geçerlidir, tek zar oynanabiliyorsa büyüğü oynanır */
+export function oyunlar(P, s, Z) {
+  let R = [], en = 0; const gez = (T, kal, yol) => { let son = true; for (const z of new Set(kal)) for (const m of hamle(T, s, z)) { son = false; const Q = kopya(T); oyna(Q, s, m); const k = kal.slice(); k.splice(k.indexOf(z), 1); gez(Q, k, [...yol, [m[0], m[1], z]]); } if (son && yol.length) { if (yol.length > en) { en = yol.length; R = []; } if (yol.length === en) R.push({ yol, P: T }); } };
+  gez(P, Z, []); if (en === 1 && new Set(Z).size === 2) { const b = Math.max(...R.map((r) => r.yol[0][2])); R = R.filter((r) => r.yol[0][2] === b); }
+  return R;
+}
+/* sıradaki geçerli adımlar: seçilen adım en çok zar kullanan bir oyunun başı olmalı */
+export const adimlar = (P, s, Z) => { const G = new Map(); for (const r of oyunlar(P, s, Z)) { const m = r.yol[0]; G.set(m.join(), m); } return [...G.values()]; };
+const pip = (L) => L.reduce((a, n, i) => a + n * i, 0);
+/* rakip: açık pul bırakmamaya, kapı kurmaya ve kırmaya bakar */
+function puan(P, s) {
+  const M = P[s], O = P[1 - s]; let v = (pip(O) - pip(M)) * .5 + M[0] * 5 + O[25] * 11; let geri = 0; for (let i = 25; i > 0; i--) if (O[i]) { geri = i; break; } const temas = 25 - geri; let dizi = 0;
+  for (let i = 1; i < 25; i++) { if (M[i] > 1) { dizi++; v += i < 7 ? 5 : i < 10 ? 3 : 1.5; v += dizi * 1.2; } else dizi = 0; if (M[i] === 1 && i > temas) { let t = 0; for (let d = 1; d < 25; d++) { const j = 25 - i + d; if (j < 26 && O[j]) t += d < 7 ? 1 : d < 12 ? .45 : .1; } v -= Math.min(3, t) * (2.2 + (25 - i) * .16); } if (M[i] > 4) v -= (M[i] - 4) * 1.2; }
+  return v;
+}
+export function sec(P, s, Z, R = Math.random) { let e = null, b = -1e9; for (const o of oyunlar(P, s, Z)) { const v = puan(o.P, s) + R() * 9; if (v > b) { b = v; e = o; } } return e; }
+const ZAR = ['', 'yek', 'dü', 'se', 'cihar', 'penç', 'şeş'], CIFT = ['', 'Hep yek', 'Dubara', 'Dü se', 'Dört cihar', 'Dü beş', 'Düşeş'], ad = (a, b) => (a === b ? CIFT[a] : ((x) => x[0].toLocaleUpperCase('tr') + x.slice(1))(ZAR[Math.max(a, b)]) + ' ' + ZAR[Math.min(a, b)]);
+
+/* ---------- ekran ---------- */
+export function createTavla(g) { // g: { ses(ad), bitti(kazandı, mars), kapat() }
+  const kok = document.querySelector('#tv'), c = kok.querySelector('canvas'), x = c.getContext('2d'), yz = kok.querySelector('#tv-y'), sk = kok.querySelector('#tv-s'), bz = kok.querySelector('#tv-z'), bg = kok.querySelector('#tv-g'), W = 1000, H = 640;
+  let P = kur(), sira = 0, Z = [], atilan = [], al = null, gecmis = [], son = null, skor = [0, 0], T = [], ucus = null, acik = false, raf = 0, izin = [];
+  const KN = 40, OR = 46, EN = (W - KN * 2 - OR - 86) / 12, SOL = KN, pr = EN * .46; // sağdaki 86 px toplanan pulların yeri
+  const X = (h) => { const k = h > 12 ? h - 13 : 12 - h; return SOL + (k + .5) * EN + (k > 5 ? OR : 0); }; // h: alttaki oyuncunun hanesi
+  const kon = (s, i, n) => { if (i === 0) return [W - 58, s ? 52 + n * 15 : H - 52 - n * 15, 1]; if (i === 25) return [SOL + 6 * EN + OR / 2, s ? H / 2 + 62 + n * 26 : H / 2 - 62 - n * 26]; const h = s ? 25 - i : i, u = h > 12, dy = Math.min(pr * 1.98, (H / 2 - KN - 46) / Math.max(1, P[s][i] - .5)) * n; return [X(h), u ? KN + pr + 3 + dy : H - KN - pr - 3 - dy]; };
+  const yaz = (t) => { yz.textContent = t; }, sonra = (f, ms) => T.push(setTimeout(() => acik && f(), ms)), skorYaz = () => { sk.textContent = `Sen ${skor[0]} : ${skor[1]} Rakip`; };
+  const zemin = document.createElement('canvas'); zemin.width = W; zemin.height = H; { const q = zemin.getContext('2d'); const ah = (a, b, w, h, k, t) => { q.fillStyle = k; q.fillRect(a, b, w, h); for (let i = 0; i < h / 2.2; i++) { q.strokeStyle = `rgba(${t},${.03 + (i * 7919 % 13) / 160})`; q.lineWidth = 1 + i * 31 % 3; const y = b + i * 2.2; q.beginPath(); q.moveTo(a, y); q.bezierCurveTo(a + w * .3, y + Math.sin(i) * 4, a + w * .6, y - Math.cos(i * 1.7) * 4, a + w, y + 1); q.stroke(); } };
+    ah(0, 0, W, H, '#5a2d14', '20,6,0'); ah(SOL, KN, EN * 6, H - KN * 2, '#d8a968', '110,60,20'); ah(SOL + EN * 6 + OR, KN, EN * 6, H - KN * 2, '#d8a968', '110,60,20'); ah(W - 92, KN, 68, H / 2 - KN - 10, '#3c1c0c', '0,0,0'); ah(W - 92, H / 2 + 10, 68, H / 2 - KN - 10, '#3c1c0c', '0,0,0');
+    for (let h = 1; h < 25; h++) { const u = h > 12, y0 = u ? KN : H - KN, y1 = u ? KN + 226 : H - KN - 226, k = X(h); q.fillStyle = h % 2 ? '#7c2418' : '#f0dcb4'; q.strokeStyle = '#4a240f'; q.lineWidth = 1.5; q.beginPath(); q.moveTo(k - EN * .47, y0); q.lineTo(k, y1); q.lineTo(k + EN * .47, y0); q.closePath(); q.fill(); q.stroke(); q.fillStyle = '#c99a4a'; q.beginPath(); q.arc(k, y1 + (u ? 9 : -9), 4, 0, 7); q.fill(); }
+    q.fillStyle = '#c9a14e'; for (const y of [H * .25, H * .75]) q.fillRect(SOL + EN * 6 + 8, y - 26, OR - 16, 52); q.strokeStyle = '#c9a14e'; q.lineWidth = 3; q.strokeRect(12, 12, W - 24, H - 24); q.shadowColor = '#000'; for (const a of [SOL, SOL + EN * 6 + OR]) { q.strokeStyle = 'rgba(30,10,0,.65)'; q.lineWidth = 6; q.strokeRect(a + 1, KN + 1, EN * 6 - 2, H - KN * 2 - 2); } }
+  const pul = (s, a, b, yan, sc) => { const k = s ? ['#4a4040', '#171214', '#6a5c5a'] : ['#fffaf0', '#dccdb0', '#fff']; if (yan) { x.fillStyle = k[1]; x.strokeStyle = s ? '#000' : '#8a7750'; x.lineWidth = 1; x.beginPath(); x.roundRect(a - 27, b - 6, 54, 12, 4); x.fill(); x.stroke(); return; } x.fillStyle = 'rgba(20,6,0,.45)'; x.beginPath(); x.arc(a + 3, b + 4, pr, 0, 7); x.fill(); const q = x.createRadialGradient(a - pr * .3, b - pr * .4, 2, a, b, pr); q.addColorStop(0, k[0]); q.addColorStop(1, k[1]); x.fillStyle = q; x.beginPath(); x.arc(a, b, pr, 0, 7); x.fill(); x.strokeStyle = s ? '#000' : '#8a7750'; x.lineWidth = 1.5; x.stroke(); x.strokeStyle = s ? 'rgba(255,255,255,.16)' : 'rgba(110,80,30,.35)'; x.lineWidth = 2; for (const r of [.72, .46]) { x.beginPath(); x.arc(a, b, pr * r, 0, 7); x.stroke(); } if (sc) { x.strokeStyle = '#ffd24a'; x.lineWidth = 5; x.beginPath(); x.arc(a, b, pr + 2, 0, 7); x.stroke(); } };
+  const zar = (a, b, n, sol, bitik) => { x.save(); x.translate(a, b); x.rotate(sol); x.globalAlpha = bitik ? .38 : 1; x.fillStyle = 'rgba(20,6,0,.4)'; x.beginPath(); x.roundRect(-20, -18, 44, 44, 9); x.fill(); x.fillStyle = '#fffdf6'; x.beginPath(); x.roundRect(-23, -23, 44, 44, 9); x.fill(); x.fillStyle = n === 1 ? '#b3241c' : '#1a1614'; const D = { 1: [[0, 0]], 2: [[-1, -1], [1, 1]], 3: [[-1, -1], [0, 0], [1, 1]], 4: [[-1, -1], [1, 1], [-1, 1], [1, -1]], 5: [[-1, -1], [1, 1], [-1, 1], [1, -1], [0, 0]], 6: [[-1, -1], [1, 1], [-1, 1], [1, -1], [-1, 0], [1, 0]] }[n]; for (const [p, q] of D) { x.beginPath(); x.arc(-1 + p * 11, -1 + q * 11, n === 1 ? 6 : 4.4, 0, 7); x.fill(); } x.restore(); };
+  function ciz() {
+    x.drawImage(zemin, 0, 0); const git = al === null ? [] : izin.filter((m) => m[0] === al);
+    for (const s of [0, 1]) for (let i = 0; i < 26; i++) for (let n = 0; n < P[s][i]; n++) { if (ucus && ucus.s === s && ucus.b === i && n === P[s][i] - 1) continue; const [a, b, y] = kon(s, i, n), ust = n === P[s][i] - 1; pul(s, a, b, y, !s && ust && al === i); if (!s && ust && al === null && !ucus && izin.some((m) => m[0] === i)) { x.strokeStyle = 'rgba(255,210,74,.85)'; x.lineWidth = 3; x.beginPath(); x.arc(a, b, pr + 1, 0, 7); x.stroke(); } }
+    for (const m of git) { const [a, b, y] = kon(0, m[1], P[0][m[1]]); x.fillStyle = 'rgba(90,190,90,.55)'; x.strokeStyle = '#d6ffd0'; x.lineWidth = 3; x.beginPath(); y ? x.roundRect(W - 90, H / 2 + 14, 64, H / 2 - KN - 18, 6) : x.arc(a, b, pr, 0, 7); x.fill(); x.stroke(); }
+    if (atilan.length) { const k = SOL + (sira ? 3 : 9) * EN + (sira ? 0 : OR), L = atilan[0] === atilan[1] ? 4 : 2; for (let i = 0; i < L; i++) zar(k + (i - (L - 1) / 2) * 56, H / 2, atilan[i % 2], (i * 37 % 7 - 3) * .05, i >= L - (L - Z.length) && L === 4 || L === 2 && !kalan(i)); }
+    if (ucus) { const t = Math.min(1, (performance.now() - ucus.t) / 260), k = t * t * (3 - 2 * t); pul(ucus.s, ucus.p[0] + (ucus.q[0] - ucus.p[0]) * k, ucus.p[1] + (ucus.q[1] - ucus.p[1]) * k - Math.sin(k * Math.PI) * 26); if (t < 1) raf = requestAnimationFrame(ciz); else { ucus = null; ciz(); } }
+  }
+  const kalan = (i) => { const [a, b] = atilan; return Z.includes(i ? b : a); };
+  function tasi(s, m) { const p = kon(s, m[0], P[s][m[0]] - 1), kir = oyna(P, s, m); ucus = { s, b: m[1], p, q: kon(s, m[1], P[s][m[1]] - 1), t: performance.now() }; Z.splice(Z.indexOf(m[2]), 1); g.ses(kir ? 'kir' : 'pul'); cancelAnimationFrame(raf); ciz(); return kir; }
+  function bitis(s) { if (P[s][0] < 15) return false; const mars = !P[1 - s][0]; skor[s] += mars ? 2 : 1; skorYaz(); izin = []; al = null; atilan = []; son = s; bz.textContent = 'Yeni oyun'; bz.disabled = false; bg.disabled = true; yaz(s ? (mars ? 'Mars oldun! "Çaylar benden, üzülme."' : 'Rakip kazandı. "Bir el daha?"') : mars ? 'Mars ettin! İki sayı aldın.' : 'Kazandın! Eline sağlık.'); g.bitti(!s, mars); ciz(); return true; }
+  const at = () => { const a = 1 + Math.floor(Math.random() * 6), b = 1 + Math.floor(Math.random() * 6); atilan = [a, b]; Z = a === b ? [a, a, a, a] : [a, b]; g.ses('zar'); return ad(a, b); };
+  function benim() { sira = 0; atilan = []; Z = []; izin = []; al = null; gecmis = []; bz.textContent = 'Zar at'; bz.disabled = false; bg.disabled = true; ciz(); }
+  function benAt() { const n = at(); bz.disabled = true; izin = adimlar(P, 0, Z); ciz(); if (!izin.length) { yaz(n + '. Oynayacak yerin yok, sıra rakipte.'); sonra(rakip, 1500); } else yaz(n + '. Parlayan pullardan birini seç.'); }
+  function rakip() { sira = 1; izin = []; al = null; bz.disabled = bg.disabled = true; yaz('Rakip zar atıyor…'); atilan = []; ciz(); sonra(() => { const n = at(), o = sec(P, 1, Z); ciz(); if (!o) { yaz(`Rakip: ${n}. Gele attı, sıra sende.`); return sonra(benim, 1300); } yaz(`Rakip: ${n}.`); let k = 0; const adim = () => { if (k >= o.yol.length) { if (!bitis(1)) sonra(() => { yaz(P[0][25] ? 'Pulun kırıldı. Zar at, önce onu sok.' : 'Sıra sende, zar at.'); benim(); }, 420); return; } tasi(1, o.yol[k++]); sonra(adim, 520); }; sonra(adim, 750); }, 650); }
+  function sectim(i) { if (sira || son !== null || !izin.length || ucus) return; if (al !== null && izin.some((m) => m[0] === al && m[1] === i)) { const m = izin.filter((q) => q[0] === al && q[1] === i).sort((a, b) => b[2] - a[2])[0]; gecmis.push([kopya(P), Z.slice()]); al = null; izin = []; const kir = tasi(0, m); if (bitis(0)) return; izin = adimlar(P, 0, Z); bg.disabled = false; if (!izin.length) { bz.textContent = 'Bitir'; bz.disabled = false; yaz(kir ? 'Kırdın! Hamleni bitir.' : 'Hamlen tamam. Bitir ya da geri al.'); } else yaz(kir ? 'Kırdın! Devam et.' : 'Devam et.'); ciz(); return; } al = izin.some((m) => m[0] === i) ? (al === i ? null : i) : null; ciz(); }
+  c.addEventListener('pointerdown', (e) => { const r = c.getBoundingClientRect(), a = (e.clientX - r.left) * W / r.width, b = (e.clientY - r.top) * H / r.height; if (a > W - 100) return sectim(0); if (Math.abs(a - (SOL + 6 * EN + OR / 2)) < OR / 2) return sectim(25); let k = Math.floor((a - SOL - (a > SOL + 6 * EN ? OR : 0)) / EN); if (k < 0 || k > 11) return; sectim(b < H / 2 ? 13 + k : 12 - k); });
+  function yeni() { P = kur(); son = null; ucus = null; skorYaz(); yaz('Beyazlar senin. Sağ alttaki evine topla.'); benim(); }
+  bz.onclick = () => { if (son !== null) { const s = son; yeni(); if (s) { yaz('Kazanan başlar.'); rakip(); } } else if (!sira && atilan.length && !izin.length) rakip(); else if (!sira && !atilan.length) benAt(); };
+  bg.onclick = () => { const q = gecmis.pop(); if (!q || sira) return; [P, Z] = q; ucus = null; al = null; izin = adimlar(P, 0, Z); bz.textContent = 'Zar at'; bz.disabled = true; bg.disabled = !gecmis.length; yaz('Geri alındı.'); ciz(); };
+  kok.querySelector('#tv-k').onclick = () => g.kapat();
+  return { ac() { acik = true; yeni(); }, kapat() { acik = false; T.forEach(clearTimeout); T = []; cancelAnimationFrame(raf); }, get acik() { return acik; }, durum: () => ({ P, sira, Z, izin, son, skor }), kon, _kur(Q) { P = Q; ciz(); } };
+}

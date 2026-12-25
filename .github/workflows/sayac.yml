@@ -1,0 +1,26 @@
+name: İndirme sayacı dosyaları
+
+# Sitedeki sayaç cihaz başına bir artar: sitede ilk kez indiren cihaz bu küçük dosyalardan birini bir kez çağırır, GitHub da kaç kez çağrıldığını sayar.
+# Dosyalar en eski sürümde durur. Var olan dosyaya dokunulmaz: yeniden yüklenirse sayısı sıfırlanır.
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/sayac.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  ekle:
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          var=$(gh release view v2.1 --json assets -q '.assets[].name')
+          for k in android windows mac linux deneme; do
+            d="sayac-$k.txt"; if grep -qxF "$d" <<< "$var"; then echo "$d var"; continue; fi
+            echo "Sokak Bufecisi indirme sayaci: $k" > "$d"; gh release upload v2.1 "$d"
+          done

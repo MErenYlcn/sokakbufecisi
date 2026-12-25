@@ -168,3 +168,6 @@ kbd{display:none;font:inherit;opacity:.7}.fare kbd{display:inline}
 #m-yeni{border-color:#ffc94d88;background:#b9791f;color:#fff}
 /* dokunmatikte sol alt köşe yürüyüş çubuğunundur: masa siparişleri haritanın yanında durur */
 body:not(.fare) #mtk{left:calc(var(--g) + var(--sl) + clamp(138px,14vw,190px) + 6px);top:calc(var(--g) + var(--st));width:clamp(126px,15vw,200px)}
+
+/* tavla */
+#tv{display:flex;gap:14px;align-items:stretch;max-width:96vw}#tv canvas{height:min(calc(100dvh - 24px),calc((96vw - 200px)*.64));aspect-ratio:1000/640;border-radius:10px;box-shadow:0 14px 50px #000c;touch-action:none;cursor:pointer}#tv aside{width:180px;display:flex;flex-direction:column;gap:9px;background:rgba(19,20,25,.96);color:var(--cream);border:1px solid #ffffff1f;border-radius:12px;padding:12px}#tv h2{color:#ffc870;font-size:24px;margin:0}#tv p{flex:1;margin:0;font-size:15px;line-height:1.35}#tv .btn{width:100%;min-height:44px;padding:6px 8px;font-size:16px}#tv .btn:disabled{opacity:.4}

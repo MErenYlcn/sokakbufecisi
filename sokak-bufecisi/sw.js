@@ -1,5 +1,5 @@
 /* Sokak Büfecisi: çevrimdışı çalışması için basit önbellek */
-const CACHE = 'sokak-bufecisi-v29';
+const CACHE = 'sokak-bufecisi-v31';
 const FILES = [
   './',
   'index.html',
@@ -12,7 +12,7 @@ const FILES = [
   'js/world.js',
   'js/people.js',
   'js/vehicles.js',
-  'js/kiosk.js', 'js/yemek.js', 'js/esya.js', 'js/evesya.js', 'js/cevre.js', 'js/dukkan.js', 'js/yol.js', 'js/icmekan.js', 'js/masa.js', 'js/ust.js', 'js/ekler.js', 'js/depo.js', 'js/arac.js', 'js/iklim.js', 'js/suc.js', 'js/pazar.js', 'js/hasere.js', 'js/istasyon.js', 'js/servis.js', 'js/ekip.js', 'js/kayit.js', 'js/vardiya.js',
+  'js/kiosk.js', 'js/yemek.js', 'js/esya.js', 'js/evesya.js', 'js/cevre.js', 'js/dukkan.js', 'js/yol.js', 'js/tavla.js', 'js/muzisyen.js', 'js/icmekan.js', 'js/masa.js', 'js/ust.js', 'js/ekler.js', 'js/depo.js', 'js/arac.js', 'js/iklim.js', 'js/suc.js', 'js/pazar.js', 'js/hasere.js', 'js/istasyon.js', 'js/servis.js', 'js/ekip.js', 'js/kayit.js', 'js/vardiya.js',
   'js/home.js',
   'js/biz.js',
   'js/life.js',
