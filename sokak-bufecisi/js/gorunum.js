@@ -69,11 +69,11 @@ export class Son {
     this.mB = M('uniform sampler2D t;uniform vec2 d;void main(){vec3 c=texture2D(t,u).rgb*.227;c+=(texture2D(t,u+d*1.385).rgb+texture2D(t,u-d*1.385).rgb)*.316;c+=(texture2D(t,u+d*3.231).rgb+texture2D(t,u-d*3.231).rgb)*.0703;gl_FragColor=vec4(c,1.);}', { t: { value: null }, d: { value: new THREE.Vector2() } });
     this.mO = M(`uniform sampler2D t;uniform vec2 p,nf,k;float Z(vec2 q){float z=texture2D(t,q).r;return nf.x*nf.y/(nf.y-z*(nf.y-nf.x));}
       vec3 P(vec2 q){q=(floor(q/p)+.5)*p;float z=Z(q);return vec3((q*2.-1.)*k*z,z);}
-      void main(){vec2 u=u+p*.25;vec3 c=P(u);if(c.z>40.){gl_FragColor=vec4(1.);return;}vec3 a=P(u+vec2(p.x,0.))-c,a2=c-P(u-vec2(p.x,0.)),b=P(u+vec2(0.,p.y))-c,b2=c-P(u-vec2(0.,p.y));a=abs(a.z)<abs(a2.z)?a:a2;b=abs(b.z)<abs(b2.z)?b:b2;vec3 n=normalize(cross(b,a));float h=fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5)*6.283,o=0.,R=.42;
+      void main(){vec2 u=u+p*.25;vec3 c=P(u);if(c.z>40.){gl_FragColor=vec4(1.);return;}vec3 a=P(u+vec2(p.x,0.))-c,a2=c-P(u-vec2(p.x,0.)),b=P(u+vec2(0.,p.y))-c,b2=c-P(u-vec2(0.,p.y));a=abs(a.z)<abs(a2.z)?a:a2;b=abs(b.z)<abs(b2.z)?b:b2;vec3 n=normalize(cross(b,a));float h=fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5)*6.283,o=0.,R=.6;
       for(int i=0;i<12;i++){float f=(float(i)+.5)/12.,g=h+float(i)*2.4;vec2 q=u+vec2(cos(g),sin(g))*f*R/(c.z*k)*.5;vec3 v=P(q)-c;float d=length(v)+.001;o+=max(0.,dot(v/d,n)-.12)*smoothstep(R*1.6,R*.2,d);}gl_FragColor=vec4(vec3(clamp(1.-o/12.*2.3,0.,1.)),1.);}`, { t: { value: null }, p: { value: new THREE.Vector2() }, nf: { value: new THREE.Vector2() }, k: { value: new THREE.Vector2() } });
-    this.mF = M(`uniform sampler2D t,a,b,o,d;uniform vec2 p;uniform float ao,bl,z;void main(){vec3 c=texture2D(t,u).rgb;if(ao>.5){float s=0.,w=0.,e=texture2D(d,u).r;for(int i=-1;i<=1;i++)for(int j=-1;j<=1;j++){vec2 q=u+vec2(float(i),float(j))*p*2.;float k=exp(-abs(texture2D(d,q).r-e)*6000.*(1.-e)*30.)+.0001;s+=texture2D(o,q).r*k;w+=k;}c*=mix(1.,s/w,.85);}c+=(texture2D(a,u).rgb*.13+texture2D(b,u).rgb*.17)*bl;gl_FragColor=vec4(c,1.);
+    this.mF = M(`uniform sampler2D t,a,b,o,d;uniform vec2 p;uniform float ao,bl,z;void main(){vec3 c=texture2D(t,u).rgb;if(ao>.5){float s=0.,w=0.,e=texture2D(d,u).r;for(int i=-1;i<=1;i++)for(int j=-1;j<=1;j++){vec2 q=u+vec2(float(i),float(j))*p*2.;float k=exp(-abs(texture2D(d,q).r-e)*6000.*(1.-e)*30.)+.0001;s+=texture2D(o,q).r*k;w+=k;}c*=mix(1.,s/w,.85);}c+=(texture2D(a,u).rgb*.15+texture2D(b,u).rgb*.2)*bl;gl_FragColor=vec4(c,1.);
       #include <tonemapping_fragment>
-      vec2 v=u-.5;gl_FragColor.rgb*=1.-dot(v,v)*.62;
+      vec2 v=u-.5;gl_FragColor.rgb*=1.-dot(v,v)*.48;
       #include <colorspace_fragment>
       gl_FragColor.rgb+=(fract(sin(dot(gl_FragCoord.xy+z,vec2(12.99,78.23)))*43758.5)-.5)*.02;}`, { t: { value: null }, a: { value: null }, b: { value: null }, o: { value: null }, d: { value: null }, p: { value: new THREE.Vector2() }, ao: { value: 0 }, bl: { value: 1 }, z: { value: 0 } }, 1);
   }
@@ -87,7 +87,7 @@ export class Son {
     F.t.value = this.A.texture; F.a.value = this.b1[0].texture; F.b.value = this.b2[0].texture; F.bl.value = bl; F.z.value = Math.random() * 90; this.gec(this.mF, null); R.autoClear = a; R.shadowMap.needsUpdate = s; }
 }
 /* tüm kaliteler için ortak renk: ACES, hafif S eğrisi, soğuk gölge ve sıcak ışık */
-export const TON = 'vec3 CustomToneMapping( vec3 color ) { color = ACESFilmicToneMapping( color ); float l = dot( color, vec3( .2126, .7152, .0722 ) ); color = mix( vec3( l ), color, .97 ); color = mix( color, color * color * ( 3. - 2. * color ), .16 ); return saturate( color * mix( vec3( .93, .99, 1.08 ), vec3( 1.05, 1.005, .94 ), smoothstep( .02, .55, l ) ) ); }';
+export const TON = 'vec3 CustomToneMapping( vec3 color ) { color = ACESFilmicToneMapping( color ); float l = dot( color, vec3( .2126, .7152, .0722 ) ); float s = max( color.r, max( color.g, color.b ) ) - min( color.r, min( color.g, color.b ) ); color = max( mix( vec3( l ), color, 1.3 - .24 * s ), 0. ); color = mix( color, color * color * ( 3. - 2. * color ), .2 ); return saturate( color * mix( vec3( .93, .99, 1.08 ), vec3( 1.05, 1.005, .94 ), smoothstep( .02, .55, l ) ) ); }';
 
 /* neon yazı: duvara asılan ışıklı tüp */
 const nT = {}; export function neon(s, c, w = 1.6) {
