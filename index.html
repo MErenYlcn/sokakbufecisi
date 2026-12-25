@@ -138,19 +138,18 @@
 }
 </script>
 <script>
-// İndirme sayacı: GitHub Sürümleri'ndeki dosyaların indirilme sayısını okur (ek servis ve anahtar gerekmez).
+// İndirme sayacı: 1 cihaz 1 kez. Sitede ilk kez indiren cihaz GitHub'daki küçük bir sayaç dosyasını bir kez çağırır, güncelleme ve yeniden indirme sayılmaz.
 {
-  const API = 'https://api.github.com/repos/MErenYlcn/sokakbufecisi/releases?per_page=100', KEY = 'sb-indirme-v2';
+  const DEPO = 'MErenYlcn/sokakbufecisi', API = 'https://api.github.com/repos/' + DEPO + '/releases?per_page=100', KEY = 'sb-indirme-v3', SAYILDI = 'sb-sayildi';
   const tur = { android: /\.apk$/i, windows: /\.exe$/i, mac: /\.dmg$/i, linux: /\.AppImage$/i };
-  // Yayın sonrası kontrollerin ve derleme sınamasının indirmeleri: gerçek kişi değiller, sayıdan düşülür. Yeni sürümler API'deki özetle (digest) denetlenir, dosya indirilmez
-  const deneme = { 'v2.1': { android: 1, windows: 1, linux: 1 }, 'v2.1.1': { android: 1, windows: 1, mac: 3, linux: 1 }, 'v3.3': { android: 2, windows: 2, mac: 2, linux: 2 }, 'v3.4': { android: 2, windows: 2, mac: 2, linux: 2 }, 'v3.5': { android: 1, windows: 2, mac: 1, linux: 1 }, 'v3.6': { android: 3, windows: 4, mac: 3, linux: 3 }, 'v3.7': { android: 2, windows: 3, mac: 2, linux: 2 }, 'v3.8': { android: 3, windows: 4, mac: 3, linux: 3 }, 'v3.9': { android: 3, windows: 3, mac: 2, linux: 2 } };
-  const mb = (b) => Math.round(b / 1048576) + ' MB', fmt = (n) => n.toLocaleString('tr-TR');
+  const once = { android: 5, windows: 4, mac: 0, linux: 2 }; // cihaz sayımından önceki indirmelerin tahmini: otomatik kontroller düşülmüş, her sistemde en çok indirilen tek sürüm
+  const mb = (b) => Math.round(b / 1048576) + ' MB', fmt = (n) => n.toLocaleString('tr-TR'), oku = (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } }, yaz = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
   function goster(sur) {
-    const say = { android: 0, windows: 0, mac: 0, linux: 0 }; let ilk = null;
+    const say = { ...once }; let ilk = null;
     for (const r of sur) {
       if (r.draft) continue;
       if (!ilk && !r.prerelease) ilk = r;
-      for (const a of r.assets || []) for (const k in tur) if (tur[k].test(a.name)) say[k] += Math.max(0, (a.download_count || 0) - ((deneme[r.tag_name] || {})[k] || 0));
+      for (const a of r.assets || []) { const m = /^sayac-(\w+)\.txt$/.exec(a.name); if (m && m[1] in say) say[m[1]] += a.download_count || 0; }
     }
     let top = 0;
     for (const k in say) {
@@ -158,15 +157,19 @@
       const a = ilk && (ilk.assets || []).find((x) => tur[k].test(x.name)), sp = document.querySelector('#i-' + k + ' span');
       if (a && sp) for (const n of sp.childNodes) if (n.nodeType === 3 && /MB/.test(n.data)) n.data = n.data.replace(/[\d.,]+ MB/, mb(a.size));
     }
-    if (!top) return;
     document.getElementById('s-toplam').textContent = fmt(top);
     if (ilk) document.getElementById('s-surum').textContent = ilk.tag_name.replace(/^v/, '');
     document.getElementById('sayac').hidden = false;
   }
+  let gonderiliyor = false;
+  for (const k in tur) document.getElementById('i-' + k).addEventListener('click', () => {
+    if (gonderiliyor || oku(SAYILDI)) return; gonderiliyor = true;
+    fetch('https://github.com/' + DEPO + '/releases/download/v2.1/sayac-' + k + '.txt', { mode: 'no-cors', credentials: 'omit', cache: 'no-store', keepalive: true }).then(() => yaz(SAYILDI, k)).catch(() => {}).finally(() => { gonderiliyor = false; });
+  });
   // Kayıtlı sayı hemen gösterilir, 2 dakikadan eskiyse arkadan yenisi alınır: yeni sürüm sayfada geç görünmez
-  let eski = 0; try { const c = JSON.parse(localStorage.getItem(KEY) || 'null'); if (c) { goster(c.d); eski = c.t; } } catch (e) {}
+  let eski = 0; try { const c = JSON.parse(oku(KEY) || 'null'); if (c) { goster(c.d); eski = c.t; } } catch (e) {}
   if (Date.now() - eski > 12e4) {
-    fetch(API).then((r) => (r.ok ? r.json() : Promise.reject())).then((d) => { goster(d); try { localStorage.setItem(KEY, JSON.stringify({ t: Date.now(), d: d.map((r) => ({ tag_name: r.tag_name, draft: r.draft, prerelease: r.prerelease, assets: (r.assets || []).map((a) => ({ name: a.name, size: a.size, download_count: a.download_count })) })) })); } catch (x) {} }).catch(() => {});
+    fetch(API).then((r) => (r.ok ? r.json() : Promise.reject())).then((d) => { goster(d); yaz(KEY, JSON.stringify({ t: Date.now(), d: d.map((r) => ({ tag_name: r.tag_name, draft: r.draft, prerelease: r.prerelease, assets: (r.assets || []).map((a) => ({ name: a.name, size: a.size, download_count: a.download_count })) })) })); }).catch(() => {});
   }
 }
 </script>
