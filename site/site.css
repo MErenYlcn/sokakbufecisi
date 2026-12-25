@@ -87,8 +87,7 @@ nav{position:static;background:var(--gece);padding-block:8px}nav a{text-shadow:n
 /* yenilikler */
 .yeni{padding-block:clamp(40px,5vw,68px) 0}.yeni h2{color:var(--bor)}.yeni ul{list-style:none;margin:22px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:18px 28px}.yeni li b{display:block;font:800 23px/1.15 "Baloo 2",sans-serif;color:var(--kir);margin-bottom:4px}.yeni p{margin:20px 0 0}.yeni a{color:var(--bor)}
 
-/* Google Play düğmesi ve test başvurusu */
-.levha.play{grid-template-columns:minmax(0,1fr);row-gap:8px}.levha.play img{width:min(100%,210px)}
+/* test başvurusu */
 .test{padding-block:clamp(40px,5vw,68px) 0}.test h2,.test h3{color:var(--bor)}.test .ic>p{margin-top:12px}.test form{display:grid;gap:16px;align-content:start}
 .test label{display:grid;gap:6px;font-weight:800}.test input:not([type=checkbox]){font:600 17px Nunito,sans-serif;color:var(--ink);background:#fff;border:3px solid var(--koyu);border-radius:10px;padding:12px;width:100%}
 .test .onay{grid-template-columns:24px minmax(0,1fr);gap:10px;font-weight:600;font-size:16px}.onay input{width:22px;height:22px;margin:2px 0 0;accent-color:var(--kir)}
