@@ -11,6 +11,11 @@ Yatay ekranda, birinci şahıs gözünden oynanan 3D bir büfe işletme oyunu (T
 
 **Plan ve mimari: [docs/PLAN.md](docs/PLAN.md).** Kaynaklar ve lisanslar: [CREDITS.md](CREDITS.md). İlk 2B sürüm `v2d/` klasöründe.
 
+## Yenilikler (3.9)
+
+- **Güneş caddeye indi:** gün içinde yola, duvarlara ve dükkânın önüne güneş vurur; binaların ve ağaçların gölgesi yere net düşer.
+- **Canlı renkler:** gökyüzü daha mavi, ağaçlar daha yeşil, tabela ve tenteler daha parlak. Gün batımı daha sıcak.
+
 ## Yenilikler (3.8)
 
 - **Sokak müzisyeni:** Ihlamur Geçidi'nde bağlama çalan biri duruyor. Sesi yalnız yaklaşınca duyulur, uzaklaştıkça kısılır.

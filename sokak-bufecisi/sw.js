@@ -1,5 +1,5 @@
 /* Sokak Büfecisi: çevrimdışı çalışması için basit önbellek */
-const CACHE = 'sokak-bufecisi-v30';
+const CACHE = 'sokak-bufecisi-v31';
 const FILES = [
   './',
   'index.html',
