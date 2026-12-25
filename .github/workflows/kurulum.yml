@@ -13,6 +13,7 @@ on:
 
 permissions:
   contents: write
+  actions: read # eski kurulum dosyasını önceki derlemeden almak için
 
 jobs:
   # 1) Sürümü taslak olarak açar ve APK'yı ekler. İnsanlar yarım sürüm görmesin diye en sonda yayınlanır.
@@ -81,7 +82,10 @@ jobs:
         run: |
           # Önce yayındaki eski sürüm kurulur, yenisi onun üstüne: eskisini silmeden güncellenmeli
           $yol = 'HKCU:/Software/Microsoft/Windows/CurrentVersion/Uninstall/*'
-          gh release download --repo $env:GITHUB_REPOSITORY --pattern Sokak-Bufecisi-Kurulum.exe --dir eski
+          # Dosya önceki derlemenin çıktısından alınır; Release'ten indirmek sitedeki indirme sayısını şişirir
+          $eskisi = gh release view --repo $env:GITHUB_REPOSITORY --json tagName -q .tagName
+          $is = gh api "repos/$env:GITHUB_REPOSITORY/actions/artifacts?name=kurulum-windows-$eskisi" -q '[.artifacts[] | select(.expired | not)][0].workflow_run.id // empty'
+          if ($is) { "önceki derleme: $is"; gh run download $is --repo $env:GITHUB_REPOSITORY --name "kurulum-windows-$eskisi" --dir eski } else { "$eskisi çıktısı yok, Release'ten alınıyor"; gh release download --repo $env:GITHUB_REPOSITORY --pattern Sokak-Bufecisi-Kurulum.exe --dir eski }
           if ($LASTEXITCODE -eq 0) { Start-Process -Wait eski/Sokak-Bufecisi-Kurulum.exe -ArgumentList '/S'; Get-ItemProperty $yol | Where-Object { $_.DisplayName -like 'Sokak*' } | ForEach-Object { "eski: $($_.DisplayVersion)" } } else { 'Eski sürüm indirilemedi, yalnız yeni kurulum denenir'; $global:LASTEXITCODE = 0 }
           Start-Process -Wait pc/dist/Sokak-Bufecisi-Kurulum.exe -ArgumentList '/S'
           $kayit = @(Get-ItemProperty $yol | Where-Object { $_.DisplayName -like 'Sokak*' }); $kayit | ForEach-Object { "kurulu: $($_.DisplayVersion)" }
@@ -126,6 +130,17 @@ jobs:
           name: sinama-${{ matrix.sistem }}
           path: sinama.png*
           if-no-files-found: ignore
+      - name: Sürüm adı
+        if: matrix.sistem == 'windows'
+        shell: bash
+        run: echo "SUR=v$(tr -d '[:space:]' < SURUM)" >> "$GITHUB_ENV"
+      - uses: actions/upload-artifact@v4
+        if: matrix.sistem == 'windows'
+        with:
+          name: kurulum-windows-${{ env.SUR }}
+          path: pc/dist/Sokak-Bufecisi-Kurulum.exe
+          compression-level: 0
+          overwrite: true
       - name: Sürüme ekle
         if: needs.taslak.outputs.tag != ''
         shell: bash
