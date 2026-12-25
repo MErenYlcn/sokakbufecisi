@@ -27,7 +27,7 @@
 <link rel="icon" href="site/icon-192.png?v=3.9">
 <link rel="apple-touch-icon" href="site/icon-192.png?v=3.9">
 <link rel="preload" as="image" href="site/kapak.webp?v=3.9">
-<link rel="stylesheet" href="site/site.css?v=3.9">
+<link rel="stylesheet" href="site/site.css?v=3.9b">
 </head>
 <body>
 <a class="atla" href="#indir">İndirmeye geç</a>
@@ -44,9 +44,9 @@
       <p>Malzemeni esnaftan al, tostu yakmadan yetiştir, kazandıkça dükkânını büyüt. Birinci şahıs bakışlı, tamamen Türkçe 3D büfe oyunu.</p>
     </div>
     <div class="levhalar">
-      <a class="levha" id="i-android" download href="https://github.com/MErenYlcn/sokakbufecisi/releases/latest/download/Sokak-Bufecisi.apk">
-        <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M8 33a16 16 0 0 1 32 0z"/><path class="c" d="M14 19l-4-7M34 19l4-7"/><circle class="g" cx="17.500" cy="27" r="2"/><circle class="g" cx="30.500" cy="27" r="2"/></svg>
-        <b>Android için indir</b><span>APK, <!--apk-->24 MB<!--/apk--></span><em class="say"></em></a>
+      <a class="levha play" id="i-android" href="#test">
+        <img src="site/google-play-tr.svg" width="239" height="71" alt="Google Play'den indirin">
+        <span>Android için kapalı testte. Katılmak için formu doldur.</span></a>
       <a class="levha" id="i-windows" href="https://github.com/MErenYlcn/sokakbufecisi/releases/latest/download/Sokak-Bufecisi-Kurulum.exe">
         <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M6 12l15-2.200V23H6zM24 9.400L42 7v16H24zM6 26h15v13.200L6 37zM24 26h18v16l-18-2.500z"/></svg>
         <b>Windows için indir</b><span>EXE, <!--exe-->135 MB<!--/exe--></span><em class="say"></em></a>
@@ -60,6 +60,29 @@
     <p class="sayac" id="sayac" hidden><b id="s-toplam">0</b> indirme · son sürüm <b id="s-surum">3.9</b></p>
     <p class="kucuk">Ücretsiz, reklamsız, internetsiz oynanır. iPhone'da veya kurmadan denemek istersen <a href="sokak-bufecisi/">tarayıcıda oyna</a>.</p>
   </div>
+</section>
+
+<section class="test" id="test">
+  <div class="ic"><h2>Android testine katıl</h2>
+    <p>Oyun Google Play'de kapalı testte. Formu doldur, Gmail adresini test listesine ekleyelim.</p>
+    <div class="iki">
+      <form action="https://formsubmit.co/muhammederenyalcin@gmail.com" method="POST">
+        <p class="oldu" id="test-oldu" role="status" hidden>Başvurun gönderildi. Listeye eklenince sana e-posta yazacağız.</p>
+        <label>Adın<input name="Ad" required maxlength="60" autocomplete="name"></label>
+        <label>Gmail adresin<input name="email" type="email" required maxlength="100" autocomplete="email" placeholder="ornek@gmail.com" pattern="[^@\s]+@(gmail|googlemail)\.com" title="Play Store'da kullandığın Gmail adresini yaz"></label>
+        <label>Telefon modelin (istersen)<input name="Telefon modeli" maxlength="60"></label>
+        <label class="onay"><input type="checkbox" name="Onay" value="Evet" required><span>Bilgilerimin yalnızca test için kullanılmasını kabul ediyorum. <a href="magaza/gizlilik-politikasi.html#test">Ayrıntılar</a></span></label>
+        <input type="hidden" name="_subject" value="Sokak Büfecisi: yeni test başvurusu">
+        <input type="hidden" name="_template" value="table">
+        <input type="hidden" name="_next" value="https://merenylcn.github.io/sokakbufecisi/?basvuru=tamam#test">
+        <input class="tuzak" name="_honey" tabindex="-1" autocomplete="off" aria-hidden="true">
+        <button>Teste başvur</button>
+        <p class="ince">Form çalışmazsa <a href="mailto:muhammederenyalcin@gmail.com?subject=Sokak%20B%C3%BCfecisi%20test%20ba%C5%9Fvurusu">e-posta gönder</a>.</p>
+      </form>
+      <div><h3>Listeye eklendin mi?</h3><ol><li>Aşağıdaki bağlantıyı, başvurduğun Gmail hesabıyla aç.</li><li>Teste katıl, sonra oyunu Play Store'dan indir.</li><li>14 gün testten çıkma ve oyunu silme.</li></ol>
+        <a class="katil" href="https://play.google.com/apps/testing/com.sokakbufecisi.oyun">Teste katıl</a>
+        <p class="ince">Daha önce APK kurduysan önce onu silmen gerekir, oyun kaydın da silinir.</p></div>
+    </div></div>
 </section>
 
 <section class="yeni" id="yenilikler">
@@ -117,7 +140,7 @@
 <section class="kurulum" id="kurulum">
   <div class="ic"><h2>Kurulum</h2>
     <div class="iki">
-      <div><h3>Android</h3><ol><li>APK dosyasını indir, bildirimden aç.</li><li>Telefon sorarsa tarayıcına "bilinmeyen uygulama yükleme" izni ver.</li><li>Yükle'ye bas.</li></ol><p><b>Güncelleme:</b> eskisini silme, yeni APK'yı üstüne yükle. Kaydın kalır.</p><p>Oyun henüz Play Store'da olmadığı için Play Protect uyarı gösterebilir. "Diğer ayrıntılar" altından kurulumu sürdürebilirsin.</p><p class="ger">Android 8.0 ve üstü</p></div>
+      <div><h3>Android</h3><ol><li><a href="#test">Test formunu</a> doldur.</li><li>Listeye eklenince teste katıl.</li><li>Oyunu Play Store'dan indir.</li></ol><p><b>Güncelleme:</b> Play Store kendisi yükler, kaydın kalır.</p><p class="ger">Android 8.0 ve üstü</p></div>
       <div><h3>Windows</h3><ol><li>Kurulum dosyasını indir ve çift tıkla.</li><li>Mavi SmartScreen penceresi çıkarsa "Ek bilgi", sonra "Yine de çalıştır" de.</li><li>Oyun kendiliğinden kurulur ve masaüstüne kısayol gelir.</li></ol><p><b>Güncelleme:</b> eskisini silme, yeni kurulumu üstüne çalıştır. 3.6'dan sonra oyun yeni sürümü kendisi indirir, menüde Güncelle düğmesi çıkar.</p><p>Uyarının sebebi, dosyada ücretli yayıncı imzası bulunmaması. Oyunun kaynak kodunun tamamı <a href="https://github.com/MErenYlcn/sokakbufecisi">GitHub'da</a> açık.</p><p class="ger">Windows 10 veya 11, 64 bit</p></div>
       <div><h3>Mac</h3><ol><li>DMG dosyasını aç, oyunu Applications klasörüne sürükle.</li><li>İlk açılışta Mac engellerse Sistem Ayarları, Gizlilik ve Güvenlik bölümünde "Yine de Aç" de.</li></ol><p><b>Güncelleme:</b> yeni sürüm çıkınca menü haber verir. DMG'yi indir, eskisinin üstüne sürükle.</p><p>Engelin sebebi, oyunda ücretli Apple geliştirici imzası bulunmaması.</p><p class="ger">macOS 13 ve üstü, Intel ve Apple işlemci</p></div>
       <div><h3>Linux</h3><ol><li>AppImage dosyasını indir.</li><li>Dosya özelliklerinden "program olarak çalıştır" iznini ver.</li><li>Çift tıkla, kurulum gerekmez.</li></ol><p><b>Güncelleme:</b> 3.6'dan sonra oyun kendini yeniler.</p><p>Ubuntu'da açılmazsa <code>libfuse2</code> paketini kur.</p><p class="ger">64 bit (x86-64)</p></div>
@@ -135,6 +158,7 @@
   const d = document.getElementById('buyut'), im = d.querySelector('img');
   document.querySelector('.galeri').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; const q = b.querySelector('img'); im.src = q.src; im.alt = q.alt; d.showModal(); });
   d.addEventListener('click', () => d.close());
+  if (new URLSearchParams(location.search).get('basvuru') === 'tamam') document.getElementById('test-oldu').hidden = false; // form gönderilince buraya dönülür
 }
 </script>
 <script>
@@ -162,7 +186,7 @@
     document.getElementById('sayac').hidden = false;
   }
   let gonderiliyor = false;
-  for (const k in tur) document.getElementById('i-' + k).addEventListener('click', () => {
+  for (const k in tur) if (k !== 'android') document.getElementById('i-' + k).addEventListener('click', () => {
     if (gonderiliyor || oku(SAYILDI)) return; gonderiliyor = true;
     fetch('https://github.com/' + DEPO + '/releases/download/v2.1/sayac-' + k + '.txt', { mode: 'no-cors', credentials: 'omit', cache: 'no-store', keepalive: true }).then(() => yaz(SAYILDI, k)).catch(() => {}).finally(() => { gonderiliyor = false; });
   });

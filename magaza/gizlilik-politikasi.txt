@@ -1,6 +1,6 @@
 SOKAK BÜFECİSİ GİZLİLİK POLİTİKASI
 
-Yürürlük tarihi: 23 Aralık 2026
+Yürürlük tarihi: 25 Aralık 2026
 Uygulama: Sokak Büfecisi (com.sokakbufecisi.oyun)
 Geliştirici: Eren Yalçın
 İletişim: muhammederenyalcin@gmail.com
@@ -29,8 +29,11 @@ Oyun hiç kimseden, çocuklardan da, kişisel veri toplamaz.
 6. Verilerini silme
 Oyunu kaldırdığında ya da telefon ayarlarından uygulama verilerini temizlediğinde cihazındaki kayıtlar silinir. Google hesabındaki yedekleri Google Drive ayarlarından silebilirsin.
 
-7. Değişiklikler
+7. Sitedeki test başvuru formu
+Bu bölüm oyunla değil, internet sitesindeki isteğe bağlı formla ilgilidir. Formu doldurursan adın, Gmail adresin ve yazdıysan telefon modelin, FormSubmit adlı form hizmeti üzerinden geliştiriciye e-postayla gelir. Gmail adresin Google Play test listesine eklenir ve yalnızca test için kullanılır. Silinmesini istersen aşağıdaki adrese yazman yeterli; test bitince bilgiler silinir.
+
+8. Değişiklikler
 Bu politika değişirse yeni hali bu sayfada yayınlanır ve üstteki tarih güncellenir.
 
-8. İletişim
+9. İletişim
 Soruların için: muhammederenyalcin@gmail.com
