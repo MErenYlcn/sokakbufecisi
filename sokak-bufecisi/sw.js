@@ -9,7 +9,7 @@ const FILES = [
   'js/data.js',
   'js/audio.js',
   'js/build.js', 'js/gorunum.js',
-  'js/world.js', 'js/mahalle.js', 'js/mekan.js', 'js/salon.js', 'js/meydan.js', 'js/tabela.js', 'js/yesil.js', 'js/gez.js', 'js/atari.js',
+  'js/world.js', 'js/mahalle.js', 'js/mekan.js', 'js/salon.js', 'js/meydan.js', 'js/tabela.js', 'js/grafik.js', 'js/yesil.js', 'js/gez.js', 'js/atari.js',
   'js/people.js',
   'js/vehicles.js',
   'js/kiosk.js', 'js/yemek.js', 'js/esya.js', 'js/evesya.js', 'js/cevre.js', 'js/dukkan.js', 'js/yol.js', 'js/tavla.js', 'js/muzisyen.js', 'js/icmekan.js', 'js/masa.js', 'js/ust.js', 'js/ekler.js', 'js/depo.js', 'js/arac.js', 'js/iklim.js', 'js/suc.js', 'js/pazar.js', 'js/hasere.js', 'js/istasyon.js', 'js/servis.js', 'js/ekip.js', 'js/kayit.js', 'js/vardiya.js',

@@ -89,11 +89,13 @@
 
 <section class="screen dim hidden" id="scr-pause"><div class="panel"><h2>Mola</h2>
   <div class="set"><span>Ses</span><button class="btn sm" id="o-snd">Açık</button></div>
-  <div class="set"><span>Görüntü kalitesi</span><div class="seg" id="o-q"><button data-q="0">Düşük</button><button data-q="1">Orta</button><button data-q="2">Yüksek</button></div></div>
+  <div class="set"><span>Grafik</span><button class="btn sm" id="o-g">Orta</button></div>
   <div class="set"><span>Kamera hızı</span><input type="range" id="o-s" min="0.4" max="2" step="0.1" aria-label="Kamera hızı"></div>
   <div class="set"><span>Kayıt</span><small id="p-slot"></small></div>
   <div class="set"><span>Tam ekran</span><button class="btn sm" id="o-f">Aç</button></div>
   <div class="row"><button class="btn red" id="p-resume">Devam</button><button class="btn" id="p-menu">Ana menü</button></div></div></section>
+
+<section class="screen dim hidden" id="scr-gfx"><div class="panel wide"><header><h2>Grafik</h2><div class="seg" id="o-hz" role="group" aria-label="Hazır ayar"></div><button class="btn sm" id="g-x">Tamam</button></header><div id="o-gr"></div></div></section>
 
 <section class="screen dim hidden" id="scr-sum"><div class="panel wide"><h2 id="s-title"></h2><div class="stars" id="s-stars"></div>
   <div class="grid" id="s-grid"></div><p id="s-note"></p>

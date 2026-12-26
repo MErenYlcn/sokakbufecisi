@@ -36,5 +36,5 @@ export class Stores {
       r.g.add(q); r.g.updateMatrixWorld(true); q.traverse((o) => { o.castShadow = false; }); r.dyn.push(q); r.stand.push({ id: t.id, sp: i, p: q.localToWorld(new THREE.Vector3(0, b.py || .1, 0)) }); });
   }
   /* p: oyuncu. Dönüş: içinde bulunduğu dükkân ya da null */
-  update(p) { this.in = null; for (const r of this.rooms) { const d = Math.hypot(p.x - r.c.x, p.z - r.c.z); const b = r.box; r.g.visible = d < 9.5; r.f.visible = d < 14; if (p.x > b.x0 && p.x < b.x1 && p.z > b.z0 && p.z < b.z1) this.in = r; } if (this.in) for (const r of this.rooms) r.g.visible = r.f.visible = r === this.in; return this.in; }
+  update(p) { this.in = null; for (const r of this.rooms) { const d = Math.hypot(p.x - r.c.x, p.z - r.c.z); const b = r.box; r.g.visible = d < 12.4; r.f.visible = d < 14; if (p.x > b.x0 && p.x < b.x1 && p.z > b.z0 && p.z < b.z1) this.in = r; } if (this.in) for (const r of this.rooms) r.g.visible = r.f.visible = r === this.in; return this.in; }
 }
