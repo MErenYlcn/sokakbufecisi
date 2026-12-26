@@ -153,3 +153,10 @@ export const SK = {
 };
 
 export const RAF = ['firin', 'manav', 'bakkal', 'kasap', 'nalbur', 'mobilya', 'antika', 'cay', 'spot']; // assets/tex/raf.webp içindeki 3x3 sıra
+/* çaydanlık: tek gözlü ocak, altta su kaynatan büyük demlik, üstte dem. Kulp +x, ağız -x yönünde */
+export function caydanlikModeli(o, F, mesh) {
+  const celik = new THREE.MeshStandardMaterial({ color: 0xd3d7da, metalness: .88, roughness: .2 }), kara = new THREE.MeshStandardMaterial({ color: 0x1b1d1f, roughness: .55 }), kir = new THREE.MeshStandardMaterial({ color: 0xa8231c, roughness: .4 }), P = (g, m, x, y, z) => { const q = mesh(g, m, x, y, z); o.add(q); return q; };
+  P(rb(.27, .045, .25, .01, 2), kir, 0, .0275, 0); P(cy(.055, .055, .008, 20), kara, 0, .053, 0); for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2 + .78, q = P(new THREE.BoxGeometry(.1, .008, .009), kara, Math.cos(a) * .062, .074, Math.sin(a) * .062); q.rotation.y = -a; } P(cy(.013, .013, .016, 14).rotateX(Math.PI / 2), kara, .08, .028, .13);
+  const dem = (y, r, h) => { P(lat([[.0001, 0], [r * .92, 0], [r, .008], [r * 1.02, h * .4], [r * .8, h * .86], [r * .72, h], [.0001, h]], 32), celik, 0, y, 0); P(boru([[-r * .93, h * .4, 0], [-r * 1.4, h * .62, 0], [-r * 1.62, h * 1.0, 0]], .011, 10, 10), celik, 0, y, 0); P(boru([[r * .82, h * .84, 0], [r * 1.5, h * .86, 0], [r * 1.55, h * .5, 0], [r * 1.02, h * .3, 0]], .009, 14, 8), kara, 0, y, 0); };
+  dem(.079, .086, .125); dem(.204, .06, .092); P(lat([[.044, 0], [.04, .008], [.02, .016], [.0001, .018]], 28), celik, 0, .296, 0); P(new THREE.SphereGeometry(.0095, 14, 10), kara, 0, .32, 0);
+}

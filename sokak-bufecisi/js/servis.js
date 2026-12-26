@@ -44,6 +44,7 @@ export function createServis(g) {
   function ver(c, l, t) {
     if (l.bah && !l.oto && !t.oto) { if ((t.bah || []).includes(l.bah)) c.pf = (c.pf || 0) + 5; else { c.adj = (c.adj || 0) - .06; g.V().soyle(c.p, `${BAH[l.bah]} istemiştim ama neyse.`); } } else if (!l.bah && (t.bah || []).length) { c.adj = (c.adj || 0) - .05; g.V().soyle(c.p, 'Baharat istememiştim usta.'); }
     if (l.cit && !l.oto && !t.oto) { if (t.cit) c.pf = (c.pf || 0) + 6; else c.adj = (c.adj || 0) - .04; }
+    if (t.bay) { c.adj = (c.adj || 0) - .08; g.V().soyle(c.p, 'Bu çay bayatlamış usta.'); } else if (t.taze) { c.pf = (c.pf || 0) + 2; if (Math.random() < .5) g.V().soyle(c.p, pick(['Tavşan kanı, eline sağlık!', 'Oh, mis gibi demlenmiş.'])); }
     if (c.paket) { if (t.pk) c.pf = (c.pf || 0) + 2; else if (t.kind !== 'drink') { c.adj = (c.adj || 0) - .08; if (!c.pks) { c.pks = 1; g.V().soyle(c.p, 'Paket istemiştim usta.'); } } }
     if (c.masa) (c.tL = c.tL || []).push(l); g.serve(c, l, t.perf); if (c.masa && c.st === 'wait') tepsiCiz(c);
   }
@@ -186,7 +187,7 @@ export function createServis(g) {
   const col = new THREE.Color(), ham = new THREE.Color(0xe0a98c), kiz = new THREE.Color(0xb06a34), kuru = new THREE.Color(0x5a2c14);
   /* yalnız görüntü: vardiya olsun olmasın her adım */
   function gor(dt) {
-    const s = S(), r = R(), k = K(); if (!s.shop) return; if (bicT > 0) { bicT -= dt; const v = Math.max(0, bicT / .3); k.bicak.position.set(.02, .035 + Math.abs(Math.sin(v * Math.PI)) * .09, .02); k.bicak.rotation.set(0, Math.PI / 2, 0); } else if (!r || !r.dog) { k.bicak.position.set(.12, .03, .09); k.bicak.rotation.set(Math.PI / 2, 0, .2); }
+    const s = S(), r = R(), k = K(); if (!s.shop) return; { const q = r && r.cay, v = q && q.s !== 'dem' ? q.n : 0; k.cayB.forEach((b, i) => { b.visible = i < v; }); k.cayAlev.visible = !!q && (q.s === 'dem' || q.s === 'hazir'); } if (bicT > 0) { bicT -= dt; const v = Math.max(0, bicT / .3); k.bicak.position.set(.02, .035 + Math.abs(Math.sin(v * Math.PI)) * .09, .02); k.bicak.rotation.set(0, Math.PI / 2, 0); } else if (!r || !r.dog) { k.bicak.position.set(.12, .03, .09); k.bicak.rotation.set(Math.PI / 2, 0, .2); }
     if (g.has('donerlik')) { const n = s.stock.doner || 0, d = r ? r.don : 0; k.don.visible = n > 0; k.don.scale.set(.55 + .45 * Math.min(1, n / 14), 1, .55 + .45 * Math.min(1, n / 14)); if (r) k.don.rotation.y += dt * .8; k.donR.emissiveIntensity = r ? 1.6 : 0; k.donM.color.copy(d < 1 ? col.copy(ham).lerp(kiz, d) : col.copy(kiz).lerp(kuru, Math.min(1, (d - 1) / .8))); }
     kdT -= dt; if (kdT > 0) return; kdT = .45; k.setRaf(s.raf); k.serF.visible = k.serG[1].children.length + k.serG[2].children.length > 0 || k.serG[0].children.length > 1; const el = g.V().elektrik() && (r ? 1 : 2), L = r ? istek().map((c) => ({ ad: c.masa ? 'Masa ' + c.masa.n : c.dis ? c.ad : `Tezgâh ${c.slot + 1}`, tur: c.masa ? 'Tepsi' : c.paket ? 'PAKET' : '', f: c.max ? c.pat / c.max : 1, l: c.lines.map((l) => [ist(l), l.done ? 1 : 0, notu(l)]) })) : []; k.setKds(L, r && r.yg ? 'YOĞUN SAAT' : 'SİPARİŞLER', el);
   }

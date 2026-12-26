@@ -9,7 +9,7 @@ export const oran = (S, id) => sat(S, id) / normal(id), adim = (id) => Math.max(
 export function koy(S, id, v) { const p = normal(id); v = cl(Math.round(v), Math.ceil(p * EN[0]), Math.floor(p * EN[1])); if (v === p) delete S.fy[id]; else S.fy[id] = v; }
 export const sinif = (r) => (r <= .92 ? ['Uygun', 'ok'] : r < 1.08 ? ['Normal', ''] : r < 1.25 ? ['Pahalı', 'or'] : ['Çok pahalı', 'bad']);
 /* menünün ortalaması, sık istenen ürün daha çok sayılır */
-export function ortalama(S) { let a = 0, b = 0; for (const q of LIST) { const w = MENU[q.id] ? MENU[q.id].w : .5; a += oran(S, q.id) * w; b += w; } return a / b; }
+export function ortalama(S) { let a = 0, b = 0; for (const q of LIST) { const w = MENU[q.id] ? MENU[q.id].w : q.c === 'tezgah' ? .15 : .5; a += oran(S, q.id) * w; b += w; } return a / b; }
 export const cekim = (S) => { const o = ortalama(S) - 1; return cl(1 - o * (o > 0 ? 1.6 : 1.1), .3, 1.25); };
 /* fiyat arttıkça o ürün daha az istenir. Öğrenci fiyata en çok, gurme en az bakar */
 export const istek = (S, id, tip) => oran(S, id) ** -({ ogrenci: 3, gurme: .8 }[tip] || 2);

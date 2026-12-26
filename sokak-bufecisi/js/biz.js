@@ -18,12 +18,17 @@ export const INGS = {
   sucuk: G('Sucuk', 5, 'kasap', { isi: 'izgara' }), kofte: G('Köfte', 8, 'kasap', { isi: 'izgara' }), sosis: G('Sosis', 5, 'kasap', { isi: 'izgara' }), doner: G('Tavuk döner', 9, 'kasap', { isi: 'izgara' }), sinitzel: G('Tavuk şnitzel', 8, 'kasap', { isi: 'fritoz' }), salam: G('Salam', 4, 'kasap'),
   patates: G('Patates', 2, 'manav', { isi: 'fritoz' }), kasar: G('Kaşar', 3, 'manav'), cheddar: G('Cheddar', 4, 'manav'), tursu: G('Turşu', 2, 'manav'), marul: G('Marul', 2, 'manav'), domates: G('Domates', 2, 'manav'), biber: G('Yeşil biber', 2, 'manav'), sos: G('Ketçap ve mayonez', 1, 'manav'),
 };
-export const DRINKS = { ayran: G('Ayran', 3, 'bakkal', { price: 8 }), kola: G('Kutu kola', 4, 'bakkal', { price: 12 }), su: G('Su', 2, 'bakkal', { price: 5 }), portakal: G('Portakal suyu', 6, 'bakkal', { price: 18 }) };
+export const DRINKS = { ayran: G('Ayran', 3, 'bakkal', { price: 8 }), kola: G('Kutu kola', 4, 'bakkal', { price: 12 }), su: G('Su', 2, 'bakkal', { price: 5 }), portakal: G('Portakal suyu', 6, 'bakkal', { price: 18 }),
+  cay: G('Çay', 1, 'bakkal', { price: 10 }), /* tez: tezgâhtan elden satılan, hazırlık istemeyen ürün */ gazete: G('Gazete', 5, 'bakkal', { price: 12, tez: 1 }), sakiz: G('Naneli sakız', 2, 'bakkal', { price: 7, tez: 1 }), cekirdek: G('Çekirdek', 6, 'bakkal', { price: 15, tez: 1 }), mendil: G('Cep mendili', 2, 'bakkal', { price: 6, tez: 1 }) };
+export const TEZ = Object.keys(DRINKS).filter((k) => DRINKS[k].tez);
+/* çaydanlık: bir demlikte çıkan bardak, demleme süresi, taze ve içilir kaldığı süre (gerçek saniye) */
+export const CAY = { n: 6, dem: 14, taze: 30, omur: 130 };
 export const GOODS = Object.assign({}, BREADS, INGS, DRINKS), COST = Object.fromEntries(Object.entries(GOODS).map(([k, v]) => [k, v.u]));
 export const PRESS = { beyaz: 1, ayvalik: 1 }; // tost makinesinde basılan ekmekler
 /* bir kez alınan ekipman ve dekor */
 export const EQUIP = [
   { id: 'izgara', s: 'nalbur', name: 'Döküm ızgara', price: 650, desc: 'Köfte, sosis, sucuk ve döner pişirir.' }, { id: 'fritoz', s: 'nalbur', name: 'Çift gözlü fritöz', price: 550, desc: 'Patates ve şnitzel kızartır.' }, { id: 'donerlik', s: 'nalbur', name: 'Döner ocağı', price: 780, desc: 'Döner şişte kendi pişer, kızarınca bıçakla kesersin. Izgarada yer açılır.' },
+  { id: 'caydanlik', s: 'nalbur', name: 'Çaydanlık ve ocak', price: 190, desc: 'Çay demlersin, 6 bardak çıkar. Marketten çay al, bayatlamadan sat.' },
   { id: 'tost3', s: 'nalbur', name: '3. tost makinesi', price: 220, desc: 'Aynı anda üç tost pişer.' }, { id: 'turbo', s: 'nalbur', name: 'Turbo tost plakası', price: 260, desc: 'Tost 5 yerine 3,2 saniyede pişer.' },
   { id: 'masa2', s: 'mobilya', name: '2 kişilik masa', price: 180, cok: 1, desc: 'Masa ve iki sandalye. Kaldırıma ya da salona koyarsın.' }, { id: 'masa4', s: 'mobilya', name: '4 kişilik masa', price: 320, cok: 1, desc: 'Masa ve dört sandalye, kalabalık gruplar için.' }, { id: 'tabure', s: 'mobilya', name: 'Taburelik bistro', price: 120, cok: 1, desc: 'Yüksek masa ve iki tabure, dar yere sığar.' },
   { id: 'loca', s: 'mobilya', name: 'Döşemeli loca', price: 620, cok: 1, desc: 'İki döşemeli sıra ve masa, dört kişilik. Müşteri daha memnun kalkar.' },
@@ -57,18 +62,18 @@ export function adays(S) { if (S.aday && S.aday.d === S.day) return S.aday.L; co
 export const eff = (p) => (.75 + .2 * p.lv) * (.7 + .3 * p.mo / 100) * (p.yo > 70 ? .8 : 1); // hız çarpanı
 /* Menü. b: ekmek, i: malzemeler (alfabetik, tahtadaki sırayla aynı), p: satış fiyatı, w: istenme sıklığı */
 const M = (n, c, b, i, p, w = 1) => ({ n, c, b, i: i.split(' ').sort(), p, w });
-export const CATS = { tost: 'Tostlar', patso: 'Patso ve sosisli', izgara: 'Izgara ve kumru', burger: 'Burger ve döner', icecek: 'İçecekler' };
+export const CATS = { tost: 'Tostlar', patso: 'Patso ve sosisli', izgara: 'Izgara ve kumru', burger: 'Burger ve döner', icecek: 'İçecekler', tezgah: 'Tezgâh ürünleri' };
 export const MENU = {
   kasarli: M('Kaşarlı tost', 'tost', 'beyaz', 'kasar', 20, 1.4), sucuklu: M('Sucuklu tost', 'tost', 'beyaz', 'sucuk', 26, 1.2), karisik: M('Karışık tost', 'tost', 'beyaz', 'kasar sucuk', 34, 1.5), bol: M('Bol malzemeli tost', 'tost', 'beyaz', 'kasar sucuk domates biber', 44, .7),
   patso: M('Klasik patso', 'patso', 'baget', 'patates sos', 30, 1.2), kpatso: M('Kaşarlı patso', 'patso', 'baget', 'patates kasar sos', 38), sosisli: M('Sosisli sandviç', 'patso', 'baget', 'sosis sos tursu', 36, 1.2), kizartma: M('Patates kızartması', 'patso', '', 'patates', 22, 1.1),
   kofteekmek: M('Köfte ekmek', 'izgara', 'baget', 'kofte marul domates', 48, 1.2), koftedurum: M('Köfte dürüm', 'izgara', 'lavas', 'kofte marul domates', 48, .9), kumru: M('İzmir kumru', 'izgara', 'ayvalik', 'kasar salam sucuk', 52), sucukekmek: M('Sucuk ekmek', 'izgara', 'baget', 'sucuk domates', 38),
   burger: M('Klasik burger', 'burger', 'hamburger', 'kofte marul sos', 46, 1.2), cheese: M('Cheeseburger', 'burger', 'hamburger', 'kofte cheddar marul sos', 54, 1.1), islak: M('Islak hamburger', 'burger', 'hamburger', 'kofte sos', 38, .9), donerdurum: M('Tavuk döner dürüm', 'burger', 'lavas', 'doner marul sos', 50, 1.1), sinitzeldurum: M('Şnitzel dürüm', 'burger', 'lavas', 'sinitzel marul sos', 48, .9),
 };
-export const LIST = [...Object.entries(MENU).map(([id, m]) => ({ id, n: m.n, c: m.c, p: m.p })), ...Object.entries(DRINKS).map(([id, d]) => ({ id, n: d.name, c: 'icecek', p: d.price }))];
+export const LIST = [...Object.entries(MENU).map(([id, m]) => ({ id, n: m.n, c: m.c, p: m.p })), ...Object.entries(DRINKS).map(([id, d]) => ({ id, n: d.name, c: d.tez ? 'tezgah' : 'icecek', p: d.price }))];
 export const heat = (id, bread) => (id === 'sucuk' && PRESS[bread] ? '' : (INGS[id] && INGS[id].isi) || '');
 export const parts = (id) => (MENU[id] ? [MENU[id].b, ...MENU[id].i].filter(Boolean) : [id]);
 /* ürünü satmak için eksik olanlar: n(k) elde kalan adet, own(k) ekipman var mı */
-export function lacking(id, n, own) { const m = MENU[id], o = parts(id).filter((k) => n(k) < 1); if (m) for (const h of new Set(m.i.map((k) => (k === 'doner' && own('donerlik') ? '' : heat(k, m.b))))) if (h && !own(h)) o.push(h); return o; }
+export function lacking(id, n, own) { const m = MENU[id], o = parts(id).filter((k) => n(k) < 1); if (id === 'cay' && !own('caydanlik')) o.push('caydanlik'); if (m) for (const h of new Set(m.i.map((k) => (k === 'doner' && own('donerlik') ? '' : heat(k, m.b))))) if (h && !own(h)) o.push(h); return o; }
 /* ---------- kendi tarifin: en çok üç tane, menüye oz1..oz3 olarak girer ---------- */
 export const OZMAX = 3, OZC = 80, OZI = 5, ozAyni = (b, i) => { const k = i.slice().sort().join(); return Object.values(MENU).find((m) => m.b === b && m.i.join() === k); };
 const TUZ = ['kasar', 'cheddar'], ET = ['sucuk', 'kofte', 'sosis', 'doner', 'sinitzel', 'salam'], TAZE = ['marul', 'domates', 'biber', 'tursu'];
@@ -104,7 +109,7 @@ export const ADS = { ilan: { n: 'El ilanı', c: 40, d: 'Bugün dükkâna %25 dah
 
 /* eski kayıtta olmayan alanların güvenli varsayılanları */
 export function bizDefaults() { return { shop: null, stock: {}, boxes: [], reviews: [], online: { on: false, list: [], n: 0 }, look: {}, lookOwn: {}, ads: {}, disc: false, fin: newFin(), hist: [], fis: [], nav: '', h: OPEN_H, tut: 0, bf: false, up: false, run: null, tabs: [], depo: {}, staff: [], ups: {}, aday: null, dkd: {}, ekd: {}, ambar: {}, sip: null, spot: null, uy: 0, srv: 2, oz: [], dog: {}, raf: 100, koh: {}, os: null, kpl: {}, bsec: 'on', cih: {}, lek: [], due: null, borc: null, bec: { hiz: 0, paz: 0, yan: 0 }, kir: temizlik(), sad: sadik(), fy: {}, taz: {}, boz: [], hsr: { f: 0, b: 0, kap: 0, ilac: 0 } }; }
-export const newFin = () => ({ ciro: 0, online: 0, malzeme: 0, fatura: 0, reklam: 0, yatirim: 0, maas: 0, bahsis: 0, tost: 0, patso: 0, izgara: 0, burger: 0, icecek: 0, firin: 0, kasap: 0, manav: 0, bakkal: 0 }); // alt satırlar ciro ve malzeme toplamının dökümüdür;
+export const newFin = () => ({ ciro: 0, online: 0, malzeme: 0, fatura: 0, reklam: 0, yatirim: 0, maas: 0, bahsis: 0, tost: 0, patso: 0, izgara: 0, burger: 0, icecek: 0, tezgah: 0, firin: 0, kasap: 0, manav: 0, bakkal: 0 }); // alt satırlar ciro ve malzeme toplamının dökümüdür;
 /* ---------- bölmeler: her biri ayrı açılır, seçilir ve gerektiğinde müşteriye kapatılır ---------- */
 export const BOL = {
   on: { n: 'Ön Salon', d: 'Tezgâh, mutfak ve kaldırımdaki masalar. Her zaman açıktır.', m2: 18 },
