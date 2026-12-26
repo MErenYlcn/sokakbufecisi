@@ -17,7 +17,7 @@ export function road(x, z) {
   return !(u < -OX + RO && v > OZ - RO && hyp(u + OX - RO, v - OZ + RO) > RO);
 }
 /* görünmeyen sokağı çizme: iç blok kuzey ve güney caddeyi birbirinden tamamen ayırır */
-export const sees = (x, z) => ({ n: (z < -16.5 || Math.abs(x) > 17) && !(x > 58 && z < 6), s: (z > -16.8 || Math.abs(x) > 22) && !(x < -58 && z > -11), w: x < -20, e: x > 20 });
+export const sees = (x, z) => { const c = Math.abs(z - CZ) > 15 ? 34 : -6; /* cadde boyunca karşı mahalle de görünür */ return { n: z < -16.5 || Math.abs(x) > 17, s: z > -16.8 || Math.abs(x) > 17, w: x < c, e: x > -c }; };
 
 /* ---------- araç yolları: yarıçaplı köşeleri olan çizgi, yarım metrede bir örneklenir ---------- */
 function path(P, closed) {

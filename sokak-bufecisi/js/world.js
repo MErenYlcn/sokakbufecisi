@@ -6,7 +6,7 @@ import { FACE, REAR } from './masa.js';
 import { SIVA } from './kiosk.js';
 import { road, sees, streetMats, DUV, PUV, NUV, CZ, IX, IZ, OX, OZ, RI, RA, RO, WALK, HOUSE_Z, FRONT_Z, BX, U1, U2, VB0, VB1, UE, VE, VU, UB, UR } from './sokak.js';
 import { kaynak, iki, GU, neon, huzme } from './gorunum.js';
-import { SK as ES, RAF } from './esya.js';
+import { SK as ES, RAF, boru } from './esya.js';
 import { SITES, GOODS, EQUIP } from './biz.js';
 import { plan } from './icmekan.js';
 import * as MH from './mahalle.js';
@@ -80,6 +80,12 @@ function interiorAtlas() { // 4x3 dükkân içi
 
 const WT = [0xffffff, 0xfff0d8, 0xd6e4f4, 0xffdcb4, 0x9aa0a4, 0xf2f6ea, 0x70777c, 0xffe9e0]; // perde ve gece ışığı tonları
 
+/* çanak anten: (x,y,z) sırtının bağlandığı nokta, ağzı dışarı ve yukarı bakar; iki yüzü de görünür */
+function canak(B, x, y, z, r, c) {
+  const n = 12, C = Math.cos(.55), Sn = Math.sin(.55), P = (q, a, k) => { const u = Math.cos(a) * r * q, v = Math.sin(a) * r * q, w = q * q * r * .34 + k; return [x + u, y + v * C + w * Sn, z - v * Sn + w * C]; };
+  for (let i = 0; i < n; i++) { const a = i / n * 6.2832, b = (i + 1) / n * 6.2832, U = [[0, 0], [1, 0], [1, 1], [0, 1]]; for (const [p, q] of [[.02, .55], [.55, 1]]) { B.quad('paint', [P(p, a, .012), P(q, a, .012), P(q, b, .012), P(p, b, .012)], U, c); B.quad('paint', [P(p, b, 0), P(q, b, 0), P(q, a, 0), P(p, a, 0)], U, c); } }
+  B.geo('iron', boru([P(1, -1.57, 0), P(.35, -1.57, r * .75)], .009, 2, 4), null, 0x55585a); const e = P(.3, -1.57, r * .78); B.box('paint', e[0] - .03, e[1] - .03, e[2] - .03, e[0] + .03, e[1] + .03, e[2] + .05, 0x6a6e70);
+}
 export class World {
   constructor(scene, renderer, Q) {
     this.scene = scene; this.r = renderer; this.Q = Q; this.col = []; this.doors = []; this.lamps = []; this.anim = []; this.homes = []; this.rooms = []; this.mek = []; this.ev = {}; this.don = []; this.t = 0; this.hour = -1;
@@ -174,7 +180,7 @@ export class World {
         if (!door) B.box('concrete', a - .08, s - .08, -.12, b + .08, s, .10, 0xe9e5da);
         if (o.shutter && !door) for (const X of [a - .52, b + .04]) { B.box('wood', X, s, 0, X + .48, h, .045, o.shutter, 'b'); }
         if (!far && !door && R() < .24) { const X = a + .2; B.box('paint', X, y + .12, .02, X + .82, y + .68, .34, 0xe6e6e0); const g = new THREE.CircleGeometry(.2, 16); B.geo('flat', g, new THREE.Matrix4().makeTranslation(X + .3, y + .4, .345), 0x3a3d40); B.quad('decal', [[X, y - .95, .022], [X + .8, y - .95, .022], [X + .8, y + .15, .022], [X, y + .15, .022]], DUV(13), 0xffffff); }
-        if (!far && !door && R() < .13) { const g = new THREE.SphereGeometry(.34, 12, 5, 0, 6.3, 0, .8); g.rotateX(-1.1); B.geo('paint', g, new THREE.Matrix4().makeTranslation(b + .24, h - .3, .12), 0xc4c0b4); B.box('iron', b + .22, h - .32, 0, b + .26, h - .28, .4, 0x55585a); }
+        if (!far && !door && R() < .13) { canak(B, b + .24, h - .3, .3, .27, 0xc4c0b4); B.box('iron', b + .22, h - .32, 0, b + .26, h - .28, .31, 0x55585a); }
         if (!far && R() < .22 && !door) { CV.tekne(B, a + .1, b - .1, s, .0, .2, .16); for (let q = 0; q < 3; q++) B.geo('yaprak', yumak(.15, 5), new THREE.Matrix4().makeTranslation(a + .28 + q * .28, s + .24, .1), R.p([0xd4e4b4, 0xe8eccc, 0xb8cc9a])); for (let q = 0; q < 6; q++) { const cr = .055 + R() * .02, cy = s + .27 + R() * .1, cz = .2 + R() * .06; CV.cicekKoy(B, a + .22 + q * .15, cy, cz, cr, R.p([0xd8465a, 0xf09ab0, 0xf2e6e0]), q, .9); } }
       }
       if (bal) { // balkon
@@ -279,7 +285,7 @@ export class World {
     B.f = null;
     if (o.roof) { const e = .45, h = Math.min(x1 - x0, z1 - z0) * .22, ax = (x0 + x1) / 2, y = H + .28, alongX = (x1 - x0) >= (z1 - z0), i = Math.min(x1 - x0, z1 - z0) / 2, az = (z0 + z1) / 2; const a = [x0 - e, y, z1 + e], b = [x1 + e, y, z1 + e], c = [x1 + e, y, z0 - e], d = [x0 - e, y, z0 - e]; const r0 = alongX ? [x0 + i, y + h, az] : [ax, y + h, z1 - i], r1 = alongX ? [x1 - i, y + h, az] : [ax, y + h, z0 + i]; const uv = (p, q) => [p / 2, q / 2]; const L = Math.hypot(i, h);
       const Q4 = (P, w) => B.quad('roof', P, [uv(0, 0), uv(w, 0), uv(w - i, L), uv(i, L)], 0xffffff); if (alongX) { Q4([a, b, r1, r0], x1 - x0); Q4([c, d, r0, r1], x1 - x0); B.quad('roof', [b, c, r1, r1], [uv(0, 0), uv(z1 - z0, 0), uv(i, L), uv(i, L)], 0xffffff); B.quad('roof', [d, a, r0, r0], [uv(0, 0), uv(z1 - z0, 0), uv(i, L), uv(i, L)], 0xffffff); } else { Q4([b, c, r1, r0], z1 - z0); Q4([d, a, r0, r1], z1 - z0); B.quad('roof', [a, b, r0, r0], [uv(0, 0), uv(x1 - x0, 0), uv(i, L), uv(i, L)], 0xffffff); B.quad('roof', [c, d, r1, r1], [uv(0, 0), uv(x1 - x0, 0), uv(i, L), uv(i, L)], 0xffffff); } }
-    else { for (const [a, b, c, d] of [[x0, z0, x1, z0 + .2], [x0, z1 - .2, x1, z1], [x0, z0, x0 + .2, z1], [x1 - .2, z0, x1, z1]]) B.box('plaster', a, H, b, c, H + .9, d, o.color, 'd'); const R = this.R; if (!o.far) { const X = x0 + 1.5 + R() * 3, Z = (z0 + z1) / 2; B.cyl('metal', X, H, H + 1.7, Z, .55, .55, 0xc8ccd0, 14); for (let i = 0; i < 3; i++) { const g = new THREE.SphereGeometry(.42, 8, 3, 0, 6.3, 0, .9); g.rotateX(1.1); B.geo('paint', g, new THREE.Matrix4().makeTranslation(X + 2 + i * 1.6, H + 1.2, Z + i * .7), 0xe4e4e0); B.cyl('iron', X + 2 + i * 1.6, H, H + 1.0, Z + i * .7, .03, .03, 0x555555, 5); } } }
+    else { for (const [a, b, c, d] of [[x0, z0, x1, z0 + .2], [x0, z1 - .2, x1, z1], [x0, z0, x0 + .2, z1], [x1 - .2, z0, x1, z1]]) B.box('plaster', a, H, b, c, H + .9, d, o.color, 'd'); const R = this.R; if (!o.far) { const X = Math.min(x0 + 1.5 + R() * 3, x1 - 1), Z = (z0 + z1) / 2; B.cyl('metal', X, H, H + 1.7, Z, .55, .55, 0xc8ccd0, 14); for (let i = 0; i < 3; i++) { const x = X + 1.4 + i * 1.6, z = Math.min(Z + i * .7, z1 - .8); if (x > x1 - .7) break; /* dar çatıda dışarı taşan çanak havada kalıyordu */ B.cyl('iron', x, H, H + 1.34, z, .03, .03, 0x555555, 5); canak(B, x, H + 1.3, z, .42, 0xe4e4e0); } } }
     if (!o.hollow) { const q = (k) => F[k] ? F[k].mek ? F[k].md || MD : F[k].shop && SHOPS[F[k].shop].sells ? ROOM : 0 : 0; this.solid(x0 + q('W'), z0 + q('N'), x1 - q('E'), z1 - q('S')); }
   }
   /* ara sokak: eczanenin yanından girilen dar çıkmaz. 2. Elci dipte, caddeden görünmez */
@@ -333,7 +339,9 @@ export class World {
       const F = (a, b, c, d) => s < 0 ? [a, b, c, d] : [-c, 2 * CZ - d, -a, 2 * CZ - b], sd = s < 0 ? 'E' : 'W', up = s < 0 ? 'N' : 'S', V = [CZ - IZ + WALK, -6, 5.5, 17, zs]; for (let i = 0; i < 4; i++) { const k = (s < 0 ? ['firin', '', 'berber', ''] : ['', 'kasap', '', 'lokanta'])[i], f = { [sd]: Object.assign(k ? { shop: k } : { far: 1, door: false }, { frame: fr[i % 4] }, style(i + (s < 0 ? 1 : 3))) }; if (!i) f[up] = { far: 1, plain: 1, arch: 1 }; B.zone = ''; const gc = i === (s < 0 ? 1 : 2), mk = !k && !gc && KM[s < 0 ? 'bati' : 'dogu'][i]; if (mk) Object.assign(f[sd], { mek: mk }); this.building(...F(-X - 7, V[i] + (gc && s > 0 ? 3.5 : 0), -X, V[i + 1] - (gc && s < 0 ? 3.5 : 0)), [4, 3, 3, 4][(i + (s > 0)) % 4], { color: st(), roof: i % 2, far: !k, f }); }
     }
     /* arkadaki mahalle: gökyüzüne karşı yükselen uzak binalar */
-    const R = this.R; B.zone = ''; B.f = null; for (const s of [-1, 1]) for (let i = 0; i < 15; i++) { const z = CZ + s * (-84 + i * 12), x = s * (s > 0 && Math.abs(z) < 40 ? 204 + (i * 17) % 9 : 130 + (i * 17) % 22), w = R.r(9, 15), d = R.r(9, 14), H = R.r(19, 31), c = C[(i * 3 + (s > 0)) % 10], F = (P, l) => B.quad('uzak', P, [[0, 0], [l / 11, 0], [l / 11, H / 12], [0, H / 12]], c, [x, z]); F([[x - w / 2, 0, z + d / 2], [x + w / 2, 0, z + d / 2], [x + w / 2, H, z + d / 2], [x - w / 2, H, z + d / 2]], w); F([[x + w / 2, 0, z - d / 2], [x - w / 2, 0, z - d / 2], [x - w / 2, H, z - d / 2], [x + w / 2, H, z - d / 2]], w); F([[x + w / 2, 0, z + d / 2], [x + w / 2, 0, z - d / 2], [x + w / 2, H, z - d / 2], [x + w / 2, H, z + d / 2]], d); F([[x - w / 2, 0, z - d / 2], [x - w / 2, 0, z + d / 2], [x - w / 2, H, z + d / 2], [x - w / 2, H, z - d / 2]], d); B.box('flat', x - w * .2, H, z - d * .2, x + w * .15, H + 2.2, z + d * .2, 0xb8b0a4, 'd'); }
+    /* haritanın altındaki asıl zemin: bina aralarından bakınca boşluk değil çimenlik görünür */
+    B.zone = ''; B.f = null; for (let i = 0; i < 8; i++) for (let j = 0; j < 7; j++) { const a = -200 + i * 38, b = a + 38, d = -140 + j * 40, e = d + 40; B.quad('grass', [[a, -.07, e], [b, -.07, e], [b, -.07, d], [a, -.07, d]], [[a / 4, e / 4], [b / 4, e / 4], [b / 4, d / 4], [a / 4, d / 4]], 0xb2b896, [(a + b) / 2, (d + e) / 2]); }
+    const R = this.R; B.zone = ''; B.f = null; for (const s of [-1, 1]) for (let i = 0; i < 15; i++) { const z = CZ + s * (-84 + i * 12), x = s * (s > 0 && Math.abs(z) < 40 ? 204 + (i * 17) % 9 : 130 + (i * 17) % 22), w = R.r(9, 15), d = R.r(9, 14), H = R.r(19, 31), c = C[(i * 3 + (s > 0)) % 10], F = (P, l) => B.quad('uzak', P, [[0, 0], [l / 11, 0], [l / 11, H / 12], [0, H / 12]], c, [x, z]); F([[x - w / 2, 0, z + d / 2], [x + w / 2, 0, z + d / 2], [x + w / 2, H, z + d / 2], [x - w / 2, H, z + d / 2]], w); F([[x + w / 2, 0, z - d / 2], [x - w / 2, 0, z - d / 2], [x - w / 2, H, z - d / 2], [x + w / 2, H, z - d / 2]], w); F([[x + w / 2, 0, z + d / 2], [x + w / 2, 0, z - d / 2], [x + w / 2, H, z - d / 2], [x + w / 2, H, z + d / 2]], d); F([[x - w / 2, 0, z - d / 2], [x - w / 2, 0, z + d / 2], [x - w / 2, H, z + d / 2], [x - w / 2, H, z - d / 2]], d); B.box('flat', x - w / 2 - .2, H, z - d / 2 - .2, x + w / 2 + .2, H + .5, z + d / 2 + .2, 0xa9a196); B.box('flat', x - w * .2, H + .5, z - d * .2, x + w * .15, H + 2.7, z + d * .2, 0xb8b0a4, 'd'); }
   }
   /* büfelerin üstündeki apartmanlar: zemin katta büfe, arka salon ve geçide çıkan pasaj, üstte daireler */
   over(style, fr) {
