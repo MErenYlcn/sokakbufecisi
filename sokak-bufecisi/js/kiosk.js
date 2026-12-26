@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'rounded-box';
 import { Batch, MAT, TEX, canvasTex, rng } from './build.js';
+import { huzme } from './gorunum.js';
 import { BREADS, INGS, DRINKS, EQ, COST, MASA } from './biz.js';
 import { buildTable, buildSalon, buildExtra, REAR, FACE } from './masa.js';
 import { buildMerdiven, buildUst, buildKoridor } from './ust.js';
@@ -80,6 +81,7 @@ function front(B, w, col, cl, open) {
 }
 function buildFront(g, K, sign) {
   const w = K.w, B = new Batch(1e6), C = [0x8a2824, 0x1a3a68, 0x4a5630][sign], cl = [0xa83c36, 0x2f5f98, 0x66763a][sign], k = w > 3 ? 1.12 : 1; B.f = null; front(B, w, C, cl, true); B.flush(g, MAT, { lamp: 1 });
+  g.add(huzme([.2, .5, .8].map((q) => ({ p: new THREE.Vector3(-2.6 + (5.2 + w) * q, 3.42, FACE - .49), d: new THREE.Vector3(0, -1, .2).normalize(), h: 1.25, r: .62, k: 1 })))); // tabela lambaları
   const [r, f] = K.sgn; f.position.set(w / 2, 3.1, FACE - .125); f.scale.setScalar(k); r.scale.setScalar(K.lv ? k : .62); r.position.set(K.lv ? w / 2 : -.7, K.lv ? 3.09 : 2.62 + .3, K.lv ? REAR + .105 : BACK + .012);
 }
 function shopParts(K, g, mesh0, reg) {
