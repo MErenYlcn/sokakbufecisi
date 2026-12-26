@@ -1,24 +1,32 @@
-/* Usta'nın evi: yatak odası, mutfak, banyo (çalışan ayna), koridor ve çıkış kapısı */
+/* Usta'nın dairesi: yatak odası, mutfak, banyo (çalışan ayna), koridor ve çıkış kapısı */
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'rounded-box';
 import { Reflector } from '../vendor/Reflector.js';
 import { Batch, MAT, canvasTex } from './build.js';
 import { buildToast } from './kiosk.js';
-import { evMat, evDose, tabloMat, haliTex, manzaraTex } from './evesya.js';
+import { evMat, evDose, tabloMat, haliTex } from './evesya.js';
 import { lat, boru } from './esya.js';
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 const std = (o) => new THREE.MeshStandardMaterial(o);
 
+/* daire havası: [duvar, kumaş ve boya tonu (0-1 kayma), doygunluk, ahşap çarpanı, fayans çarpanı, halı sırası] */
+const STIL = [null, [0xdfe3d6, .09, .85, 0xd8b48c, 0xf2ead0, [2, 0, 1]], [0xefdfd2, .52, .8, 0xf6e4cc, 0xe2ecf0, [0, 1, 2]], [0xe4ebee, .62, 1.05, 0xbfa58c, 0xf4f4f0, [1, 2, 0]]];
+const BOYA = { geo: 3, box: 7, quad: 3, cyl: 7 }, KUM = /^(kumas|lake)$/;
+function boyali(B, q) { // kurulurken renkleri dairenin havasına çeker; şekiller aynı kalır
+  let ic = 0; const c = new THREE.Color(), h = {}, k = new THREE.Color(), f = (m, v) => { if (v === undefined) return v; c.set(v); if (KUM.test(m)) { c.getHSL(h); if (h.s > .12) c.setHSL((h.h + q[1]) % 1, Math.min(1, h.s * q[2]), h.l); } else if (m === 'mese' || m === 'parke' || m === 'wood') c.multiply(k.set(q[3])); else if (m === 'tile' || m === 'tezgah') c.multiply(k.set(q[4])); return c.getHex(); };
+  for (const n in BOYA) { const o = B[n].bind(B); B[n] = (...a) => { if (ic) return o(...a); a[BOYA[n]] = f(a[0], a[BOYA[n]]); ic = 1; try { return o(...a); } finally { ic = 0; } }; }
+}
+
 export class Home {
-  constructor() {
-    this.scene = new THREE.Scene(); this.col = []; this.at = V(-4.475, .2, -14.4); this.scene.position.copy(this.at); // ev, mahalledeki apartmanın zemin katında gerçek yerinde durur
+  constructor(stil = 0) {
+    this.scene = new THREE.Scene(); this.col = []; this.at = V(0, 0, 0); this.rot = 0; this.fac = false; this.st = STIL[stil]; // yeri yerles() ile verilir: apartmanın 2. katında gerçek konumunda durur
     this.t = 0; this.step = 0; this.cook = 0; this.fr = 0;
     this.build(); this.lights(); this.props(); this.time(7);
   }
   solid(x0, z0, x1, z1) { this.col.push({ x0, z0, x1, z1 }); }
   build() {
-    const B = (this.B = new Batch(1e6, { flat: 'paint', iron: 'paint' })); B.f = null; const H = 2.6, W = 0xe9e0d0;
+    const B = (this.B = new Batch(1e6, { flat: 'paint', iron: 'paint' })); B.f = null; if (this.st) boyali(B, this.st); const H = 2.6, W = this.st ? this.st[0] : 0xe9e0d0;
     const rb = (m, x0, y0, z0, x1, y1, z1, c, r = .02) => B.geo(m, new RoundedBoxGeometry(x1 - x0, y1 - y0, z1 - z0, 3, Math.min(r, (x1 - x0) / 2.1, (y1 - y0) / 2.1, (z1 - z0) / 2.1)), new THREE.Matrix4().makeTranslation((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2), c); this.rb = rb;
     // zemin ve tavan
     B.quad('parke', [[0, 0, 7], [9, 0, 7], [9, 0, 0], [0, 0, 0]], [[0, 0], [4.5, 0], [4.5, 3.5], [0, 3.5]], 0xffffff); B.box('tile', 0, 0, 3.7, 2.6, .012, 7, 0xb9d0d2, 'd'); B.box('tile', 4.1, 0, 0, 9, .012, 2.0, 0xe8dcc6, 'd'); B.box('ev', -.1, H, -.1, 9.1, H + .1, 7.1, 0xfaf6ee);
@@ -45,7 +53,7 @@ export class Home {
     /* yatak odası */
     this.solid(0, 1.3, 2.22, 3.1); this.solid(0, .68, .55, 1.22); this.solid(3.34, .16, 4, 2.04);
     // kilim
-    const pl = (tex, x, z, w, d, y = .008, r = 0) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, d), std({ map: tex, roughness: 1 })); m.rotation.set(-Math.PI / 2, 0, r); m.position.set(x, y, z); m.receiveShadow = true; this.scene.add(m); return m; }; pl(haliTex(1), 2.82, 2.6, 1.9, 1.05, .009, Math.PI / 2); pl(haliTex(0), 6.6, 5.2, 2.7, 1.7, .009); pl(haliTex(2), 3.35, 5.2, 2.2, .85, .009, Math.PI / 2);
+    const pl = (tex, x, z, w, d, y = .008, r = 0) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, d), std({ map: tex, roughness: 1 })); m.rotation.set(-Math.PI / 2, 0, r); m.position.set(x, y, z); m.receiveShadow = true; this.scene.add(m); return m; }, hl = (i) => haliTex(this.st ? this.st[5][i] : i); pl(hl(1), 2.82, 2.6, 1.9, 1.05, .009, Math.PI / 2); pl(hl(0), 6.6, 5.2, 2.7, 1.7, .009); pl(hl(2), 3.35, 5.2, 2.2, .85, .009, Math.PI / 2);
 
     /* mutfak */
     this.solid(4.1, 0, 4.88, .72); this.solid(4.9, 0, 9, .66);
@@ -69,15 +77,13 @@ export class Home {
     MAT.ev.shadowSide = THREE.DoubleSide; const EM = evMat(); EM.tablo = tabloMat(); EM.ekran = std({ color: 0x0b0d10, roughness: .08, metalness: .3, vertexColors: true }); B.flush(this.scene, EM, { glass: 1, lit: 1, lamp: 1, tul: 1, kagit: 1, tablo: 1, ekran: 1, parke: 1 });
     // mobilya altı yumuşak gölge
     const aoT = canvasTex(128, 128, (c) => { c.filter = 'blur(12px)'; c.fillStyle = 'rgba(20,10,4,.85)'; c.fillRect(22, 22, 84, 84); }); const am = new THREE.MeshBasicMaterial({ map: aoT, transparent: true, depthWrite: false, opacity: .55, polygonOffset: true, polygonOffsetFactor: -2 }); for (const [a, b, c, d] of [[0, 1.2, 2.4, 3.2], [3.2, 0, 4.1, 2.2], [4, 0, 9, .95], [5.8, 3.05, 7.4, 4.15], [5.3, 5.9, 8, 7.1], [.2, 3.6, 1.5, 4.4], [0, 4.6, .9, 5.4], [1.8, 6.2, 2.7, 7.1], [8.4, 5.2, 9.1, 6.8], [3.5, 6.1, 4.1, 7.1]]) { const m = new THREE.Mesh(new THREE.PlaneGeometry((c - a) * 1.3, (d - b) * 1.3), am); m.rotation.x = -Math.PI / 2; m.position.set((a + c) / 2, .024, (b + d) / 2); m.renderOrder = 1; this.scene.add(m); }
-    // pencere manzarası
-    const vt = manzaraTex();
-    this.view = new THREE.MeshBasicMaterial({ map: vt, toneMapped: true }); for (const [x, y, z, w, h, r] of [[2.1, 1.55, -1.1, 4.4, 2.6, 0], [7.75, 1.65, -1.1, 3.6, 2.4, 0], [10.2, 1.5, 3.7, 5.2, 3, -Math.PI / 2]]) { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), this.view); m.position.set(x, y, z); m.rotation.y = r; this.scene.add(m); }
+    this.cam3 = [[1.3, .9, 0, 2.9, 2.15, 0], [7.15, 1.15, 0, 8.35, 2.1, 0], [9, .75, 2.7, 9, 2.2, 4.7]].map((q) => new THREE.Box3(V(q[0], q[1], q[2]), V(q[3], q[4], q[5]))); // camların yeri: dışarısı yalnız bunlar ekrandayken çizilir
   }
   lights() {
     const s = this.scene; this.sun = new THREE.DirectionalLight(0xffdca8, 3); this.sun.position.set(4.5 + 9, 9, 3 - 8); this.sun.target.position.set(4.5, 0, 3.4); s.add(this.sun, this.sun.target); const c = this.sun.shadow; this.sun.castShadow = true; c.mapSize.set(1024, 1024); Object.assign(c.camera, { left: -7, right: 7, top: 7, bottom: -7, near: 1, far: 30 }); c.bias = -.0006; c.normalBias = .02;
     this.hemi = new THREE.HemisphereLight(0xfff4e4, 0xa08060, .9); s.add(this.hemi); this.pls = this.lampPos.map((p) => { const l = new THREE.PointLight(0xffd9a6, 2, 7, 1.5); l.position.copy(p).y -= .12; s.add(l); return l; });
   }
-  time(h) { const n = h > 19 || h < 6 ? 1 : h > 17.5 ? (h - 17.5) / 1.5 : 0; this.night = n; this.sun.intensity = 4.4 * (1 - n); this.hemi.intensity = .72 - .42 * n; this.scene.environmentIntensity = .42 - .24 * n; this.view.color.setRGB(1 - .88 * n, 1 - .86 * n, 1 - .76 * n); for (const p of this.pls) p.intensity = 1.6 + 4.2 * n; }
+  time(h) { const n = h > 19 || h < 6 ? 1 : h > 17.5 ? (h - 17.5) / 1.5 : 0; this.night = n; this.sun.intensity = 4.4 * (1 - n); this.hemi.intensity = .72 - .42 * n; this.scene.environmentIntensity = .42 - .24 * n; for (const p of this.pls) p.intensity = 1.6 + 4.2 * n; }
   props() {
     const s = this.scene, dk = std({ color: 0x23211f, roughness: .45, metalness: .5 }), wd = std({ color: 0x5d3a20, roughness: .6 }), wh = std({ color: 0xfaf8f2, roughness: .25, side: THREE.DoubleSide }), sh = (m) => { m.traverse((q) => { if (q.isMesh) q.castShadow = q.receiveShadow = true; }); return m; };
     // tava
@@ -94,9 +100,12 @@ export class Home {
   }
   mirrorHook(before, after) { const o = this.mirror.onBeforeRender; this.mirror.onBeforeRender = (r, s, c) => { if (!this.mirOn) return; before(); o.call(this.mirror, r, s, c); after(); }; }
   mirrorRes(q) { this.mirror.getRenderTarget().setSize(...[[256, 243], [384, 365], [640, 608]][q]); }
-  /* dünya <-> ev içi yerel koordinat (yalnız kayma var, dönme yok) */
-  toLocal(p) { p.set(p.x - this.at.x, p.y - this.at.y, p.z - this.at.z); return p; }
-  toWorld(p) { p.set(p.x + this.at.x, p.y + this.at.y, p.z + this.at.z); return p; }
+  /* dünya <-> ev içi yerel koordinat (yalnız kayma ve yarım tur dönme) */
+  toLocal(p) { const x = p.x - this.at.x, z = p.z - this.at.z, k = this.rot ? -1 : 1; p.set(x * k, p.y - this.at.y, z * k); return p; }
+  toWorld(p) { const k = this.rot ? -1 : 1; p.set(p.x * k + this.at.x, p.y + this.at.y, p.z * k + this.at.z); return p; }
+  yerles(E) { this.id = E.id; this.at.copy(E.at); this.rot = E.r; this.scene.position.copy(this.at); this.scene.rotation.y = this.rot; this.scene.updateMatrixWorld(true); this.camW = this.cam3.map((b) => b.clone().applyMatrix4(this.scene.matrixWorld)); this.kapi = this.toWorld(V(3.475, 0, 7.05)); return this; }
+  pencere(fr) { return this.camW.some((b) => fr.intersectsBox(b)); }
+  dispose() { const T = new Set(); this.scene.traverse((o) => { if (o.isMesh && o.geometry) T.add(o.geometry); if (o.isLight && o.dispose) o.dispose(); }); for (const g of T) g.dispose(); this.mirror.dispose(); }
   setDoor(o) { if (o === this.open) return false; this.open = o; const i = this.col.indexOf(this.doorBox); if (o && i >= 0) this.col.splice(i, 1, this.leafBox); if (!o && i < 0) this.col.splice(this.col.indexOf(this.leafBox), 1, this.doorBox); return true; }
   bfReset() { this.step = 0; this.cook = 0; this.scene.add(this.pan, this.plate); this.pan.position.copy(this.panHome); this.pan.rotation.set(0, .5, 0); this.plate.position.copy(this.plateHome); this.plate.rotation.set(0, 0, 0); this.fire.visible = false; if (this.food) this.food.removeFromParent(); this.food = null; }
   mkFood(st) { const f = buildToast('beyaz', ['kasar', 'sucuk'], st); f.scale.setScalar(1.05); f.traverse((m) => { if (m.isMesh) m.castShadow = true; }); return f; }
@@ -104,7 +113,7 @@ export class Home {
   /* g: {take, put, puff, sfx, msg, done} — yakındaki işlemler */
   spots(g, S, phase) {
     const o = [], P = (x, y, z, r, l, f, t) => o.push({ p: V(x, y, z), r, l, f, t }), s = this.step, H = this, stove = [6.4, .95, .4];
-    if (phase === 'evening') P(1.2, .5, 2.2, 2.0, 'Uyu', g.sleep, 'bed');
+    if (this.tur) return o; if (phase === 'evening') P(1.2, .5, 2.2, 2.0, 'Uyu', g.sleep, 'bed');
     if (!this.open) P(3.48, 1.1, 7, 1.7, 'Kapıyı aç', g.exit, 'door');
     if (!S.bf && phase !== 'evening') {
       if (s === 0) P(...this.panHome.toArray(), 1.7, 'Tavayı al', () => { H.step = .5; g.take(H.pan, { p: [.13, -.2, -.66], r: [.3, .5, 0] }); H.step = 1; }, 'food');
@@ -118,10 +127,10 @@ export class Home {
     return o;
   }
   target(k) { if (k === 'food') { const s = Math.floor(this.step); return s === 0 ? this.panHome : s === 2 ? V(4.5, 1.3, .7) : s >= 8 ? this.table : this.panStove; } return { mirror: V(.85, 1.55, 3.75), door: V(3.48, 1.3, 6.98), bed: V(1.2, .8, 2.2) }[k]; }
-  swing(dt) { const r = this.door.rotation, k = (this.open ? 1.85 : 0) - r.y; r.y = Math.abs(k) < .004 ? r.y + k : r.y + k * Math.min(1, dt * 7); }
+  swing(dt) { const r = this.door.rotation, h = this.open ? 1.85 : 0; this.dv = this.dv || 0; for (let n = Math.ceil(dt / .017), i = 0; i < n; i++) { const q = dt / n; this.dv += ((h - r.y) * 34 - this.dv * (this.open ? 7.4 : 10.5)) * q; r.y += this.dv * q; if (r.y < 0) { r.y = 0; this.dv *= -.18; } } if (Math.abs(h - r.y) < .003 && Math.abs(this.dv) < .02) { r.y = h; this.dv = 0; } } // ağır kanat: hızlanır, hafif geri esner, kapanırken kasaya oturur
   update(dt, g) {
     this.t += dt; const ez = (k) => k * k * (3 - 2 * k), s = this.step;
-    if (this.fr > 0) this.fr -= dt; const fa = Math.max(0, Math.min(1, this.fr * 2, 1)); this.fdoor.rotation.y += (-fa * 1.5 - this.fdoor.rotation.y) * Math.min(1, dt * 7); this.swing(dt);
+    if (this.fr > 0) this.fr -= dt; const fa = this.fac ? 1 : Math.max(0, Math.min(1, this.fr * 2, 1)); this.fdoor.rotation.y += (-fa * 1.5 - this.fdoor.rotation.y) * Math.min(1, dt * 7); this.swing(dt);
     if (this.fire.visible) { this.fire.scale.setScalar(1 + Math.sin(this.t * 31) * .03); this.fire.material.opacity = .75 + Math.sin(this.t * 23) * .12; }
     if (s === 4 || s === 6) { this.cook -= dt; if (Math.random() < dt * 9) g.puff(6.34 + (Math.random() - .5) * .12, 1.0, .42 + (Math.random() - .5) * .12, 0xffffff, .13, 1.4, .3); if (this.cook <= 0) { this.step++; g.sfx('ready'); } }
     if (s === 5 || s === 7) if (Math.random() < dt * 5) g.puff(6.34, 1.0, .42, 0xffffff, .12, 1.2, .3);

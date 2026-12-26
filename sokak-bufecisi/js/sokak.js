@@ -5,17 +5,19 @@ import { MAT, canvasTex, rng } from './build.js';
 /* halka yolun merkezi (0, CZ). Sol yarı kurulur, sağ yarı onun yarım tur dönmüşüdür: sol üst kol batıya, sağ alt kol doğuya çıkar */
 export const CZ = -2.5, IX = 34, IZ = 18.5, OX = 42.6, OZ = 27.1, RI = 3, RA = 2.5, RO = 4, WALK = 3.7;
 export const HOUSE_Z = -7, FRONT_Z = 11, BX = 30; // ev cephesi, dükkân cephesi, iç bloğun yarı eni
+/* yan mahalleler (Çınarlı batıda, Yalı doğuda): kolların ucundaki cadde ve sonundaki çapraz yol. u: merkezden dışa (eksi), v: kolun yönünde */
+export const U1 = -64.4, U2 = -73, VB0 = 60, VB1 = 68.6, UE = -100, VE = 92, VU = -108.6, UB = -76.5, UR = -60.7;
 const hyp = Math.hypot;
 export function road(x, z) {
   const f = x > 0 ? -1 : 1, u = x * f, v = (z - CZ) * f;
   if (u > -IX && Math.abs(v) < IZ) return u < -(IX - RI) && Math.abs(v) > IZ - RI && hyp(u + IX - RI, Math.abs(v) - IZ + RI) > RI;
-  if (u < -64.4 && u > -73 && v < 10) return v > -OZ; // kolun sonundaki köşe
+  if (u < U1) return u > U2 ? v > -OZ && v < VB1 : u > VU && ((v > VB0 && v < VB1) || (u < UE && v >= VB1 && v < VE)); // kolun sonundaki cadde ve çapraz yol
   if (v < -OZ || v > OZ) return false;
   if (u < -OX) return v < -IZ || (u > -OX - RA && v < -IZ + RA && hyp(u + OX + RA, v + IZ - RA) > RA);
   return !(u < -OX + RO && v > OZ - RO && hyp(u + OX - RO, v - OZ + RO) > RO);
 }
 /* görünmeyen sokağı çizme: iç blok kuzey ve güney caddeyi birbirinden tamamen ayırır */
-export const sees = (x, z) => ({ n: z < -16.5 || Math.abs(x) > 17, s: z > -16.8 || Math.abs(x) > 22 });
+export const sees = (x, z) => ({ n: (z < -16.5 || Math.abs(x) > 17) && !(x > 58 && z < 6), s: (z > -16.8 || Math.abs(x) > 22) && !(x < -58 && z > -11), w: x < -20, e: x > 20 });
 
 /* ---------- araç yolları: yarıçaplı köşeleri olan çizgi, yarım metrede bir örneklenir ---------- */
 function path(P, closed) {
@@ -26,11 +28,14 @@ function path(P, closed) {
   const len = S[S.length - 1], at = (s) => { if (closed) s = ((s % len) + len) % len; else s = Math.max(0, Math.min(len - .001, s)); let a = 0, b = S.length - 1; while (b - a > 1) { const h = (a + b) >> 1; S[h] <= s ? a = h : b = h; } const p = o[a % m], q = o[(a + 1) % m], t = (s - S[a]) / (S[a + 1] - S[a] || 1); return [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t]; };
   return { len, closed, at };
 }
-const N1 = -22.6, N2 = -25.7, S1 = 17.6, S2 = 20.7, X1 = 35.6, X2 = 38.7, IN = [[-66, 0], [-66, N1, 3], [-X2, N1, 3], [-X2, S2, 4], [70, S2, 4], [70, -5]];
+const N1 = -22.6, N2 = -25.7, S1 = 17.6, S2 = 20.7, X1 = 35.6, X2 = 38.7, IN = [[-101.8, 87], [-101.8, 64.3, 3], [-66, 64.3, 3], [-66, N1, 3], [-X2, N1, 3], [-X2, S2, 4], [70, S2, 4], [70, -64.6, 3], [106.8, -64.6, 3], [106.8, -92]];
 /* sağdan akan trafik: kollardan girip çıkan iki yol, iki yönde dönen iki halka */
 export const CARS = [path(IN), path([[X1, S1, 3], [-X1, S1, 3], [-X1, N1, 3], [X1, N1, 3]], true), path(IN.map(([x, z, r]) => [-x, 2 * CZ - z, r])), path([[-X2, S2, 4], [X2, S2, 4], [X2, N2, 4], [-X2, N2, 4]], true)];
 /* yaya yolları: loop değilse uçta geri döner */
-export const WALKS = [{ loop: true, p: [[-32, 13], [32, 13], [32, -4.4], [-32, -4.4]] }, { p: [[-43.5, 26.7], [40, 26.7]] }, { loop: true, p: [[-32, 13], [32, 13], [32, -19], [-32, -19]] }, { p: [[-43.5, -30.9], [43.5, -30.9]] }, { p: [[-44, -15.5], [-44, 26]] }, { p: [[44, 10.5], [44, -31]] }];
+export const WALKS = [{ loop: true, p: [[-32, 13], [32, 13], [32, -4.4], [-32, -4.4]] }, { p: [[-43.5, 26.7], [40, 26.7]] }, { loop: true, p: [[-32, 13], [32, 13], [32, -19], [-32, -19]] }, { p: [[-43.5, -30.9], [43.5, -30.9]] }, { p: [[-44, -15.5], [-44, 26]] }, { p: [[44, 10.5], [44, -31]] },
+  /* yan mahalleler: b 'w' batı, 'e' doğu */
+  { b: 'w', p: [[-74.9, -28], [-74.9, 55.4]] }, { b: 'w', p: [[-62.4, -18], [-62.4, 67.5]] }, { b: 'w', loop: true, p: [[-79, -13.5], [-79, 8], [-106, 8], [-106, -13.5]] }, { b: 'w', p: [[-36, 3.7], [-62, 3.7]] },
+  { b: 'e', p: [[74.9, 23], [74.9, -60.4]] }, { b: 'e', p: [[62.4, 13], [62.4, -72.5]] }, { b: 'e', loop: true, p: [[79, 8.5], [79, -13], [101, -13], [101, 8.5]] }, { b: 'e', p: [[36, -12.3], [62, -12.3]] }];
 /* park yerleri: tür, renk, x, z, çeyrek dönüş (0 doğuya, 1 kuzeye, 2 batıya, 3 güneye bakar) */
 export const PARK = [['taxi', 0xd9a420, -14.2, 23.3, 0], ['hatch', 0x7a1f22, 3.2, 23.3, 0], ['ticari', 0xe6e4dc, 24, 23.3, 0], ['sedan', 0x34495e, 10, -28.3, 2], ['hatch', 0xc2c5c7, -17, -28.3, 2], ['sedan', 0x51604a, -41.3, 4.5, 3], ['ticari', 0x3c5a4a, 41.3, -9, 1]];
 

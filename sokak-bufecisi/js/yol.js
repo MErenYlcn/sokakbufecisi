@@ -1,6 +1,6 @@
 /* Yol tarifi: duvarların etrafından dolaşan yürüyüş yolu. Hedef değişince bir kez uzaklık alanı kurulur, her karede yalnız oyuncudan hedefe inilir */
 import { road } from './sokak.js';
-const X0 = -54, Z0 = -42, W = 216, H = 192, C = .5, PAY = .2, N8 = [[1, 0, 10], [-1, 0, 10], [0, 1, 10], [0, -1, 10], [1, 1, 14], [1, -1, 14], [-1, 1, 14], [-1, -1, 14]];
+const X0 = -114, Z0 = -80, W = 456, H = 310, C = .5, PAY = .2, N8 = [[1, 0, 10], [-1, 0, 10], [0, 1, 10], [0, -1, 10], [1, 1, 14], [1, -1, 14], [-1, 1, 14], [-1, -1, 14]];
 const cx = (x) => Math.max(0, Math.min(W - 1, Math.floor((x - X0) / C))), cz = (z) => Math.max(0, Math.min(H - 1, Math.floor((z - Z0) / C)));
 let yolK = null, dolu = null, dar = null, alan = null, key = '';
 const bos = (i, j) => i >= 0 && j >= 0 && i < W && j < H && !dolu[j * W + i];
@@ -17,7 +17,7 @@ function kur(col, hx, hz) {
 export function yol(p, h, col) {
   const k = h.id + '|' + col.length + '|' + h.x.toFixed(1) + '|' + h.z.toFixed(1); if (k !== key) { key = k; kur(col, h.x, h.z); }
   let c = yakin(p.x, p.z); if (c < 0 || alan[c] > 1e8) return null; const G = [];
-  for (let n = 0; n < 1200; n++) { const i = c % W, j = (c / W) | 0; G.push([X0 + (i + .5) * C, Z0 + (j + .5) * C]); if (!alan[c]) break; let b = c; for (const [u, v] of N8) if (bos(i + u, j + v) && (!(u && v) || (bos(i + u, j) && bos(i, j + v)))) { const q = c + u + v * W; if (alan[q] < alan[b]) b = q; } if (b === c) break; c = b; }
+  for (let n = 0; n < 2600; n++) { const i = c % W, j = (c / W) | 0; G.push([X0 + (i + .5) * C, Z0 + (j + .5) * C]); if (!alan[c]) break; let b = c; for (const [u, v] of N8) if (bos(i + u, j + v) && (!(u && v) || (bos(i + u, j) && bos(i, j + v)))) { const q = c + u + v * W; if (alan[q] < alan[b]) b = q; } if (b === c) break; c = b; }
   const L = G.map((_, i) => { let x = 0, z = 0, s = 0, n = 3; for (let q = Math.max(0, i - 3); q <= Math.min(G.length - 1, i + 3); q++) if (dar[cz(G[q][1]) * W + cx(G[q][0])]) n = 0; for (let q = Math.max(0, i - n); q <= Math.min(G.length - 1, i + n); q++) { x += G[q][0]; z += G[q][1]; s++; } return [x / s, z / s]; }); L[0] = [p.x, p.z]; L[L.length - 1] = [h.x, h.z];
   let m = 0; for (let i = 1; i < L.length; i++) m += Math.hypot(L[i][0] - L[i - 1][0], L[i][1] - L[i - 1][1]); return { L, m };
 }

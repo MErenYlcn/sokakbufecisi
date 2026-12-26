@@ -45,7 +45,7 @@
 <div id="hud" class="hidden">
   <div id="h-left">
     <canvas id="map" width="240" height="240" role="button" aria-label="Haritayı büyüt"></canvas>
-    <div id="h-col"><div id="h-day"><b id="d-no">Gün 1</b><span id="d-time">Sabah</span></div><div id="obj" class="hidden"><p></p><button id="o-skip" class="hidden">Geç</button></div><div id="bag" class="hidden"></div></div>
+    <div id="h-col"><div id="h-day"><b id="d-no">Gün 1</b><span id="d-time">Sabah</span><div id="tok" role="img" aria-label="Tokluk"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3v7M4.5 3v4.5a2.5 2.5 0 0 0 5 0V3M7 10v11M17 21v-7M17 14c-2 0-3-2.5-3-5.5S15.5 3 17 3z"/></svg><span><i></i></span></div></div><div id="obj" class="hidden"><p></p><button id="o-skip" class="hidden">Geç</button></div><div id="bag" class="hidden"></div></div>
   </div>
   <div id="h-goal" class="hidden"><div class="gl"><span id="g-t">90 sn</span><b id="g-v">₺0 / ₺190</b></div><div class="gb"><i id="g-bar"></i><u style="left:55.5%"></u><u style="left:77.7%"></u></div></div>
   <div id="h-right">
@@ -101,10 +101,14 @@
 
 <section class="screen dim hidden" id="scr-tasks"><div class="panel"><h2>Günün görevleri</h2><div id="t-list"></div><div id="t-tem"></div><div class="lv"><b id="t-lv"></b><div class="gb"><i id="t-xp"></i></div><p id="t-lt"></p></div><div class="row"><button class="btn red" id="t-back">Tamam</button></div></div></section>
 
-<section class="screen dim hidden" id="scr-go"><div class="panel wide shop"><header><div><h2 id="go-t"></h2></div><b id="go-m" class="mny"></b><button class="btn sm" id="go-x">Kapat</button></header><div class="cards" id="go-c"></div><div class="go-f"><p id="go-n" class="nt"></p></div></div></section>
+<section class="screen dim hidden" id="scr-go"><div class="panel wide shop"><header><div><h2 id="go-t"></h2></div><div class="seg" id="go-s"><button data-t="dukkan">Dükkânlar</button><button data-t="ev">Evler</button></div><b id="go-m" class="mny"></b><button class="btn sm" id="go-x">Kapat</button></header><div class="cards" id="go-c"></div><div class="go-f"><p id="go-n" class="nt"></p></div></div></section>
 
 
 <section class="screen dim hidden" id="scr-tavla" aria-label="Tavla"><div id="tv"><canvas width="1000" height="640" role="img" aria-label="Tavla tahtası"></canvas><aside><h2>Tavla</h2><b id="tv-s"></b><p id="tv-y" aria-live="polite"></p><button class="btn red" id="tv-z">Zar at</button><button class="btn" id="tv-g">Geri al</button><button class="btn" id="tv-k">Masadan kalk</button></aside></div></section>
+
+<section class="screen dim hidden" id="scr-atari" aria-label="Atari"><div id="at"><canvas width="480" height="360" role="img" aria-label="Atari ekranı"></canvas><aside><h2></h2><b id="at-p" aria-live="polite"></b><p id="at-r"></p><button class="btn red" id="at-b">Başlat</button><button class="btn" id="at-k">Makineden ayrıl</button></aside></div></section>
+
+<section class="screen dim hidden" id="scr-dolap"><div class="panel wide shop"><header><div><h2>Buzdolabı</h2></div><b id="do-m" class="mny"></b><button class="btn sm" id="do-x">Kapat</button></header><div class="cards" id="do-c"></div><div class="go-f"><button class="btn red" id="do-h"></button></div></div></section>
 
 <section class="screen hidden" id="scr-pc" aria-label="Dükkân bilgisayarı"><div id="wos"></div></section>
 

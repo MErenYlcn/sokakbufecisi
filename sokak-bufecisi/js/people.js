@@ -27,7 +27,7 @@ export const ready = (k) => !!SRC[k];
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z), Q = () => new THREE.Quaternion();
 const X = V(1, 0, 0), Y = V(0, 1, 0), Z = V(0, 0, 1), DOWN = V(0, -1, 0);
-const v1 = V(), v2 = V(), v3 = V(), q1 = Q(), q2 = Q(), q3 = Q(), e1 = new THREE.Euler();
+const v1 = V(), v2 = V(), v3 = V(), v4 = V(), q1 = Q(), q2 = Q(), q3 = Q(), e1 = new THREE.Euler();
 const lerp = THREE.MathUtils.lerp, sin = Math.sin, cos = Math.cos;
 
 const cap = {}; // paylaşılan aksesuar malzemeleri
@@ -79,22 +79,24 @@ export class Person {
   _fing(S, c, t = .3) { const B = this.bind[S], b = this.b; b['Fing' + S].quaternion.setFromAxisAngle(B.curl, c); b['Tip' + S].quaternion.setFromAxisAngle(B.curl, c * 1.25); b['Thumb' + S].quaternion.setFromAxisAngle(B.curl, t * .5); }
   _leg(S, a, k, foot, side = 0) { // a: kalça açısı (+ ileri), k: diz, foot: ayak eğimi
     const b = this.b, B = this.bind[S], s = S === 'L' ? 1 : -1; v1.set(B.thigh.x * .28 + side * s, -1, 0).normalize(); v1.applyAxisAngle(X, -a); q1.setFromUnitVectors(B.thigh, v1); b['Thigh' + S].quaternion.copy(q1);
-    v2.set(B.shin.x * .1 + side * s * .3, -1, 0).normalize().applyAxisAngle(X, -a + k); q2.setFromUnitVectors(B.shin, v2); b['Shin' + S].quaternion.copy(q1.invert().multiply(q2)); q3.setFromAxisAngle(X, foot); b['Foot' + S].quaternion.copy(q2.invert().multiply(q3)); b['Toe' + S].rotation.x = 0;
+    v2.set(B.shin.x * .1 + side * s * .3, -1, 0).normalize().applyAxisAngle(X, -a + k); q2.setFromUnitVectors(B.shin, v2); b['Shin' + S].quaternion.copy(q1.invert().multiply(q2)); q3.setFromAxisAngle(X, foot); b['Foot' + S].quaternion.copy(q2.invert().multiply(q3)); b['Toe' + S].rotation.x = -Math.max(0, foot) * .7;
   }
   update(dt, cam) {
     this.t += dt; const b = this.b, t = this.t, sp = this.speed;
     if (cam) { this.box.center.set(this.g.position.x, this.g.position.y + .9, this.g.position.z); this.s.visible = cam.intersectsSphere(this.box); if (!this.s.visible) { this.ph += dt * (3.2 + sp * 2.4); return; } }
-    const w = Math.min(1, sp / 1.1), run = Math.max(0, Math.min(1, (sp - 2.2) / 2)); this.ph += dt * (sp > .05 ? 2.6 + sp * 2.25 : 0) * (1 / this.scale); const p = this.ph, sit = this.mode === 'sit';
+    const yum = (o, h, v) => (o === undefined ? h : o + (h - o) * (1 - Math.exp(-dt * v))); // adım boyu, koşu ve oturuş birden değil, yumuşayarak değişir
+    const w = this.wS = yum(this.wS, Math.min(1, sp / 1.1), 9), run = this.rS = yum(this.rS, Math.max(0, Math.min(1, (sp - 2.2) / 2)), 6), ot = this.oS = yum(this.oS, this.mode === 'sit' ? 1 : 0, 6.5);
+    let dy = this.g.rotation.y - (this.y0 === undefined ? this.g.rotation.y : this.y0); this.y0 = this.g.rotation.y; if (Math.abs(dy) > Math.PI) dy = 0; const yat = this.yS = yum(this.yS, Math.max(-1, Math.min(1, dy / Math.max(dt, .004) * .22)) * w, 5); // dönerken gövde içe yatar
+    this.ph += dt * (sp > .05 ? 2.6 + sp * 2.25 : w > .06 ? 2.2 * w : 0) * (1 / this.scale); const p = this.ph, sit = this.mode === 'sit';
     // nefes ve ağırlık aktarma
     const br = sin(t * 1.5) * .012, sw = sin(t * .55 + this.scale * 7) * (1 - w);
     const amp = lerp(0, lerp(.42, .72, run), w), H = b.Hips;
-    H.position.y = this.hipY + (sit ? -this.sitDrop() : -w * lerp(.018, .045, run) + Math.abs(sin(p)) * w * lerp(.028, .06, run)); H.position.x = sw * .018 * (sit ? 0 : 1);
-    H.rotation.set(run * .16 + w * .02, sin(p) * .10 * w, sw * .025 + cos(p) * .03 * w);
-    b.Spine.rotation.set(.01 + br + run * .06 + (this.mood < 0 ? .03 : 0), -sin(p) * .09 * w, -sw * .03); b.Chest.rotation.set(br * 1.2 + (sit ? -.02 : 0), -sin(p) * .11 * w, -sw * .02);
-    if (sit) { for (const S of ['L', 'R']) this._leg(S, 1.42, 1.42 + (S === 'L' ? .12 : -.1), 0, .10); }
-    else for (const S of ['L', 'R']) {
+    H.position.y = this.hipY + lerp(-w * lerp(.018, .045, run) + Math.abs(sin(p)) * w * lerp(.028, .06, run), -this.sitDrop(), ot); H.position.x = (sw * .018 + sin(p) * .012 * w) * (1 - ot);
+    const dog = Math.sin(ot * Math.PI) * .42; H.rotation.set(run * .16 + w * .02, sin(p) * .10 * w, sw * .025 + cos(p) * .03 * w - yat * .07); // dog: otururken ve kalkarken öne eğilme
+    b.Spine.rotation.set(.01 + br + run * .06 + dog + (this.mood < 0 ? .03 : 0), -sin(p) * .09 * w + yat * .1, -sw * .03 - yat * .05); b.Chest.rotation.set(br * 1.2 + (sit ? -.02 : 0), -sin(p) * .11 * w, -sw * .02);
+    for (const S of ['L', 'R']) {
       const o = S === 'L' ? 0 : Math.PI, a = sin(p + o), c = cos(p + o); const hip = a * amp + w * .10, knee = w * (lerp(.12, .30, run) + Math.max(0, c) * lerp(.92, 1.45, run) * (a < .8 ? 1 : .8)); const foot = w * (a > .55 ? -(a - .55) * .6 : Math.max(0, -a - .25) * .75);
-      const bend = Math.max(0, S === 'L' ? sw : -sw) * .10; this._leg(S, hip + bend * .5, knee + bend, foot, (1 - w) * .03);
+      const bend = Math.max(0, S === 'L' ? sw : -sw) * .10; this._leg(S, lerp(hip + bend * .5, 1.42, ot), lerp(knee + bend, 1.42 + (S === 'L' ? .12 : -.1), ot), foot * (1 - ot), lerp((1 - w) * .03, .10, ot));
     }
     // kollar
     for (const S of ['L', 'R']) {
@@ -114,7 +116,10 @@ export class Person {
       if (this.give > 0 && S === 'R') { const k = Math.sin(Math.min(1, this.give) * Math.PI); U.lerp(v2.set(s * .15, -.7, .7), k); F.lerp(v2.set(-s * .1, .15, 1).clone(), k); }
       if (this.eat && S === 'R') { const q = Math.max(0, Math.sin(t * 1.3)), k = q * q * (3 - 2 * q); U.set(s * .25, -1, .5 + k * .3); F.set(-s * .42, .35 + k * 1.05, .7); fc = .9; }
       if (this.angry && S === 'L') { U.set(s * .4, -.8, .5); F.set(-s * .1, .8 + sin(t * 9) * .3, .8); fc = .6; }
-      this._arm(S, U, F, tw); this._fing(S, fc * (S === 'L' ? 1 : 1), .4); b['Hand' + S].rotation.set(0, 0, 0);
+      // duruş değişince kol yeni yerine sıçramaz: aradaki fark kısa sürede erir
+      const K = (this.kol = this.kol || {})[S] = this.kol[S] || { u: new THREE.Vector3(), f: new THREE.Vector3(), du: new THREE.Vector3(), df: new THREE.Vector3(), a: null, tw, fc }, ak = `${this.mode}|${this.carry}|${!!this.eat}|${!!this.angry}|${!!(this.umb && this.umb.visible)}`; U = v3.copy(U).normalize(); F = v4.copy(F).normalize();
+      if (K.a !== null && K.a !== ak) { K.du.copy(K.u).sub(U); K.df.copy(K.f).sub(F); } K.a = ak; const er = Math.exp(-dt * 7.5); K.du.multiplyScalar(er); K.df.multiplyScalar(er); U.add(K.du); F.add(K.df); K.u.copy(U); K.f.copy(F); K.tw = tw = yum(K.tw, tw, 10); K.fc = fc = yum(K.fc, fc, 10);
+      this._arm(S, U, F, tw); this._fing(S, fc, .4); b['Hand' + S].rotation.set(0, 0, 0);
     }
     if (this.canta) this.canta.visible = !sit; if (this.elO) { b.HandR.getWorldPosition(v1); this.g.worldToLocal(v1); this.elO.position.set(v1.x + .035, v1.y + .015, v1.z + .055); this.elO.rotation.set(-.35, 1.2, 0); }
     if (this.talk > 0) this.talk -= dt; if (this.wave > 0) this.wave -= dt; if (this.give > 0) this.give -= dt * 1.6;
