@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { Batch, MAT, canvasTex, rng, yumak } from './build.js';
 import { lat, rb, boru } from './esya.js';
+import { salon } from './salon.js';
 import { tabloMat, haliTex } from './evesya.js';
 import * as CV from './cevre.js';
 
@@ -12,7 +13,7 @@ export const MEKAN = {
   emlak: { t: 'emlak', ad: 'Güven Emlak', s: ['Satılık dükkân · Satılık ev', '#0f3d5c', '#fff4d6'], n: 'Emlakçı', p: 'isadami', l: ['Dükkân da var, ev de var. Önce gez, sonra karar ver.', 'Ucuz diye alma, konumuna bak.', 'Deniz gören daire bekletmez usta.'] },
   emlak2: { t: 'emlak', ad: 'Yalı Emlak', s: ['Satılık dükkân · Satılık ev', '#0f3d5c', '#fff4d6'], n: 'Emlakçı', p: 'kadin', l: ['Deniz gören iki dairem var, istersen gezdireyim.', 'Çarşıdaki dükkânların ilanı da bende.'] },
   kafe: { t: 'kafe', ad: 'Çınar Kafe', s: ['Kahve · Limonata · Kurabiye', '#3b2a20', '#f6dfb4'], n: 'Kafeci', p: 'abla', l: ['Kahve yeni çekildi, kokusu sokağa taşıyor.', 'Cam kenarı boş, geç otur.'] },
-  kafe2: { t: 'kafe', ad: 'Sahil Kafe', s: ['Kahve · Limonata · Kurabiye', '#12475a', '#fff1cf'], n: 'Kafeci', p: 'esnaf', l: ['Lunaparktan çıkan buraya gelir.', 'Limonatayı kendim sıkıyorum.'] },
+  kafe2: { t: 'kafe', ad: 'Sahil Kafe', s: ['Kahve · Limonata · Kurabiye', '#12475a', '#fff1cf'], n: 'Kafeci', p: 'esnaf', l: ['Meydanda gezen sonunda buraya gelir.', 'Limonatayı kendim sıkıyorum.'] },
   sahaf: { t: 'kitap', ad: 'Köşe Sahaf', s: ['İkinci el kitap · Plak', '#4a2a1c', '#f3e2bd'], n: 'Sahaf', p: 'dede', l: ['Kitabı sevdin mi al, okuyunca geri getir.', 'Alt raftakiler benden yaşlı.'] },
   kutup: { t: 'kitap', ad: 'Mahalle Kütüphanesi', s: ['Sessiz okuma salonu', '#28483a', '#f3f0dc'], n: 'Kütüphaneci', p: 'hanim', l: ['Sessiz olalım lütfen.', 'Bu hafta en çok yemek kitapları okundu.'] },
   atolye: { t: 'sergi', ad: 'Çınarlı Resim Atölyesi', s: ['Resim kursu · Sergi', '#ece7dc', '#2c2a28'], n: 'Ressam', p: 'abla', l: ['Hepsini bu mahallede çizdik.', 'Kurs cumartesi günleri, çocuklar bayılıyor.'] },
@@ -77,12 +78,7 @@ class Kit {
 /* ---------- türler ---------- */
 const KOL = ['#7c2f28', '#2c4f6b', '#3f6a48', '#b98a34', '#5a3a62', '#d8cdb4', '#22262c', '#a65a34'].map((c) => new THREE.Color(c).getHex());
 const TUR = {
-  atari(k) {
-    const { B, a, b, z, w } = k, dolap = (x, Z, ry, i, col) => { const m = yer(x, F, Z, ry), e = (mt, W, H, D, X, Y, q, c, rx = 0) => B.geo(mt, rb(W, H, D, .02, 1), m.clone().multiply(yer(X, Y, q, 0, rx)), c); e('paint', .66, .95, .62, 0, .475, 0, col); e('paint', .66, .9, .34, 0, 1.36, -.14, col); for (const s of [-1, 1]) e('paint', .035, 1.86, .74, s * .335, .93, 0, 0x1b1c22); e('paint', .62, .05, .34, 0, 1.0, .2, 0x1b1c22, .16); e('lamp', .6, .2, .05, 0, 1.72, .1, 0xffd84a); const p = (X, Y, q) => { const v = new THREE.Vector3(X, Y, q).applyMatrix4(m); return [v.x, v.y, v.z]; }; B.quad('ekr', [p(-.27, 1.1, .09), p(.27, 1.1, .09), p(.27, 1.58, .045), p(-.27, 1.58, .045)], EUV(i), 0xffffff); B.geo('metal', new THREE.CylinderGeometry(.008, .008, .09, 8), m.clone().multiply(yer(-.16, 1.07, .2)), 0xcccccc); B.geo('paint', new THREE.SphereGeometry(.024, 12, 8), m.clone().multiply(yer(-.16, 1.12, .2)), 0xd8302a); [0xf4d23a, 0x3a8ad8, 0x4ac05a].forEach((c, q) => B.geo('paint', new THREE.CylinderGeometry(.018, .02, .018, 12), m.clone().multiply(yer(.06 + q * .07, 1.05, .19, 0, .16)), c)); const C = Math.abs(Math.cos(ry)) > .5; k.engel(x - (C ? .36 : .4), Z - (C ? .4 : .36), x + (C ? .36 : .4), Z + (C ? .4 : .36)); const v = p(0, 1.3, .1); if (i < 3) k.is(['Yılan oyna', 'Tuğla kır', 'Göktaşı oyna'][i], 'atari', ...v, 1.7, ['yilan', 'tugla', 'gok'][i]); };
-    const n = Math.floor((b - a - .4) / .92); for (let i = 0; i < n; i++) dolap(a + .55 + i * ((b - a - 1.1) / Math.max(1, n - 1)), z + .42, 0, i % 3, [0x7a2a8a, 0x1f6aa8, 0xc0402c][i % 3]); for (let i = 0; i < 3; i++) dolap(a + .42, z + 1.55 + i * .95, Math.PI / 2, (i + 1) % 3, [0x2a8a5a, 0xd07a1c, 0x4a3aa0][i]);
-    k.resim('r', z + 2.6, 1.7, 1.1, 1.1, 6, 'ekr'); k.tezgah(b - .62, z + 1.6, b - .05, z + 3.2, 0x2a1a4a); k.gor = [b - 1.05, z + 2.4, -Math.PI / 2]; k.hali((a + b) / 2, -2.3, 3, 2, 1);
-    for (const [y, c] of [[TAV - .12, 0xff4ad0], [TAV - .2, 0x4ad8ff]]) { B.box('lit', a, y, z, b, y + .03, z + .03, c); B.box('lit', a, y, z, a + .03, y + .03, -.4, c); B.box('lit', b - .03, y, z, b, y + .03, -.4, c); } k.lamba(w / 2, -2.4, TAV, 0x7a2a8a);
-  },
+  atari(k) { salon(k, F, TAV); },
   emlak(k) {
     const { B, a, b, z, w } = k; k.kutu('wood', b - 2.3, F, z + 1.1, b - .6, F + .7, z + 1.8, 0x7a5236); k.kutu('wood', b - 2.36, F + .7, z + 1.04, b - .54, F + .75, z + 1.86, 0x5e3f28); k.engel(b - 2.36, z + 1.04, b - .54, z + 1.86); k.gor = [b - 1.45, z + .62, 0]; k.kutu('paint', b - 1.05, F + .76, z + 1.3, b - .65, F + 1.04, z + 1.34, 0x1b1d20); for (let i = 0; i < 4; i++) B.box('paint', b - 2.2 + i * .012, F + .75 + i * .012, z + 1.25, b - 1.9 + i * .012, F + .76 + i * .012, z + 1.6, [0xffffff, 0xf3e7c4][i % 2]); k.sandalye(b - 1.9, z + 2.35, Math.PI, 0x3a3230, 0x2c4f6b); k.sandalye(b - 1.05, z + 2.35, Math.PI, 0x3a3230, 0x2c4f6b);
     k.resim('n', a + 1.2, 1.6, 1.5, 1.3, 4, 'ekr'); k.resim('l', z + 1.7, 1.6, 1.4, 1.3, 5, 'ekr'); k.resim('l', z + 3.4, 1.6, 1.2, 1.2, 4, 'ekr'); k.is('İlanlara bak', 'emlak', b - 1.45, F + .9, z + 1.6, 2.7); k.is('İlanlara bak', 'emlak', a + 1.2, 1.6, z + .1, 2); k.is('İlanlara bak', 'emlak', a, 1.6, z + 2.4, 2); k.saksi(a + .3, z + .35, 1.1); k.saksi(b - .3, -.75, .9); k.kanepe(a + .5, -1.3, Math.PI / 2, 1.5, 0x35506b); k.hali(w / 2, z + 3, 2.4, 1.5, 1); k.lamba(b - 1.45, z + 2, TAV, 0x0f3d5c); k.lamba(a + 1.3, z + 2.6, TAV, 0x0f3d5c);
@@ -134,7 +130,7 @@ const TUR = {
     k.resim(g ? 'r' : 'l', z + 2.6, 1.75, .95, .7, (q + 1) % 4); k.saksi(x0 + s * .32, z + .35, 1); if (q % 4 === 1) k.is('Eski albüme bak', 'album', X, F + .5, z + 2.8, 1.6); if (b - a > 7) { k.saksi(x0 + s * (b - a - .4), z + .4, 1.2); k.resim(g ? 'l' : 'r', z + 1.6, 1.7, .8, .6, (q + 2) % 4); } k.gor = [x0 + s * 2.6, z + 1.5, s * .3]; k.lamba(X + s * .6, z + 2.4, TAV, S); k.lamba(x0 + s * 3.4, z + 3, TAV, S);
   },
 };
-export const renk = (m) => { const q = m.k || 0; return { atari: ['flat', 0x2a2436, 0x2e2844], emlak: ['karo', 0xffffff, 0xe9e4d8], kafe: ['dama', 0xffffff, 0xdcc8a4], kitap: ['wood', 0xb08a62, 0xd8c8a4], muzik: ['wood', 0x9a7048, 0xc8d0d8], sergi: ['karo', 0xe8e6e0, 0xf6f4ee], spor: ['flat', 0x4a4e54, 0xd8dadb], sinema: ['cloth', 0x4a1a20, 0x3a1c22], cicek: ['tile', 0xffffff, 0xdde6d0], dernek: ['wood', 0xa8804e, 0xe4dcc6], terzi: ['wood', 0xb89468, 0xe8d8d8], ev: ['wood', [0xb08a5e, 0x9a7048, 0xc8a274][q % 3], [0xe9dfca, 0xd4dcd4, 0xe6d2c4, 0xd6dbe2, 0xeae0b8, 0xdcd4e0][q % 6]] }[m.t]; };
+export const renk = (m) => { const q = m.k || 0; return { atari: ['haliA', 0xffffff, 0x2c2838], emlak: ['karo', 0xffffff, 0xe9e4d8], kafe: ['dama', 0xffffff, 0xdcc8a4], kitap: ['wood', 0xb08a62, 0xd8c8a4], muzik: ['wood', 0x9a7048, 0xc8d0d8], sergi: ['karo', 0xe8e6e0, 0xf6f4ee], spor: ['flat', 0x4a4e54, 0xd8dadb], sinema: ['cloth', 0x4a1a20, 0x3a1c22], cicek: ['tile', 0xffffff, 0xdde6d0], dernek: ['wood', 0xa8804e, 0xe4dcc6], terzi: ['wood', 0xb89468, 0xe8d8d8], ev: ['wood', [0xb08a5e, 0x9a7048, 0xc8a274][q % 3], [0xe9dfca, 0xd4dcd4, 0xe6d2c4, 0xd6dbe2, 0xeae0b8, 0xdcd4e0][q % 6]] }[m.t]; };
 export const vitrin = (t) => t !== 'ev';
 const bos = { quad() {}, box() {}, geo() {}, cyl() {} };
 /* yalnız engelleri ve işlemleri çıkarır; ağ kurmaz */
@@ -144,7 +140,7 @@ export function planla(id, w, d, p) { const k = new Kit(bos, w, d, p, id.length 
 export class Mekanlar {
   constructor(scene, L) { this.scene = scene; this.L = L; this.in = null; this.sira = []; for (let i = 0; i < 3; i++) if (!MAT['hali' + i]) MAT['hali' + i] = new THREE.MeshStandardMaterial({ map: haliTex(i), roughness: 1, vertexColors: true }); MAT.tablo = MAT.tablo || tabloMat(); this.filmT = 0; }
   kur(m) {
-    const B = new Batch(1e6), k = new Kit(B, m.w, m.d, m.p, m.id.length * 7 + (MEKAN[m.id].k || 0)); TUR[MEKAN[m.id].t](k, MEKAN[m.id].k || 0); const g = new THREE.Group(); B.flush(g, MAT, { glass: 1, lamp: 1, lit: 1, ekr: 1, tablo: 1, hali0: 1, hali1: 1, hali2: 1 });
+    const B = new Batch(1e6), k = new Kit(B, m.w, m.d, m.p, m.id.length * 7 + (MEKAN[m.id].k || 0)); TUR[MEKAN[m.id].t](k, MEKAN[m.id].k || 0); const g = new THREE.Group(); B.flush(g, MAT, { glass: 1, camk: 1, lamp: 1, lit: 1, ekr: 1, tablo: 1, hali0: 1, hali1: 1, hali2: 1 });
     if (k.perde) { const [x, y, z, W, H] = k.perde; this.film = this.film || new THREE.MeshBasicMaterial({ map: canvasTex(384, 160, (c) => c.fillRect(0, 0, 384, 160)) }); const p = new THREE.Mesh(new THREE.PlaneGeometry(W, H), this.film); p.position.set(x, y, z); g.add(p); g.userData.film = 1; }
     g.position.set(m.ox, 0, m.oz); g.rotation.y = m.r * Math.PI / 2; g.traverse((o) => { o.castShadow = false; o.updateMatrix(); o.matrixAutoUpdate = false; }); this.scene.add(g); m.g = g; this.sira.push(m); if (this.sira.length > 7) { let u = null, d = -1; for (const q of this.sira) if (q !== m && q !== this.in && q.dd > d) { d = q.dd; u = q; } if (u) this.sok(u); }
   }

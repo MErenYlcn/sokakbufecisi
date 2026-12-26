@@ -34,10 +34,13 @@ export const CARS = [path(IN), path([[X1, S1, 3], [-X1, S1, 3], [-X1, N1, 3], [X
 /* yaya yolları: loop değilse uçta geri döner */
 export const WALKS = [{ loop: true, p: [[-32, 13], [32, 13], [32, -4.4], [-32, -4.4]] }, { p: [[-43.5, 26.7], [40, 26.7]] }, { loop: true, p: [[-32, 13], [32, 13], [32, -19], [-32, -19]] }, { p: [[-43.5, -30.9], [43.5, -30.9]] }, { p: [[-44, -15.5], [-44, 26]] }, { p: [[44, 10.5], [44, -31]] },
   /* yan mahalleler: b 'w' batı, 'e' doğu */
+  { b: 'e', loop: true, p: [[80.4, -3], [86, -9.6], [93, -8.2], [99.8, -5], [99.4, 1.4], [92, 7.4], [85.6, 3.4]] },
   { b: 'w', p: [[-74.9, -28], [-74.9, 55.4]] }, { b: 'w', p: [[-62.4, -18], [-62.4, 67.5]] }, { b: 'w', loop: true, p: [[-79, -13.5], [-79, 8], [-106, 8], [-106, -13.5]] }, { b: 'w', p: [[-36, 3.7], [-62, 3.7]] },
   { b: 'e', p: [[74.9, 23], [74.9, -60.4]] }, { b: 'e', p: [[62.4, 13], [62.4, -72.5]] }, { b: 'e', loop: true, p: [[79, 8.5], [79, -13], [101, -13], [101, 8.5]] }, { b: 'e', p: [[36, -12.3], [62, -12.3]] }];
 /* park yerleri: tür, renk, x, z, çeyrek dönüş (0 doğuya, 1 kuzeye, 2 batıya, 3 güneye bakar) */
-export const PARK = [['taxi', 0xd9a420, -14.2, 23.3, 0], ['hatch', 0x7a1f22, 3.2, 23.3, 0], ['ticari', 0xe6e4dc, 24, 23.3, 0], ['sedan', 0x34495e, 10, -28.3, 2], ['hatch', 0xc2c5c7, -17, -28.3, 2], ['sedan', 0x51604a, -41.3, 4.5, 3], ['ticari', 0x3c5a4a, 41.3, -9, 1]];
+export const PARK = [['taxi', 0xd9a420, -14.2, 23.3, 0], ['hatch', 0x7a1f22, 3.2, 23.3, 0], ['ticari', 0xe6e4dc, 24, 23.3, 0], ['sedan', 0x34495e, 10, -28.3, 2], ['hatch', 0xc2c5c7, -17, -28.3, 2], ['sedan', 0x51604a, -41.3, 4.5, 3], ['ticari', 0x3c5a4a, 41.3, -9, 1],
+  /* yan mahallelerin caddesi: dış kaldırıma yanaşmış araçlar */
+  ...[[-1, [[-13.4, 'hatch', 0x8d9296], [-7.6, 'sedan', 0x23272c], [13.6, 'hatch', 0xe9e7e0], [19.2, 'ticari', 0xd6d8d8], [33.6, 'sedan', 0x6b1f24], [39.2, 'hatch', 0x2f4a66], [50.4, 'sedan', 0xb4b6b4]]], [1, [[-12.6, 'sedan', 0xe6e4de], [-1.6, 'hatch', 0x5a5f58], [13.8, 'ticari', 0x9aa0a2], [19.4, 'sedan', 0x1f3a34], [34, 'hatch', 0xb03028], [44.8, 'sedan', 0x7c7f82], [50.6, 'hatch', 0xdcdad2]]]].flatMap(([s, L]) => L.map(([v, t, c]) => [t, c, 71.95 * s, CZ - v * s, s < 0 ? 3 : 1, s < 0 ? 'w' : 'e']))];
 
 /* ---------- atlaslar ---------- */
 /* lekeler: 4x4 göz (8-10 duvar yazısı, 11 yırtık afişler, 12 rutubet, 13 klima akıntısı, 14 çıkartmalar, 15 dökülmüş sıva). 0 çatlak, 1 yama, 2 yağ, 3 mazgal, 4 rögar, 5 kir geçişi, 6 duvar akıntısı, 7 yaprak ve toz */

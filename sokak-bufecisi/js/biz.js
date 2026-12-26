@@ -14,7 +14,7 @@ export const EVLER = {
   cinar: { ad: 'Çınar Apartmanı', mah: 'Çınarlı', price: 1800, stil: 0, dol: 4, din: 8, desc: 'Pencereleri parka ve caddeye bakar. Altında kafe var.' },
   akasya: { ad: 'Akasya Apartmanı', mah: 'Çınarlı', price: 5200, stil: 1, dol: 6, din: 14, desc: 'Basket sahasının yanında, sakin köşe. Geniş dolaplı.' },
   fener: { ad: 'Fener Apartmanı', mah: 'Yalı', price: 7400, stil: 2, dol: 8, din: 20, desc: 'Halı sahaya bakar, sahile iki dakika. Yeni boyalı.' },
-  yali: { ad: 'Yalı Apartmanı', mah: 'Yalı', price: 9500, stil: 3, dol: 10, din: 28, desc: 'Lunaparkı ve denizi gören en güzel daire.' },
+  yali: { ad: 'Yalı Apartmanı', mah: 'Yalı', price: 9500, stil: 3, dol: 10, din: 28, desc: 'Meydanı ve denizi gören en güzel daire.' },
 };
 export const evSat = (id) => Math.round(EVLER[id].price * .7);
 /* dolaptaki yemekler. t: tokluk, r: raf sırası */
@@ -118,7 +118,7 @@ export const LOOK = {
 export const ADS = { ilan: { n: 'El ilanı', c: 40, d: 'Bugün dükkâna %25 daha sık müşteri gelir.' }, sosyal: { n: 'Sosyal medya reklamı', c: 60, d: 'Bugün dükkâna %35 daha sık müşteri gelir.' } };
 
 /* eski kayıtta olmayan alanların güvenli varsayılanları */
-export function bizDefaults() { return { shop: null, stock: {}, boxes: [], reviews: [], online: { on: false, list: [], n: 0 }, look: {}, lookOwn: {}, ads: {}, disc: false, fin: newFin(), hist: [], fis: [], nav: '', h: OPEN_H, tut: 0, bf: false, up: false, run: null, tabs: [], depo: {}, staff: [], ups: {}, aday: null, dkd: {}, ekd: {}, ambar: {}, sip: null, spot: null, uy: 0, srv: 2, oz: [], dog: {}, raf: 100, koh: {}, os: null, kpl: {}, bsec: 'on', cih: {}, lek: [], due: null, borc: null, bec: { hiz: 0, paz: 0, yan: 0 }, kir: temizlik(), sad: sadik(), fy: {}, taz: {}, boz: [], hsr: { f: 0, b: 0, kap: 0, ilac: 0 }, ev: 'cinar', evler: ['cinar'], dolap: { elma: 2, yogurt: 1, borek: 1 }, tok: 75, kes: {}, rek: { yilan: 0, tugla: 0, gok: 0, basket: 0, gol: 0 } }; }
+export function bizDefaults() { return { shop: null, stock: {}, boxes: [], reviews: [], online: { on: false, list: [], n: 0 }, look: {}, lookOwn: {}, ads: {}, disc: false, fin: newFin(), hist: [], fis: [], nav: '', h: OPEN_H, tut: 0, bf: false, up: false, run: null, tabs: [], depo: {}, staff: [], ups: {}, aday: null, dkd: {}, ekd: {}, ambar: {}, sip: null, spot: null, uy: 0, srv: 2, oz: [], dog: {}, raf: 100, koh: {}, os: null, kpl: {}, bsec: 'on', cih: {}, lek: [], due: null, borc: null, bec: { hiz: 0, paz: 0, yan: 0 }, kir: temizlik(), sad: sadik(), fy: {}, taz: {}, boz: [], hsr: { f: 0, b: 0, kap: 0, ilac: 0 }, ev: 'cinar', evler: ['cinar'], dolap: { elma: 2, yogurt: 1, borek: 1 }, tok: 75, av: 0, kes: {}, rek: { yilan: 0, tugla: 0, gok: 0, labirent: 0, basket: 0, gol: 0 } }; }
 export const newFin = () => ({ ciro: 0, online: 0, malzeme: 0, fatura: 0, reklam: 0, yatirim: 0, maas: 0, bahsis: 0, tost: 0, patso: 0, izgara: 0, burger: 0, icecek: 0, tezgah: 0, firin: 0, kasap: 0, manav: 0, bakkal: 0 }); // alt satırlar ciro ve malzeme toplamının dökümüdür;
 /* ---------- bölmeler: her biri ayrı açılır, seçilir ve gerektiğinde müşteriye kapatılır ---------- */
 export const BOL = {
@@ -166,7 +166,7 @@ const person = (p) => (obj(p) && p.r in ROLE && typeof p.ad === 'string' ? { ad:
 export function bizMerge(d, e) {
   if (!obj(e)) return d;
   if (Array.isArray(e.evler)) d.evler = Object.keys(EVLER).filter((k) => e.evler.includes(k)); if (!d.evler.length) d.evler = ['cinar']; d.ev = d.evler.includes(e.ev) ? e.ev : d.evler[0]; // ev alanı olmayan eski kayıt Çınar Apartmanı'nda sürer
-  if (obj(e.dolap)) { d.dolap = {}; for (const k in YEMEK) { const n = Math.min(EVLER[d.ev].dol, num(e.dolap[k], 0) | 0); if (n > 0) d.dolap[k] = n; } } d.tok = Math.max(0, Math.min(100, num(e.tok, 75))); if (obj(e.kes)) for (const k in e.kes) if (/^[a-z0-9]{1,12}$/.test(k) && e.kes[k]) d.kes[k] = 1; if (obj(e.rek)) for (const k in d.rek) d.rek[k] = Math.max(0, num(e.rek[k], 0) | 0);
+  if (obj(e.dolap)) { d.dolap = {}; for (const k in YEMEK) { const n = Math.min(EVLER[d.ev].dol, num(e.dolap[k], 0) | 0); if (n > 0) d.dolap[k] = n; } } d.tok = Math.max(0, Math.min(100, num(e.tok, 75))); d.av = Math.min(999, Math.max(0, num(e.av, 0) | 0)); if (obj(e.kes)) for (const k in e.kes) if (/^[a-z0-9]{1,12}$/.test(k) && e.kes[k]) d.kes[k] = 1; if (obj(e.rek)) for (const k in d.rek) d.rek[k] = Math.max(0, num(e.rek[k], 0) | 0);
   d.kir = temizlik(e.kir); d.sad = sadik(e.sad);
   if (e.shop in SITES) d.shop = e.shop; if (obj(e.stock)) for (const k in COST) if (num(e.stock[k], -1) >= 0) d.stock[k] = Math.floor(e.stock[k]);
   if (Array.isArray(e.boxes)) d.boxes = e.boxes.filter((b) => b && (b.id in COST || b.id in EQ) && b.n > 0).slice(0, 60).map((b) => ({ id: b.id, n: b.n | 0, t: num(b.t, 0), ...(b.kd ? { kd: kdN(b.kd) } : {}) }));
