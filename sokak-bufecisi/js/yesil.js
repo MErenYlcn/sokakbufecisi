@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import * as CV from './cevre.js';
 import { MAT, rng, yumak } from './build.js';
+import * as TB from './tabela.js';
 import { DUV, CZ } from './sokak.js';
 import { SK as ES, boru, lat, rb } from './esya.js';
 
@@ -56,7 +57,7 @@ export function park(W) { // x -112..-76.5, z -19.5..14.5
   for (const [x, z] of [[-104, -11.6], [-81.2, -11.4], [-81.2, -1.8], [-96.8, 10.4], [-84.6, 10.4]]) { B.geo('kaucuk', new THREE.CylinderGeometry(.95, 1, .05, 26), yer(x, .15, z), 0x5a4432); for (let i = 0; i < 18; i++) { const a = i * .3491, G = kaya(R); B.geo('stone', G, yer(x + cos(a) * .98, .17, z + sin(a) * .98, 0, R() * 6, 0, V(.13, .1, .12)), R.p([0xb4aea2, 0x9a9488])); } for (let i = 0; i < 9; i++) { const a = i * 2.4, r = .25 * Math.sqrt(i), X = x + cos(a) * r, Z = z + sin(a) * r; B.geo('yaprak', yumak(.2, 5), yer(X, .36, Z), 0xb8c8a0); for (let q = 0; q < 3; q++) CV.cicekKoy(B, X + R.r(-.16, .16), .5 + R() * .12, Z + R.r(-.16, .16), .055, [0xc8324a, 0xe88a9a, 0xf0d0c4, 0xe0a030][(i + (x | 0)) & 3], q); } }
   alet(W, -88.2, -16.8, 0, 0); alet(W, -90.6, -16.6, 1, .2); alet(W, -99.6, -16.8, 2, -.1);
   for (const [x, z] of [[-84, -12.2], [-99.2, -12.2], [-90.6, 9.35], [-80.4, .2]]) { ES.kova(B, x, z); W.solid(x - .2, z - .2, x + .2, z + .2); B.f = null; }
-  { const x = -78.6, z = -5.4; for (const s of [-.55, .55]) B.cyl('iron', x, .1, 1.9, z + s, .035, .035, 0x3a4438, 8); B.box('wood', x - .03, .95, z - .55, x + .03, 1.75, z + .55, 0x5c4430); B.box('paint', x + .03, 1.0, z - .5, x + .04, 1.7, z + .5, 0xe8e0cc); for (const [y, h, a, b, c] of [[1.55, .1, -.45, .45, 0x2f5a44], [1.12, .36, -.45, -.02, 0x9ab488], [1.35, .03, .06, .45, 0x6a6258], [1.27, .03, .06, .38, 0x6a6258], [1.19, .03, .06, .42, 0x6a6258]]) B.box('paint', x + .04, y, z - b, x + .044, y + h, z - a, c); B.box('wood', x - .16, 1.88, z - .7, x + .16, 1.93, z + .7, 0x4a3626); W.solid(x - .06, z - .6, x + .06, z + .6); }
+  { const x = -78.6, z = -5.4; for (const s of [-.55, .55]) B.cyl('iron', x, .1, 1.9, z + s, .035, .035, 0x3a4438, 8); B.box('wood', x - .03, .95, z - .55, x + .03, 1.75, z + .55, 0x5c4430); TB.levha(W, x + .045, 1.35, z, PI / 2, 1.0, .7, TB.parkPano, { duz: 1, px: 900 }); B.box('wood', x - .16, 1.88, z - .7, x + .16, 1.93, z + .7, 0x4a3626); W.solid(x - .06, z - .6, x + .06, z + .6); }
 }
 export function sahil(W) { // Yalı: çim kenarı, liman babaları, çöp kovaları, salon masaları
   const B = W.B, R = rng(515); B.zone = 'e'; B.f = null; bordur(B, 97.4, -46, 97.4, -19.5); bordur(B, 88, -19.5, 97.4, -19.5); for (let i = 0; i < 420; i++) { const x = R.r(88.2, 97.2), z = R.r(-45.8, -19.8), dip = x > 96.6 || z > -20.3; if (!dip && R() < .4) continue; demet(B, x, z, .115, R.r(.26, .5), dip ? R.r(.14, .3) : R.r(.07, .15), R.p(OT), R() * 3); }

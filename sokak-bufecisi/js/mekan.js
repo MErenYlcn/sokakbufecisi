@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { Batch, MAT, canvasTex, rng, yumak } from './build.js';
 import { lat, rb, boru } from './esya.js';
+import { dukkan } from './tabela.js';
 import { salon } from './salon.js';
 import { tabloMat, haliTex } from './evesya.js';
 import * as CV from './cevre.js';
@@ -33,7 +34,7 @@ for (let i = 0; i < 25; i++) { const e = EVS[i % EVS.length]; MEKAN['ev' + i] = 
 for (const k in MEKAN) MEKAN[k].id = k;
 const TS = Object.keys(MEKAN).filter((k) => MEKAN[k].s), TN = 20, KUCUK = matchMedia('(pointer: coarse)').matches ? 1 : 1.5;
 export const tabelaUV = (id) => { const i = TS.indexOf(id), v = 1 - (i + 1) / TN; return [[0, v + .001], [1, v + .001], [1, v + 1 / TN - .001], [0, v + 1 / TN - .001]]; };
-export const tabelaAtlas = () => canvasTex(1024 * KUCUK, TN * 128 * KUCUK, (c) => { c.scale(KUCUK, KUCUK); TS.forEach((k, i) => { const q = MEKAN[k], [alt, bg, fg] = q.s, y = i * 128, g = c.createLinearGradient(0, y, 0, y + 128); c.fillStyle = bg; c.fillRect(0, y, 1024, 128); g.addColorStop(0, 'rgba(255,255,255,.14)'); g.addColorStop(1, 'rgba(0,0,0,.26)'); c.fillStyle = g; c.fillRect(0, y, 1024, 128); c.strokeStyle = fg; c.globalAlpha = .5; c.lineWidth = 3; c.strokeRect(12, y + 11, 1000, 106); c.globalAlpha = 1; c.fillStyle = fg; c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = '800 62px "Baloo 2",sans-serif'; c.fillText(q.ad.toLocaleUpperCase('tr'), 512, y + 54, 940); c.font = '800 25px Nunito,sans-serif'; c.globalAlpha = .88; c.fillText(alt, 512, y + 98); c.globalAlpha = 1; }); });
+export const tabelaAtlas = () => canvasTex(1024 * KUCUK, TN * 128 * KUCUK, (c) => { c.scale(KUCUK, KUCUK); TS.forEach((k, i) => { const q = MEKAN[k], [alt, bg, fg] = q.s; dukkan(c, i * 128, i + 1, q.ad.toLocaleUpperCase('tr'), alt, bg, fg); }); });
 /* ekran atlası: 0 yılan, 1 tuğla, 2 göktaşı, 3 televizyon; alt sıra ilan kâğıtları ve harita */
 export const ekranMat = () => new THREE.MeshBasicMaterial({ vertexColors: true, map: canvasTex(1024, 512, (c) => {
   const T = (i, f) => { c.save(); c.translate((i % 4) * 256, (i >> 2) * 256); c.beginPath(); c.rect(0, 0, 256, 256); c.clip(); f(); c.restore(); }, R = rng(77), yaz = (t, y, k, b = 34) => { c.fillStyle = k; c.font = `800 ${b}px "Baloo 2",sans-serif`; c.textAlign = 'center'; c.fillText(t, 128, y, 240); };

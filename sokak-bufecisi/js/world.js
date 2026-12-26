@@ -10,6 +10,7 @@ import { SK as ES, RAF } from './esya.js';
 import { SITES, GOODS, EQUIP } from './biz.js';
 import { plan } from './icmekan.js';
 import * as MH from './mahalle.js';
+import * as TB from './tabela.js';
 import { MD, tabelaAtlas, ekranMat } from './mekan.js';
 
 export const ARA = { x0: 19.5, x1: 23.5, z0: CZ + OZ + WALK, z2: CZ + OZ + WALK + 17.4 }; // ara sokak: ağzı güney kaldırımında
@@ -35,11 +36,7 @@ const signRow = {}; SK.forEach((k, i) => signRow[k] = i);
 function signAtlas() {
   return canvasTex(1024 * IKI, 1536 * IKI, (c) => { c.scale(IKI, IKI);
     SK.forEach((k, i) => {
-      const s = SHOPS[k], y = i * 128; c.fillStyle = s.bg; c.fillRect(0, y, 1024, 128);
-      const g = c.createLinearGradient(0, y, 0, y + 128); g.addColorStop(0, 'rgba(255,255,255,.16)'); g.addColorStop(.5, 'rgba(255,255,255,.02)'); g.addColorStop(1, 'rgba(0,0,0,.34)'); c.fillStyle = g; c.fillRect(0, y, 1024, 128); { const q = c.createRadialGradient(512, y + 60, 10, 512, y + 60, 460); q.addColorStop(0, 'rgba(255,220,170,.22)'); q.addColorStop(1, 'rgba(0,0,0,.24)'); c.save(); c.beginPath(); c.rect(0, y, 1024, 128); c.clip(); c.fillStyle = q; c.fillRect(0, y, 1024, 128); const R = rng(i * 13 + 3); for (let e = 0; e < 16; e++) { const x = R.r(0, 1024), w = R.r(2, 12), h = R.r(20, 110), u = c.createLinearGradient(0, y, 0, y + h); u.addColorStop(0, 'rgba(25,18,12,.3)'); u.addColorStop(1, 'rgba(25,18,12,0)'); c.fillStyle = u; c.fillRect(x, y, w, h); } c.restore(); }
-      c.strokeStyle = s.fg; c.globalAlpha = .55; c.lineWidth = 3; c.strokeRect(12, y + 11, 1000, 106); c.globalAlpha = 1;
-      c.fillStyle = s.fg; c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = '800 66px "Baloo 2",sans-serif'; c.fillText(s.name, 512, y + (s.sub ? 54 : 70));
-      if (s.sub) { c.font = '800 24px Nunito,sans-serif'; c.globalAlpha = .85; c.fillText(s.sub, 512, y + 99); c.globalAlpha = 1; }
+      const s = SHOPS[k]; TB.dukkan(c, i * 128, i, s.name, s.sub, s.bg, s.fg);
     });
   });
 }
@@ -185,7 +182,7 @@ export class World {
     if (o.cumba) { // cumba: çıkma
       const a = w * .22, b = w * .78, y0 = gh + .05, y1 = gh + Math.min(2, o.floors) * fh - .25, d = 1.0, cc = o.cumba; B.box('wood', a, y0, 0, b, y1, d, cc, 'b');
       B.box('wood', a - .1, y1, 0, b + .1, y1 + .14, d + .12, trim); B.box('wood', a - .05, y0 - .1, 0, b + .05, y0, d + .05, trim);
-      for (const X of [a + .15, (a + b) / 2, b - .15]) { const s = new THREE.Shape(); s.moveTo(0, 0); s.lineTo(0, -.8); s.quadraticCurveTo(.15, -.15, .85, 0); const g = new THREE.ExtrudeGeometry(s, { depth: .1, bevelEnabled: false }); B.geo('wood', g, new THREE.Matrix4().makeRotationY(-Math.PI / 2).setPosition(X + .05, y0 - .1, .02), trim); }
+      for (const X of o.shop || o.mek ? [a + .15, b - .15] : [a + .15, (a + b) / 2, b - .15]) { const s = new THREE.Shape(); s.moveTo(0, 0); s.lineTo(0, -.8); s.quadraticCurveTo(.15, -.15, .85, 0); const g = new THREE.ExtrudeGeometry(s, { depth: .1, bevelEnabled: false }); B.geo('wood', g, new THREE.Matrix4().makeRotationY(-Math.PI / 2).setPosition(X + .05, y0 - .1, .02), trim); }
       for (let f = 0; f < Math.min(2, o.floors); f++) { const y = gh + f * fh, nn = 3, W = .72, G = (b - a - nn * W) / (nn + 1); for (let i = 0; i < nn; i++) { const X = a + G + i * (W + G), k = Math.floor(R() * 8), u = (k % 4) / 4, v = k < 4 ? .5 : 0; B.quad('win', [[X, y + .75, d + .012], [X + W, y + .75, d + .012], [X + W, y + 2.2, d + .012], [X, y + 2.2, d + .012]], [[u + .02, v + .01], [u + .23, v + .01], [u + .23, v + .49], [u + .02, v + .49]], 0xffffff); for (const e of [[X - .08, y + .67, X, y + 2.28], [X + W, y + .67, X + W + .08, y + 2.28], [X, y + 2.2, X + W, y + 2.28], [X - .1, y + .63, X + W + .1, y + .75], [X + W / 2 - .02, y + .75, X + W / 2 + .02, y + 2.2], [X, y + 1.7, X + W, y + 1.73]]) B.box('paint', e[0], e[1], d, e[2], e[3], d + .06, trim, 'b'); } }
     }
     if (o.only) return; const top = gh + o.floors * fh; B.box('plaster', -.12, top, -.3, w + .12, top + .16, .3, trim); B.box('plaster', -.05, top + .16, -.25, w + .05, top + .30, .16, trim);
@@ -206,7 +203,7 @@ export class World {
   shop(o, gh) {
     if (o.shop === 'spot') return this.batak(o, gh); const B = this.B, w = o.w, k = o.shop, S = SHOPS[k], i = SK.indexOf(k), op = !!S.sells, d = op ? ROOM : 2.6, y1 = 2.75, cc = o.scol || 0xddd2c0, m = o.base || 'stone', dw = op ? 1.3 : 1.05, dx = w - .45 - dw, p = .42;
     B.box(m, 0, 0, -d, p, gh, 0, cc, 'd'); B.box(m, w - p, 0, -d, w, gh, 0, cc, 'd'); B.box(m, p, y1, -.24, w - p, gh, 0, cc, 'd'); B.box('flat', p, y1, -d, w - p, y1 + .1, -.24, 0xe8e2d4);
-    const sign = () => { const sv = 1 - (signRow[k] + 1) / 12; B.box('paint', .15, 2.92, 0, w - .15, 3.62, .12, S.bg, 'b'); const sw = Math.min(w - .3, 5.6), sx = (w - sw) / 2; B.quad('sign', [[sx, 2.92, .125], [sx + sw, 2.92, .125], [sx + sw, 3.62, .125], [sx, 3.62, .125]], [[0, sv + .001], [1, sv + .001], [1, sv + 1 / 12 - .001], [0, sv + 1 / 12 - .001]], 0xffffff); };
+    const sign = () => { const sv = 1 - (signRow[k] + 1) / 12; B.box('paint', .15, 2.92, 0, w - .15, 3.62, .12, S.bg, 'b'); const sw = Math.min(w - .3, 5.6), sx = (w - sw) / 2; B.quad('sign', [[sx, 2.92, .125], [sx + sw, 2.92, .125], [sx + sw, 3.62, .125], [sx, 3.62, .125]], [[0, sv + .001], [1, sv + .001], [1, sv + 1 / 12 - .001], [0, sv + 1 / 12 - .001]], 0xffffff); TB.yanlar(B, 'sign', w, sx, sw, [[0, sv + .001], [1, sv + .001], [1, sv + 1 / 12 - .001], [0, sv + 1 / 12 - .001]]); };
     B.box('metal', p, 2.62, -.04, w - p, 2.92, .1, 0x9aa1a4); // kepenk kutusu
     if (o.shut) { const n = Math.round((w - 2 * p) / 2.5), u = PUV(11), W = (w - 2 * p) / n; for (let i = 0; i < n; i++) for (const y of [.14, 1.38]) B.quad('plate', [[p + i * W, y, -.08], [p + (i + 1) * W, y, -.08], [p + (i + 1) * W, y + 1.24, -.08], [p + i * W, y + 1.24, -.08]], u, i % 2 ? 0xf4f0ea : 0xffffff); for (let i = 1; i < n; i++) B.box('metal', p + i * W - .04, .14, -.09, p + i * W + .04, 2.62, -.03, 0x7e8588); B.box('flat', p, .14, -.1, w - p, .24, -.02, 0x3c4042); B.quad('plate', [[w * .3, 1.25, -.07], [w * .3 + .6, 1.25, -.07], [w * .3 + .6, 1.85, -.07], [w * .3, 1.85, -.07]], PUV(9), 0xffffff); return sign(); }
     B.box('tile', p, .14, -d, w - p, .16, 0, 0xc9b79c, 'd'); let PL = null; // zemin
@@ -344,7 +341,7 @@ export class World {
       X('stone', 2.6 + w, 0, FACE - .03, 3.35 + w, .62, FACE, st); X('stone', -2.9, 0, FACE - .03, -2.6, .62, FACE, st); X('stone', -2.9, 0, FACE, -2.87, .62, 5.5, st); X('stone', X1, 0, REAR, 3.35 + w, .62, REAR + .03, st); X('stone', -2.6, 0, FACE - .03, 2.6 + w, .03, -.62, 0xbfb6a6); // taş etek ve eşik
       sol(2.6 + w, FACE - .03, 3.35 + w, REAR + .03); sol(-2.9, FACE - .03, -2.6, 5.5); sol(-2.87, 8.9, -2.7, REAR);
       const p = t.x + 2.87; B.box('plaster', p, 2.95, F - .3, b, 3.6, F, pc); B.box('plaster', p, 2.95, 1, b, 3.6, 1.3, pc); for (const z of [3.2, 6, 8.8]) { B.box('lamp', (p + b) / 2 - .16, 3.52, z - .16, (p + b) / 2 + .16, 3.6, z + .16, 0xfff1d4); }
-      B.zone = 's'; this.sprite('PASAJ', '#fff3d6', '#26332d', (p + b) / 2, 3.28, F + .02, 0, 1.3, .46); B.zone = ''; this.sprite('PASAJ', '#fff3d6', '#26332d', (p + b) / 2, 3.28, .98, Math.PI, 1.3, .46); });
+      B.zone = 's'; TB.harf(this, 'PASAJ', { x: (p + b) / 2, y: 3.12, z: F + .05, h: .3, en: 1.3, c: 0xe0b860, isik: 0xffb84a }); B.zone = ''; TB.harf(this, 'PASAJ', { x: (p + b) / 2, y: 3.12, z: .95, ry: Math.PI, h: .3, en: 1.3, c: 0xe0b860, isik: 0xffb84a }); });
   }
   /* büfenin üstündeki birinci kat ayrı gruptadır: üst kat açılınca yerini kiosk.js'teki gerçek kat alır. S cadde cephesi, N arka cephe, T döşeme */
   kapaliKat(id, a, b, color, fs, fn, i) {
@@ -418,7 +415,7 @@ export class World {
     const z0 = HOUSE_Z + .5; cable([-26.6, H, z0], [25.6, H, z0], 2.1); cable([-26.6, H - .4, z0], [-10, 7.4, 1], .8); cable([-26.6, H - .4, z0], [-29, 7, 1], .3); cable([25.6, H - .4, z0], [9, 7.6, 1], .9); cable([25.6, H - .5, z0], [27, 6.8, 1], .4); cable([-26.6, H, z0], [-33.4, H, -2.5], .4); cable([25.6, H, z0], [33.4, H, -2.5], .4); cable([-33.4, H, -2.5], [-28.5, H, w], 1.2); cable([33.4, H, -2.5], [29, H, w], 1.2); cable([33.4, H, -2.5], [19.4, H, -20.4], 1); cable([-33.4, H, -2.5], [-17, H, -20.4], 1);
     for (const [i, x, y] of [[0, -30, 7], [1, -7, 7.6], [2, 16, 7.2], [3, 27, 7.4]]) cable([S[i], H - .4, w], [x, y, CZ + OZ + WALK], .3, 's'); cable([-4, H - .4, w], [-8, 7.2, FRONT_Z], .9, 's'); cable([13, H - .4, w], [7, 7.4, FRONT_Z], .9, 's'); cable([29, H - .4, w], [26, 7.4, FRONT_Z], .9, 's');
   }
-  sprite(text, fg, bg, x, y, z, ry, w, h) { const en = Math.max(256, Math.min(1024, Math.round(128 * w / h))), t = canvasTex(en, 128, (c) => { c.fillStyle = bg; c.fillRect(0, 0, en, 128); c.fillStyle = fg; c.font = '800 76px "Baloo 2",sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(text, en / 2, 72, en - 20); }); const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshStandardMaterial({ map: t, roughness: .5 })); m.position.set(x, y, z); m.rotation.y = ry; (this.zn[this.B.zone] || this.g).add(m); return m; }
+  sprite(text, fg, bg, x, y, z, ry, w, h) { return TB.levha(this, x, y, z, ry, w, h, TB.boyali(text, fg, bg), { isik: .5 }); }
 
   trees() {
     const R = this.R, pos = [[-26.6, 14.9, .85], [-10.6, 14.9, .9], [4.4, 14.9, .85], [25.8, 14.9, .85], [-33, 25.4, .8], [-16.6, 25.4, .8], [6.6, 25.4, .8], [31.8, 25.4, .8], [-21, -19.9, .85], [-11.4, -19.9, .8], [15, -19.9, .85], [29.6, -19.9, .8], [-32.9, -13, .8], [32.9, -13.6, .8], [-32.9, 3, .8], [32.9, 3, .8], [-11.9, -.8, .8], [24.4, -.9, .8]];
@@ -465,7 +462,7 @@ export class World {
     this.sun.color.copy(U.sunC.value); this.sun.intensity = N(a[4], b[4]) * (1.42 - .42 * night) * (1 - W * .78) * (1 - FK * .6); this.scene.fog.color.copy(U.hor.value).multiplyScalar(.95);
     const ic = this.ic || 0; this.hemi.intensity = (.84 + .41 * night + W * .45 * (1 - night)) * (1 - .25 * ic * (1 - night)); this.hemi.color.set('#e2ebff').lerp(new THREE.Color('#6e8cd6'), night * (1 - ic * .7)); this.hemi.intensity *= 1 - .16 * night * (1 - ic); this.scene.fog.far = 190 - W * 80 - (h < 9 ? (9 - h) * 14 : 0); this.scene.fog.near = 22 - W * 12; if (FK > 0) { this.scene.fog.far += (36 - this.scene.fog.far) * FK; this.scene.fog.near += (0 - this.scene.fog.near) * FK; this.hemi.intensity += .25 * FK; }
     for (const k of ['asphalt', 'paver', 'cobble', 'stone']) { const m = MAT[k]; if (m.r0 === undefined) m.r0 = m.roughness; const q = k === 'stone' ? .35 : 1; m.roughness = m.r0 + (.3 - m.r0) * W * q; (m.c0 = m.c0 || m.color.clone()), m.color.copy(m.c0).multiplyScalar(1 - (k === 'stone' ? .13 : .1) * W); m.normalScale.setScalar((k === 'asphalt' ? .8 : k === 'stone' ? .9 : 1) * (1 - .55 * W * q)); } const on = Math.min(1, Math.max(0, (night - .1) / .9) + W * .22 * (1 - night));
-    GU.su.value = Math.max(W, .05 + .5 * night); GU.par.value = Math.max(W * .8, (this.golge ? .12 : 0) + (this.golge ? .88 : 1) * night); MAT.win.emissiveIntensity = on * 1.55; MAT.uzak.emissiveIntensity = on * .9; MAT.lamp.emissiveIntensity = .25 + on * 9; MAT.sign.emissiveIntensity = .12 + on * 1.5; MAT.tabela.emissiveIntensity = .12 + on * 1.4; MAT.yan.emissiveIntensity = .15 + on * 1.7; MAT.shopin.emissiveIntensity = (.34 + on * .75) * (1 - .8 * ic); MAT.lit.emissiveIntensity = 1.5 + on * .6; this.kl.intensity = (5 + on * 8 + 1.5 * ic) * (this.kl.userData.k || 1) * (this.kl.userData.off ? 0 : 1); this.on = on;
+    GU.su.value = Math.max(W, .05 + .5 * night); GU.par.value = Math.max(W * .8, (this.golge ? .12 : 0) + (this.golge ? .88 : 1) * night); MAT.win.emissiveIntensity = on * 1.55; MAT.uzak.emissiveIntensity = on * .9; for (const [m, k] of TB.ISIK) m.emissiveIntensity = on * k; MAT.lamp.emissiveIntensity = .25 + on * 9; MAT.sign.emissiveIntensity = .12 + on * 1.5; MAT.tabela.emissiveIntensity = .12 + on * 1.4; MAT.yan.emissiveIntensity = .15 + on * 1.7; MAT.shopin.emissiveIntensity = (.34 + on * .75) * (1 - .8 * ic); MAT.lit.emissiveIntensity = 1.5 + on * .6; this.kl.intensity = (5 + on * 8 + 1.5 * ic) * (this.kl.userData.k || 1) * (this.kl.userData.off ? 0 : 1); this.on = on;
     if (this.envH === undefined || Math.abs(this.envH - h) > 2 || wCh) { this.envH = h; this.wetE = W; U.env.value = 1; const old = this.rt; const tm = this.r.toneMapping; this.r.toneMapping = THREE.NoToneMapping; this.rt = this.pm.fromScene(this.envS, 0, .1, 100); this.r.toneMapping = tm; U.env.value = 0; this.scene.environment = this.rt.texture; if (old) old.dispose(); if (this.skyF === 6) this.skyF = 0; } this.scene.environmentIntensity = (1.12 - .1 * night) * (1 - .3 * ic * (1 - night));
   }
   /* gökyüzü küpünü sırayla yeniler: all açılışta altı yüzü birden çizer */

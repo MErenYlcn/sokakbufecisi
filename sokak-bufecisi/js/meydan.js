@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import * as CV from './cevre.js';
 import { Batch, MAT, canvasTex, rng } from './build.js';
+import * as TB from './tabela.js';
 import { SK as ES, boru, lat, rb } from './esya.js';
 
 const PI = Math.PI, cos = Math.cos, sin = Math.sin, V = (x, y, z) => new THREE.Vector3(x, y, z), E = new THREE.Euler(), Q = new THREE.Quaternion(), U4 = [[0, 0], [1, 0], [1, 1], [0, 1]];
@@ -43,6 +44,7 @@ export function kur(W, { su, bank }) {
   for (const [a, b, c, d] of [[80.5, 9, 90, 12.6], [80.5, -14, 84.4, -12.6], [84.4, -15.4, 94, -17.6]]) { const n = Math.round(Math.hypot(c - a, d - b) / .7), P = []; for (let i = 0; i <= n; i++) { const t = i / n, q = [a + (c - a) * t, 3.95 - sin(t * PI) * .7, b + (d - b) * t]; P.push(q); B.geo('lamp', g('amp', () => new THREE.SphereGeometry(.042, 8, 6)), yer(q[0], q[1] - .05, q[2]), 0xffdc9a); } B.geo('iron', boru(P, .007, n * 2, 4), null, 0x1c1e20); }
   for (const [x, z, a] of [[103.6, -8.2, 1.2], [103.6, 6.7, 2.4], [103.6, 12.1, .8], [103.6, -16.4, 1.9]]) marti(B, x, 1.12, z, a);
   { const T = takim(B, 94.4, 4.6, -PI / 2); T.b('iron', [[0, 0, 0], [0, 1.0, 0]], .03, 0x2f3a36); T.k('paint', .34, .3, .24, 0, 1.12, 0, 0x2f6a58, .02); T.k('paint', .26, .12, .012, 0, 1.17, .122, 0xf2ead6); T.k('metal', .1, .05, .06, 0, 1.0, .14, 0xb0b4b8); kutu(94.4, 4.6, .15, .18); dis('Güvercinlere yem at: ₺3', 'guvercin', 94.4, 1.15, 4.6, 2.2); }
+  TB.kaideYazi(W, 'YALI MEYDANI', 78.1, HZ, -PI / 2, 5.2, .62, 0xb3261f);
   guvercin(W, R);
 }
 function saat(W, B, x, z) { // taş saat kulesi: kaide, kemerli kapı, dört yüzde saat, kubbe
