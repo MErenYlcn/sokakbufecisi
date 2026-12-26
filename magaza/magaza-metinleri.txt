@@ -49,6 +49,11 @@ DÜKKÂN BİLGİSAYARI
 
 Önlüğünü tak, tezgâhı aç. Mahalle acıktı!
 
+SÜRÜM NOTU (3.10)
+• Sokak lambalarından ve büfenin tabelasından ışık huzmeleri iniyor.
+• Akşamlar daha sıcak, yağmurda sokak daha canlı.
+• Duvar, ahşap ve kaldırımlar daha gerçekçi.
+
 SÜRÜM NOTU (3.9)
 • Caddeye güneş vuruyor, gölgeler daha net.
 • Gökyüzü, ağaçlar ve tabelalar daha canlı renkte.
