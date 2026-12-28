@@ -54,6 +54,14 @@ SÜRÜM NOTU (3.10)
 • Akşamlar daha sıcak, yağmurda sokak daha canlı.
 • Duvar, ahşap ve kaldırımlar daha gerçekçi.
 
+SÜRÜM NOTU (4.0)
+• Müşteriler daha sakin geliyor, masalar boşaldı. Tempoyu ayarlardan seç.
+• Sosu elle sık, tostu elle bastır.
+• Scooter al, paketleri kapıya kendin götür.
+• Fener şenliği, maç akşamı, okul çıkışı ve bayram sabahı.
+• Sokak köpeği Karabaş, süpürge ve terlikle kovalama.
+• Garsonun duvardan geçmesi düzeltildi.
+
 SÜRÜM NOTU (3.9)
 • Caddeye güneş vuruyor, gölgeler daha net.
 • Gökyüzü, ağaçlar ve tabelalar daha canlı renkte.

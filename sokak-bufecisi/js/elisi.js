@@ -23,7 +23,7 @@ export function createElisi(g) {
   function sosUp(dt) {
     const a = A, B = a.B; if (!g.gecerli(a.b)) return kapat(); B.updateWorldMatrix(true, false);
     /* parmağın ucu görünsün diye dokunmatikte şişe biraz yukarıda durur */
-    w1.set(0, a.ku.y, 0); B.localToWorld(w1); duz.setFromNormalAndCoplanarPoint(w2.set(0, 1, 0), w1); if (g.isin(rc, fr.x, fr.y - (fr.tel ? 54 : 0)) && rc.ray.intersectPlane(duz, w1)) { B.worldToLocal(w1); a.p0.copy(a.p); a.p.lerp(w1.setY(a.p.y), Math.min(1, dt * 13)); } a.p.x = cl(a.p.x, a.ku.x0 - .07, a.ku.x1 + .07); a.p.z = cl(a.p.z, a.ku.z0 - .06, a.ku.z1 + .06);
+    w1.set(0, a.ku.y, 0); B.localToWorld(w1); duz.setFromNormalAndCoplanarPoint(w2.set(0, 1, 0), w1); if (g.isin(rc, fr.x, fr.y - (fr.tel ? 54 : 0)) && rc.ray.intersectPlane(duz, w1)) { B.worldToLocal(w1); if (a.sn) { a.sn = 0; a.p.set(cl(w1.x, a.ku.x0 - .07, a.ku.x1 + .07), a.p.y, cl(w1.z, a.ku.z0 - .06, a.ku.z1 + .06)); } a.p0.copy(a.p); a.p.lerp(w1.setY(a.p.y), Math.min(1, dt * 13)); } a.p.x = cl(a.p.x, a.ku.x0 - .07, a.ku.x1 + .07); a.p.z = cl(a.p.z, a.ku.z0 - .06, a.ku.z1 + .06);
     w2.set(a.p.x, a.ku.y + .3, a.p.z); B.localToWorld(w2); rc.set(w2, w3.set(0, -1, 0)); rc.far = 1; const h = rc.intersectObject(g.ekmek(), true)[0]; const yy = h ? B.worldToLocal(w3.copy(h.point)).y : .024; rc.far = Infinity; a.y += (Math.max(yy, a.ku.y * .6) - a.y) * Math.min(1, dt * 14);
     const bs = a.bas && a.t > .25, uc = a.y + .042; a.o.position.set(a.p.x, uc, a.p.z); a.o.rotation.set(-.62, 0, -.5); const sk = 1 - (bs ? .14 : 0); a.o.q.scale.x += (sk - a.o.q.scale.x) * Math.min(1, dt * 12); a.o.q.scale.z = 2 - a.o.q.scale.x;
     const f = a.n[a.i] / DOLU; a.akis.visible = !!bs && a.n[a.i] < 250; if (a.akis.visible) { const l = Math.max(.01, uc - yy); a.akis.position.set(a.p.x, yy + l / 2, a.p.z); a.akis.scale.y = l; a.e += dt * 72; const n0 = Math.max(1, a.e | 0); let q = 0; if (a.t - (a.ses || 0) > .3) { a.ses = a.t; g.ses('sos'); }
@@ -46,7 +46,7 @@ export function createElisi(g) {
   }
   function otomatik(a, i) { const { ku } = a, y = ku.y; for (let j = 0; j < 120; j++) { const u = j / 119, x = ku.x0 + (ku.x1 - ku.x0) * (.16 + .68 * u), z = (ku.z0 + ku.z1) / 2 + Math.sin(u * 15 + i * 2.4) * (ku.z1 - ku.z0) * .26; O.position.set(x, y - .002, z); O.scale.setScalar(1); O.rotation.set(0, 0, 0); O.updateMatrix(); a.im[i].setMatrixAt(j, O.matrix); } a.im[i].count = 120; a.im[i].instanceMatrix.needsUpdate = true; }
   /* ---- giriş ---- */
-  function basla() { if (!A) return; A.bas = 1; A.y0 = fr.y; A.h0 = A.hd || 0; } function birak() { if (A) A.bas = 0; }
+  function basla() { if (!A) return; A.bas = A.sn = 1; A.y0 = fr.y; A.h0 = A.hd || 0; } function birak() { if (A) A.bas = 0; }
   function ptr(e, t) { if (!A) return false; if (t === 'd') { fr.x = e.clientX; fr.y = e.clientY; fr.tel = e.pointerType !== 'mouse'; basla(); } else if (t === 'm') { fr.x = e.clientX; fr.y = e.clientY; cek(); } else birak(); return true; }
   const cek = () => { if (A && A.k === 'tost' && A.bas) A.hd = cl(A.h0 + (fr.y - A.y0) / (innerHeight * .42), 0, 1); };
   function fare(dx, dy) { fr.tel = false; fr.x = cl(fr.x + dx, 0, innerWidth); fr.y = cl(fr.y + dy, 0, innerHeight * 1.4); cek(); }
