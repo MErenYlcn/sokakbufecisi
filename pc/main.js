@@ -47,6 +47,8 @@ async function sina(resim) {
     for (let i = 0; !(await js(hazir)); i++) { if (i > 120) return son(1, 'menü gelmedi ' + hata.join('\n')); await bekle(1000); }
     await bekle(3000); await w.executeJavaScript("document.querySelector('#m-start').click()", true);
     const durum = () => js("document.querySelector('#obj').textContent + ' | fare kilidi: ' + !!document.pointerLockElement"), bek = async (k) => { for (let i = 0; i < 120; i++) { if (await js(k)) return true; await bekle(1000); } return false; };
+    if (!(await bek("document.body.classList.contains('film')"))) return son(6, 'açılış filmi başlamadı ' + await durum()); // yeni oyun filmle açılır
+    await bekle(2000); await w.executeJavaScript("document.querySelector('#film button').click()", true);
     if (!(await bek("!!document.querySelector('#acts button')"))) return son(4, 'işlem düğmesi gelmedi ' + await durum());
     const once = await durum(), [en, boy] = pencere.getContentSize();
     for (const type of ['mouseDown', 'mouseUp']) w.sendInputEvent({ type, x: en >> 1, y: boy >> 1, button: 'left', clickCount: 1 }); // yataktan sol tıkla kalkar
