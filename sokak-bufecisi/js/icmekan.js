@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import { Batch, MAT, canvasTex, rng, yumak } from './build.js';
 import { lat, rb, cy, boru, SK as ES, esnafRaf, etiket, uvK } from './esya.js';
 import * as CV from './cevre.js';
+import { dolgu, ENGEL } from './dolgu.js';
 const PI = Math.PI, D = 6.2, L = .42, Y = .16, GC = {}, g = (k, f) => GC[k] || (GC[k] = f());
 
 const OD = (c, k = 2.1) => new THREE.Color(c).multiplyScalar(k); // ahşap dokusu koyudur, iç mekânda açılır
@@ -22,7 +23,7 @@ export function plan(id, w, n) {
   if (id === 'mobilya') { const p = [[1.6, -4.9], [4.4, -4.85], [1.6, -2.0], [4.4, -2.0]]; for (let i = 0; i < n; i++) { const [x, z] = p[i]; bay({ x, y: .19, z, s: 1.5, py: .5, et: [.62, .3, .62, .42, -.12], ayak: 1 }); P.sol.push([x - .62, z - .5, x + .62, z + .5]); } Object.assign(P, { zem: ['wood', OD(0xd0a070)], duv: 0xe9dfd0, alt: ['ev', 0x9a8a9c, .95], rafs: [['mobilya', R - 1.95, 1.9]] }); }
   if (id === 'antika') { bay({ x: 1.6, y: 1.02, z: -5.72, et: [.0, -.12, .33, .42, 0] }); bay({ x: 5.0, y: .9, z: -3.0, et: [0, .02, .36, .36, -.4] }); bay({ x: 7.9, y: .8, z: -5.6, et: [0, -.13, .37, .42, 0] }); Object.assign(P, { zem: ['wood', OD(0xa8744c)], duv: 0xb9a07a, alt: ['wood', OD(0x7a5034), 1.05], rafs: [['antika', 2.75, 4.1]] }); P.sol.push([L, -D, 9.0, -5.3], [4.45, -3.55, 5.55, -2.45], [L, -4.7, L + .8, -1.2], [9.1, -D, 9.8, -5.5]); }
   if (id === 'spot') { for (const [x, y, z, r, s] of [[1.55, .33, -5.35, .05, 1.2], [3.35, .33, -5.4, -.06, 1.2], [5.1, .33, -5.3, .04, 1.2], [1.15, .33, -3.55, .92, 1.2], [3.5, .33, -2.75, .1, 1.2], [5.2, .5, -2.85, -.08, 1]]) bay({ x, y, z, r, s, py: .25, et: [.36, .0, .42, .4, -.5] }); Object.assign(P, { yan: 0, tl: null, zem: ['concrete', 0x5c5852], duv: 0x6e665c, alt: null, k: [R - .72, -3.95, -PI / 2] }); P.sol.push([L, -D, 6.2, -4.85], [6.2, -D, R, -5.4], [L, -4.2, 1.75, -2.95], [2.9, -3.2, 5.75, -2.3], [a - .05, -4.55, R, -2.95], [L, -1.5, 1.9, -.3]); }
-  if (P.yan) P.sol.push([a - .05, -4.55, R, -2.95]); P.a = a; P.R = R; return P;
+  if (P.yan) P.sol.push([a - .05, -4.55, R, -2.95]); if (ENGEL[id]) P.sol.push(...ENGEL[id](w)); P.a = a; P.R = R; return P;
 }
 
 /* ---------- baskılar: duvar levhaları, takvim, kilim. 4x4 göz ---------- */
@@ -88,7 +89,7 @@ export function doseme(id, w, P) {
     G('wood', cy(.36, .34, .6, 24), 8.6, .62, -5.5, 0xc9a070); for (let i = 0; i < 3; i++) { const q = i * 2.1; G('wood', cy(.045, .04, .2, 8), 8.6 + Math.cos(q) * .24, .26, -5.5 + Math.sin(q) * .24, 0x8a6238); } golge(8.3, -5.8, 8.9, -5.2); G('metal', rb(.2, .1, .006, .002, 1), 8.52, .99, -5.46, 0xe2e6e8, 0, .3, .5); G('wood', cy(.014, .016, .13, 8), 8.4, .93, -5.42, 0x4a2c18, 0, 0, .95); G('wood', rb(.6, .035, .4, .012, 1), 3.0, .96, -5.78, 0xd8b483); G('paint', rb(.34, .09, .16, .04, 3), 3.0, 1.02, -5.78, 0x9a2f28); 
     G('metal', rb(.24, .26, .34, .03, 2), 5.6, 1.08, -5.82, 0xd6dadc); G('metal', lat([[.05, 0], [.055, .12], [.14, .2], [.145, .215]], 18), 5.6, 1.2, -5.88, 0xd6dadc); G('metal', cy(.055, .055, .14, 16).rotateX(PI / 2), 5.6, 1.08, -5.6, 0xaab0b3); for (let i = 0; i < 9; i++) G('paint', cy(.008, .008, .09, 5), 5.56 + i % 3 * .035, 1.0 - (i / 3 | 0) * .012, -5.51, 0xb04a40, .2);
     fr(0, 6.9, -6.17); bx('metal', 0, 1.32, .012, .9, 1.36, .03, 0x303335); for (let i = 0; i < 6; i++) { const H = [.24, .2, .27, .17, .22, .19][i]; G('metal', rb(.035 + (i === 2 ? .05 : 0), H, .004, .0015, 1), .1 + i * .145, 1.34 - H / 2 + .05, .034, 0xe4e8ea); G('paint', rb(.024, .11, .018, .006, 1), .1 + i * .145, 1.44, .036, i % 2 ? 0x16181a : 0x6a3a1c); } son();
-    /* soğuk hava kapısı */ fr(1, L + .03, -4.4); bx('metal', .1, Y, 0, 1.25, 2.2, .05, 0xb4babd, 'b'); bx('metal', .18, Y + .04, .05, 1.17, 2.12, .1, 0xdde1e3, 'b'); bx('metal', 1.0, 1.02, .1, 1.06, 1.3, .17, 0x6e7478); bx('paint', .4, 1.62, .1, .82, 1.8, .108, 0x2458a0); son(); fr(1, L + .03, -.7); levha(4, .5, 1.25, .95, .95); levha(5, 1.75, 1.3, .72, .86, .03, null); son(); for (const z of [-1.0, -1.75]) { golge(L + .08, z - .25, L + .55, z + .25, .12); G('paint', rb(.44, .035, .44, .015, 2), L + .32, .62, z, 0xb0261e); G('paint', rb(.035, .46, .44, .015, 2), L + .1, .88, z, 0xb0261e); for (const [p, q] of [[.14, .19], [.5, .19], [.14, -.19], [.5, -.19]]) G('metal', cy(.012, .012, .46, 7), L + p, .39, z + q, 0xc4c8ca); } P.sol2 = 1;
+    /* soğuk hava kapısı */ fr(1, L + .03, -4.4); bx('metal', .1, Y, 0, 1.25, 2.2, .05, 0xb4babd, 'b'); bx('metal', .18, Y + .04, .05, 1.17, 2.12, .1, 0xdde1e3, 'b'); bx('metal', 1.0, 1.02, .1, 1.06, 1.3, .17, 0x6e7478); bx('paint', .4, 1.62, .1, .82, 1.8, .108, 0x2458a0); son(); fr(1, L + .03, -.7); levha(4, -.05, 2.29, .42, .42); levha(5, .6, 2.27, .4, .44, .03, null); son(); 
     for (const z of [-1.7, -3.4, -5.2]) tup(1.6, 4.6, z), tup(6.2, 9.2, z);
   }
   if (id === 'firin') {
@@ -98,7 +99,7 @@ export function doseme(id, w, P) {
     for (let i = 0; i < 4; i++) cuval(x0 + .3 + i % 2 * .46, -4.75 + (i >> 1) * .42, 0xe6dcc4);
     /* raf altı dolaplar ve ekmek kasaları */ bx('wood', L + .05, Y, Z, w - 4.7, .93, -5.72, 0x9a6638, 'bd'); for (let x = L + .1; x < w - 5.1; x += .66) { bx('wood', x, Y + .08, -5.72, x + .6, .86, -5.7, 0xa87444); bx('metal', x + .5, .52, -5.7, x + .53, .64, -5.675, 0xc8a050); }
     for (let i = 0; i < 3; i++) { sandik(L + .1, Y + i * .27, -1.35, .62, .8, .25, [0xb8854e, 0xa87444, 0xc49258][i]); if (i === 2) for (let k = 0; k < 6; k++) G('paint', g('som2', () => { const q = new THREE.SphereGeometry(1, 14, 8); q.scale(.15, .06, .075); return q; }), L + .26 + k % 2 * .3, Y + .73, -1.2 + (k >> 1) * .22, N.p([0xc07a34, 0xb46e2c, 0xc98a44]), 0, N.r(-.2, .2)); } golge(L + .1, -1.35, L + .72, -.55);
-    fr(1, L + .03, -1.6); levha(6, .1, 1.3, .85, .95); levha(8, 1.3, 1.4, .8, .6, .03, 0xb8925a); son(); for (const x of [2.2, 4.2, 6.2]) sarkit(x, 2.05, -3.4, 0x9a5a26); for (const z of [-1.7, -5.0]) tup(2.0, 4.8, z, 0xffe8c4), tup(6.4, 9.0, z, 0xffe8c4);
+    fr(1, L + .03, -1.6); levha(6, .1, 1.98, .6, .66); levha(8, 1.7, 1.4, .8, .6, .03, 0xb8925a); son(); for (const x of [2.2, 4.2, 6.2]) sarkit(x, 2.05, -3.4, 0x9a5a26); for (const z of [-1.7, -5.0]) tup(2.0, 4.8, z, 0xffe8c4), tup(6.4, 9.0, z, 0xffe8c4);
   }
   if (id === 'cay') {
     const vs = P.vs; banko(.7, vs + 1.2, -3.95, -3.25, 'wood', 0x7a4a2a, 0xe6ddcc); kapak(vs + 1.2, R, -3.3, 0x7a4a2a);
@@ -137,7 +138,7 @@ export function doseme(id, w, P) {
     for (const y of [.42, .8]) { bx('wood', 0, y - .03, .02, 3.2, y, .4, 0xa88458); for (let i = 0; i < 9; i++) { const x = .2 + i * .35; if (i % 3 < 2) for (let k = 0; k < 8; k++) G('paint', g('tbk', () => 0), x, y + k * .012, .2, i % 2 ? 0xf4f2ec : 0xd8e2ea); else for (let k = 0; k < 6; k++) G('glass', g('brd', () => lat([[.0001, .004], [.026, 0], [.033, .1], [.031, .1], [.024, .006]], 12)), x - .08 + k % 3 * .08, y, .12 + (k / 3 | 0) * .1, 0xffffff); } } for (const x of [0, 1.6, 3.17]) bx('wood', x, Y, .02, x + .03, 1.15, .4, 0x9a744a); son(); golge(L, -4.55, L + .4, -1.35);
     /* ön köşe: koliler, kova, süpürge */ for (const [x, y, z, W, H] of [[.75, Y, -.65, .5, .42], [.78, Y + .42, -.62, .42, .34], [1.35, Y, -.62, .46, .36], [7.3, Y, -.6, .52, .4], [7.32, Y + .4, -.58, .44, .32]]) { ES.koli(B, x, y, z, W, H); } golge(.5, -.9, 1.6, -.4, .12); golge(7.04, -.85, 7.56, -.35, .12); for (let i = 0; i < 4; i++) G('paint', lat([[.0001, 0], [.1, 0], [.14, .26], [.146, .262]], 20), 2.1, Y + i * .035, -.6, [0xb0261e, 0x2458a0, 0x2f7a43, 0xd8a01c][i]); for (let i = 0; i < 3; i++) { G('wood', cy(.012, .012, 1.3, 7), 2.45 + i * .1, .95, -.42, 0xd0a873, .08); G('cloth', rb(.09, .24, .28, .02, 1), 2.45 + i * .1, .3, -.47, [0x3a8a5a, 0xd8a01c, 0xb0261e][i]); }
     G('metal', cy(.012, .012, 3.6, 8).rotateZ(PI / 2), 4.8, 2.32, -2.86, 0xb8bdc0); for (let i = 0; i < 9; i++) { const x = 3.2 + i * .4, r = .09 + i % 3 * .02; G('metal', lat([[.0001, 0], [r, 0], [r * 1.05, r * .9], [r, r * .9], [r * .95, .01]], 20), x, 1.86, -2.86, i % 2 ? 0xc87848 : 0xd0d4d6, -PI / 2 + .12); G('metal', cy(.006, .006, .26, 5), x, 2.17, -2.86, 0xb8bdc0); } for (const x of [3.2, 6.4]) G('metal', cy(.006, .006, .44, 5), x, 2.53, -2.86, 0xb8bdc0);
-    fr(3, R - .02, -2.7); levha(14 - 5, .3, 1.4, .5, .5, .02, null); son(); for (const z of [-1.5, -4.2]) tup(1.2, 4.0, z), tup(5.4, 8.2, z);
+    fr(3, R - .02, -2.7); levha(14 - 5, .45, 1.75, .5, .5, .02, null); son(); for (const z of [-1.5, -4.2]) tup(1.2, 4.0, z), tup(5.4, 8.2, z);
   }
   if (id === 'mobilya') {
     P.bays.forEach((b, i) => { kilimYer(i % 2 ? 11 : 10, b.x - .95, b.z - .72, b.x + .95, b.z + .72); golge(b.x - .4, b.z - .3, b.x + .4, b.z + .3, .2); sarkit(b.x, 2.0, b.z, [0x2f4f5a, 0xb8863a, 0x8a3a30, 0x3a3a3e][i % 4], .19); G('metal', cy(.008, .008, .34, 6), b.x + .62, Y + .17, b.z + .6, 0x2a2c2e); G('metal', cy(.07, .075, .012, 16), b.x + .62, Y + .006, b.z + .6, 0x2a2c2e); });
@@ -169,6 +170,7 @@ export function doseme(id, w, P) {
     /* çıplak ampul, borular, sarkan kablo */ for (const [x, y, z] of [[3.9, 1.98, -4.1]]) { G('paint', boru([[0, 2.75 - y, 0], [.02, .35, 0], [0, .1, 0]], .006, 8, 5), x, y, z, 0x17181a); G('paint', cy(.022, .022, .06, 10), x, y + .08, z, 0x1c1c1e); G('lit', lat([[.0001, 0], [.03, .01], [.04, .04], [.026, .075], [.018, .09]], 14), x, y - .03, z, 0xffd28a); } for (const [z, r] of [[-5.9, .05], [-5.72, .03], [-.5, .04]]) { G('metal', cy(r, r, R - L, 10).rotateZ(PI / 2), (L + R) / 2, 2.62, z, 0x6a5a4c); for (let x = 1.2; x < R; x += 1.9) G('metal', cy(r * 1.35, r * 1.35, .07, 10).rotateZ(PI / 2), x, 2.62, z, 0x5a4a3e); }
     fr(3, R - .025, -5.0); levha(14, .95, 1.35, .52, .42, .015, null); son(); fr(1, L + .025, -1.7); levha(15, .2, 1.3, .42, .55, .008, null); levha(15, .66, 1.24, .4, .5, .006, null); levha(13, 1.7, 1.4, .5, .4, .01, null); son();
   }
+  B.f = null; dolgu(id, { B, N, R, G, bx, fr, son, golge, levha, paket, teneke, kavanoz, sise, gida, reyon, sandik, meyveler, MY, cuval, vitrin, palet }); B.f = null;
   B.flush(o, Object.assign({}, MAT, { ilan: ilan(), ao: golgeM(), etk: etiket() })); for (const m of o.children) { m.castShadow = false; if (m.material === aT) m.renderOrder = 1; }
   for (const [k, x, W] of P.rafs) { const q = esnafRaf(k, W); q.position.set(x, Y, Z + .01); o.add(q); }
   return o;

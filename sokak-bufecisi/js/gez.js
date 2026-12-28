@@ -54,7 +54,7 @@ export function createGez(g) {
   const ISLEM = {
     otur(a) { g.otur({ x: a.x, z: a.z, ry: a.d.ry, y: a.d.y || a.y, on: 1 }); }, film(a) { ISLEM.otur(a); if (tek('film')) g.xp(2); g.msg('Film başladı: Simitçinin Günü.'); },
     atari(a) { ATR = ATR || createAtari({ ses, nota: (f, d, v) => g.AU.nota(f, d, v), rekor: (id) => S().rek[id], bitti: (id, n) => { const r = S().rek; if (n > r[id]) { r[id] = n; g.xp(5); g.msg('Yeni rekor: ' + n); g.sfx('dayWin'); g.saved(); } }, kapat: () => { ATR.kapat(); g.panel(null); } }); g.panel('atari'); ATR.ac(a.d); },
-    tv() { ses('clack'); g.say('Televizyon', pick(SOZ.tv)); }, emlak() { g.emlak(); },
+    tv() { ses('clack'); g.say('Televizyon', pick(SOZ.tv)); }, emlak() { g.emlak(); }, banka(a) { g.banka(a); }, bankamatik() { ses('clack'); g.say('Bankamatik', S().bnk ? `Hesabınızda ₺${S().bnk.toLocaleString('tr-TR')} var. Tamamını çekmek için vezneye buyurun.` : 'Hesabınızda para yok.'); },
     kahve() { if (!ode(12)) return; g.hizli(90); tok(4); ses('done'); g.say('Kafeci', 'Afiyet olsun. Bir buçuk dakika zımba gibisin.'); }, cay() { if (!ode(5)) return; g.hizli(40); tok(2); ses('done'); g.say('Dernek', 'Tavşan kanı, buyur.'); }, kurabiye() { if (!ode(8)) return; tok(14); lokma(yemek('borek')); },
     /* meydan: satıcılar, güvercinler, tutulan balıkları satma */
     simit() { al(7, 8, 'simit', 'Simitçi', ['Çıtır çıtır, buyur!', 'Yanına bir çay iyi gider.'], 60); }, balikek() { al(25, 36, 'balikek', 'Kaptan', ['Limonunu sıktım, afiyet olsun!', 'Kılçığını ayıkladım, rahat ye.'], 90); }, misir() { al(9, 11, 'misir', 'Mısırcı', ['Tuzunu bol attım.', 'Dikkat et, sıcak!']); }, kestane() { al(12, 13, 'kestane', 'Mısırcı', ['Kestane kebap, yemesi sevap!']); },

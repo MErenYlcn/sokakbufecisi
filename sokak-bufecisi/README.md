@@ -11,6 +11,13 @@ Yatay ekranda, birinci şahıs gözünden oynanan 3D bir büfe işletme oyunu (T
 
 **Plan ve mimari: [docs/PLAN.md](docs/PLAN.md).** Kaynaklar ve lisanslar: [CREDITS.md](CREDITS.md). İlk 2B sürüm `v2d/` klasöründe.
 
+## Yenilikler (4.1)
+
+- **Hikâyeli başlangıç:** yeni oyun, dedenin büfesini anlatan kısa bir filmle açılır. Dokununca sıradaki sahneye geçer, "Geç" ile sabah başlar.
+- **Çınar Bankası:** dedenin bıraktığı ₺5.000 bankada. Evden çık, karşı kaldırımdaki şubeye gir, vezneden çek; sonra emlakçıya uğra. Eski kayıtlar olduğu gibi devam eder.
+- **Dolu dükkânlar:** kasapta et dolabı ve sucuk rafları, manavda üç katlı sebze tezgâhı, markette ada reyonlar ve buzdolapları, fırında pasta dolabı ve ekmek sepetleri var. Nalbur, mobilyacı, antikacı, spotçu ve çay ocağı da doldu.
+- **Sos yine tek dokunuş:** ketçap ve mayonez sıkma ekranı kalktı. Tostu elle bastırma duruyor, ayarlardan kapatılır.
+
 ## Yenilikler (4.0)
 
 - **Sakin tempo:** müşteriler daha seyrek gelir ve daha uzun bekler. Ayarlardaki "Müşteri temposu" ile Sakin, Normal ya da Yoğun seçilir; günlük hedef de buna göre değişir.

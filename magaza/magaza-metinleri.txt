@@ -54,6 +54,12 @@ SÜRÜM NOTU (3.10)
 • Akşamlar daha sıcak, yağmurda sokak daha canlı.
 • Duvar, ahşap ve kaldırımlar daha gerçekçi.
 
+SÜRÜM NOTU (4.1)
+• Oyun artık dedenin büfesinin hikâyesiyle başlıyor.
+• Başlangıç paranı Çınar Bankası'ndan kendin çekiyorsun.
+• Kasap, manav, market, fırın ve öbür dükkânların rafları doldu.
+• Sos sıkma ekranı kalktı, sos yine tek dokunuş.
+
 SÜRÜM NOTU (4.0)
 • Müşteriler daha sakin geliyor, masalar boşaldı. Tempoyu ayarlardan seç.
 • Sosu elle sık, tostu elle bastır.
