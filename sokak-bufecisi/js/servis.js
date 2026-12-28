@@ -45,6 +45,7 @@ export function createServis(g) {
     if (l.bah && !l.oto && !t.oto) { if ((t.bah || []).includes(l.bah)) c.pf = (c.pf || 0) + 5; else { c.adj = (c.adj || 0) - .06; g.V().soyle(c.p, `${BAH[l.bah]} istemiştim ama neyse.`); } } else if (!l.bah && (t.bah || []).length) { c.adj = (c.adj || 0) - .05; g.V().soyle(c.p, 'Baharat istememiştim usta.'); }
     if (l.cit && !l.oto && !t.oto) { if (t.cit) c.pf = (c.pf || 0) + 6; else c.adj = (c.adj || 0) - .04; }
     if (t.bay) { c.adj = (c.adj || 0) - .08; g.V().soyle(c.p, 'Bu çay bayatlamış usta.'); } else if (t.taze) { c.pf = (c.pf || 0) + 2; if (Math.random() < .5) g.V().soyle(c.p, pick(['Tavşan kanı, eline sağlık!', 'Oh, mis gibi demlenmiş.'])); }
+    if (t.el && !t.oto) { c.pf = (c.pf || 0) + t.el * 2; if (t.el > 1 && Math.random() < .4) g.V().soyle(c.p, pick(['Sosu tam kararında, eline sağlık!', 'Tost dediğin böyle olur usta!', 'El emeği belli oluyor.'])); }
     if (c.paket) { if (t.pk) c.pf = (c.pf || 0) + 2; else if (t.kind !== 'drink') { c.adj = (c.adj || 0) - .08; if (!c.pks) { c.pks = 1; g.V().soyle(c.p, 'Paket istemiştim usta.'); } } }
     if (c.masa) (c.tL = c.tL || []).push(l); g.serve(c, l, t.perf); if (c.masa && c.st === 'wait') tepsiCiz(c);
   }
@@ -161,7 +162,7 @@ export function createServis(g) {
   function basla() { const r = R(), d = S().day, h = S().h; uy = d > 3 ? { al: 1, pk: 1, tp: 1, dog: 1 } : {}; r.sur = []; if (d < 2) return; const ekle = (k, a, b) => { const t = rand(a, b); if (t > h + .1) r.sur.push({ k, h: t }); }; /* gün kısa: en çok bir araba ve bir sürpriz */ if (d % 3 !== 1) ekle('araba', 8.4, 11); if (d % 3 !== 2) ekle(d % 2 ? 'tel' : pick(['unlu', 'kafile']), 13.5, 16.5); }
   function rushUp() { const r = R(), y = r.open && BZ.yogun(S().h); if (y && !r.yg) { r.yg = 1; r.ygN = r.happy; g.kart('yog', 'Yoğun saat! Müşteri biraz artar, her mutlu müşteri +₺4 prim.'); g.ses('horn'); } else if (!y && r.yg) { r.yg = 0; const n = r.happy - r.ygN, p = n * 4; if (p) { S().money += p; S().fin.ciro += p; S().fin.bahsis += p; r.earned += p; g.hud(); } g.msg(n ? `Yoğun saat bitti: ${n} mutlu müşteri, +${g.tr(p)} prim.` : 'Yoğun saat bitti.'); } }
   /* müşteri gelme aralığı çarpanı */
-  const hiz = () => { const r = R(); return r.kaf > 0 ? .35 : (r.yg ? .85 : 1) * (r.unluT > 0 ? .8 : 1); };
+  const hiz = () => { const r = R(); return r.kaf > 0 ? .6 : (r.yg ? .85 : 1) * (r.unluT > 0 ? .8 : 1); };
   /* tezgâha gelen yeni müşteriye 3.0 istekleri eklenir */
   function donat(c) { const r = R(), d = S().day; if (r.kaf > 0) r.kaf--; if (c.tel) return; if (r.unlu && !c.yan) { r.unlu = 0; c.unlu = 1; c.say = 'Methini duydum usta, göster hünerini.'; c.pat = c.max *= 1.25; } if (d > 1 && !c.unlu && Math.random() < (c.tip === 'memur' || c.tip === 'ogrenci' ? .5 : .25)) c.paket = 1; istekEk(c.lines); }
   /* baharat ve kızarma isteği */
