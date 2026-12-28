@@ -51,8 +51,12 @@ async function sina(resim) {
     await bekle(2000); await w.executeJavaScript("document.querySelector('#film button').click()", true);
     if (!(await bek("!!document.querySelector('#acts button')"))) return son(4, 'işlem düğmesi gelmedi ' + await durum());
     const once = await durum(), [en, boy] = pencere.getContentSize();
-    for (const type of ['mouseDown', 'mouseUp']) w.sendInputEvent({ type, x: en >> 1, y: boy >> 1, button: 'left', clickCount: 1 }); // yataktan sol tıkla kalkar
-    if (!(await bek("!/Yataktan/.test(document.querySelector('#obj').textContent)"))) return son(5, 'sol tık işlemedi ' + await durum());
+    let kalkti = false; // fare kilidi yeni oturuyorsa ilk tık boşa gidebilir, oyuncu gibi yeniden tıklanır
+    for (let n = 0; n < 6 && !kalkti; n++) {
+      await bekle(2000); for (const type of ['mouseDown', 'mouseUp']) w.sendInputEvent({ type, x: en >> 1, y: boy >> 1, button: 'left', clickCount: 1 }); // yataktan sol tıkla kalkar
+      for (let i = 0; i < 20 && !kalkti; i++) { await bekle(1000); kalkti = await js("!/Yataktan/.test(document.querySelector('#obj').textContent)"); }
+    }
+    if (!kalkti) return son(5, 'sol tık işlemedi ' + await durum());
     const sonra = await durum();
     const g = await w.capturePage(); fs.writeFileSync(resim, g.toPNG()); son(hata.length || g.isEmpty() ? 2 : 0, (hata.join('\n') || 'tamam') + `\nönce: ${once}\nsonra: ${sonra}`);
   } catch (e) { son(3, String(e)); }
