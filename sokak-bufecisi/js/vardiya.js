@@ -18,7 +18,17 @@ export const sis = (d, h) => (hava(d) === 'sis' ? Math.max(.35, 1 - Math.max(0, 
 export const olay = (d) => (haftasonu(d) ? 'haftasonu' : OL[(d - 1 - 2 * Math.floor((d - 1) / 7)) % OL.length]);
 export const olaySaat = (d) => 10.5 + zar(d, 4) * 5.5, KESINTI = 1.5, JEN = 90, IND = .75;
 const clk = (h) => String(Math.floor(h)).padStart(2, '0') + '.' + String(Math.floor(h % 1 * 4) * 15).padStart(2, '0');
-export function olayYazi(d) { const s = clk(olaySaat(d)); return { haftasonu: 'Hafta sonu, mahalle kalabalık olacak', kesinti: `Saat ${s} civarı elektrik kesintisi bekleniyor`, firin: 'Fırında bugün %25 indirim var', kasap: 'Kasapta bugün %25 indirim var', denetim: `Saat ${s} civarı belediye hijyen denetimi var` }[olay(d)] || ''; }
+export function olayYazi(d) { const s = clk(olaySaat(d)), z = ozel(d) && OZEL[ozel(d)].y; return [z, { haftasonu: 'Hafta sonu, mahalle kalabalık olacak', kesinti: `Saat ${s} civarı elektrik kesintisi bekleniyor`, firin: 'Fırında bugün %25 indirim var', kasap: 'Kasapta bugün %25 indirim var', denetim: `Saat ${s} civarı belediye hijyen denetimi var` }[z && olay(d) === 'haftasonu' ? '' : olay(d)]].filter(Boolean).join('. '); }
+
+/* özel günler: haftanın belli günlerinde, belli saatlerde kalabalığın türü ve istekleri değişir. a, b: başlangıç ve bitiş; sus: sokağın süsleneceği saat; k: çekim */
+export const OZEL = {
+  fener: { n: 'Fener şenliği', a: 17.5, b: 21, sus: 13, k: 1.3, tip: { grup: 2.2 }, ist: { cay: 1.6, simit: 1.4 }, bah: 1.25, y: 'Akşam 17.30’da sokakta fener şenliği var, kestaneci de gelecek', b0: 'Fener şenliği başladı! Sokak ışıklandı, akşam kalabalık olacak.', say: ['Şenliğe geldik usta, karnımız acıktı!', 'Fenerler ne güzel olmuş, bir de tost olsa.', 'Şenlik bitmeden bir şeyler atıştıralım.'] },
+  mac: { n: 'Maç akşamı', a: 17.8, b: 20.5, sus: 15, k: 1.25, tip: { grup: 3, normal: 1.2 }, ist: { kola: 3, cekirdek: 3 }, bah: 1.1, y: 'Akşam 18.00’de maç var, taraftarlar uğrayacak', b0: 'Maç akşamı! Taraftarlar geliyor, kola ve çekirdek çok gider.', say: ['Maça yetişeceğiz usta, elini çabuk tut!', 'Bu akşam kesin kazanıyoruz!', 'Devre arası geldim, çabuk olsun!'] },
+  okul: { n: 'Okul çıkışı', a: 15, b: 16.6, sus: 0, k: 1.25, tip: { ogrenci: 7, memur: .3 }, ist: { ayran: 2.4, portakal: 1.6, sakiz: 2 }, bah: 1, y: 'Saat 15.00’te okul çıkışı var, öğrenciler gelecek', b0: 'Okul dağıldı! Öğrenciler geliyor, ayran ve uygun fiyatlı tostlar çok gider.', say: ['Usta zil çaldı, çok acıktık!', 'Harçlığım bu kadar, bir tost olur mu?', 'Matematikten çıktım, yemek şart!'] },
+  bayram: { n: 'Bayram sabahı', a: 7, b: 11, sus: 6, k: 1.2, tip: { normal: 2, grup: 1.6, memur: .2 }, ist: { cay: 4 }, bah: 2, y: 'Bugün bayram. Sabah çay çok gider, bahşişler bol', b0: 'Bayramın kutlu olsun usta! Sabah çay çok gider, bahşişler iki kat.', say: ['İyi bayramlar usta!', 'Bayramın mübarek olsun, bir çay içeriz.', 'Bayram ziyaretine çıktık, önce bir atıştıralım.'] },
+};
+export const ozel = (d) => { if (d < 3) return ''; if (d % 12 === 10) return 'bayram'; const g = (d - 1) % 7; return g === 5 ? 'fener' : g === 2 ? 'mac' : g === 0 || g === 3 ? 'okul' : ''; };
+export const ozelSim = (d, h) => { const k = ozel(d); return k && h >= OZEL[k].a && h < OZEL[k].b ? OZEL[k] : null; };
 
 /* ---------- müşteri kişilikleri ---------- */
 /* k: karakterler, sab: sabır, bah: bahşiş, ses: söylenince yanındakiler de etkilenir */
@@ -49,8 +59,9 @@ export function createVardiya(g) {
   function ciz(dt) { for (const b of bal.slice()) { b.t -= dt; const ok = b.t > 0 && g.people.includes(b.p) && g.basi(b.p, b.e); if (b.t <= 0 || !g.people.includes(b.p)) { b.e.remove(); bal.splice(bal.indexOf(b), 1); } else b.e.style.visibility = ok ? '' : 'hidden'; } }
 
   /* kimin geleceği: saat, hafta sonu ve o grubun dükkâna sadakati belirler */
-  function tipSec() { const s = S(), h = s.h, L = Object.keys(TIP).map((k) => [k, TIP[k].w * (.5 + s.sad[k]) * (k === 'ogrenci' && h < 9.5 ? 1.8 : k === 'memur' && (h < 9.5 || (h > 11.7 && h < 14)) ? 1.6 : k === 'grup' && haftasonu(s.day) ? 2.4 : 1)]); let x = Math.random() * L.reduce((a, l) => a + l[1], 0); return (L.find((l) => (x -= l[1]) <= 0) || L[0])[0]; }
-  function girdi(c, tip) { c.tip = tip; c.adj = 0; c.sy = 0; const T = TIP[tip], s = S().sad[tip]; c.say = s > .68 && Math.random() < .4 ? pick(['Yine ben usta, her zamankinden!', 'Geçen seferki tadı unutamadım.']) : T.gel ? pick(T.gel) : c.say || pick(['Kolay gelsin usta, masaya geçtik.', 'Selam usta, karnımız aç.']); return T.sab; }
+  const oz = () => ozelSim(S().day, S().h);
+  function tipSec() { const s = S(), h = s.h, L = Object.keys(TIP).map((k) => [k, TIP[k].w * (.5 + s.sad[k]) * (k === 'ogrenci' && h < 9.5 ? 1.8 : k === 'memur' && (h < 9.5 || (h > 11.7 && h < 14)) ? 1.6 : k === 'grup' && haftasonu(s.day) ? 2.4 : 1) * (oz() && oz().tip[k] || 1)]); let x = Math.random() * L.reduce((a, l) => a + l[1], 0); return (L.find((l) => (x -= l[1]) <= 0) || L[0])[0]; }
+  function girdi(c, tip) { c.tip = tip; c.adj = 0; c.sy = 0; const T = TIP[tip], s = S().sad[tip]; c.say = oz() && Math.random() < .55 ? pick(oz().say) : s > .68 && Math.random() < .4 ? pick(['Yine ben usta, her zamankinden!', 'Geçen seferki tadı unutamadım.']) : T.gel ? pick(T.gel) : c.say || pick(['Kolay gelsin usta, masaya geçtik.', 'Selam usta, karnımız aç.']); return T.sab; }
   /* tezgâha ya da masaya vardığı an: temizliğe ve etikete bakar. false: siparişten vazgeçer */
   function geldi(c) {
     const h = puan(), sec = c.tip === 'gurme'; if (h < (sec ? 58 : 38) && Math.random() < (sec ? .7 : .45)) { c.ned = 'hijyen'; soyle(c.p, pick(['Burası çok kirli, vazgeçtim.', 'Şu çöpe bak, burada yenmez!']), 1); return false; }
@@ -93,6 +104,7 @@ export function createVardiya(g) {
   function tick(dt) {
     const r = R(), s = S(), o = olay(s.day), a = olaySaat(s.day); if (!r) return; if (pt < 1e8 && (pt -= dt) <= 0 && kart) kartKapa();
     const e = elektrik(); if (!r.sig && (r.sg || 0) < 2 && BZ.rush(s.h) > 1 && Math.random() < dt * .0011 * yuk()) { r.sig = 1; r.sg = (r.sg || 0) + 1; g.sig(1); g.sfx('burn'); if (s.owned.jenerator) g.msg('Yüklenince sigorta attı, jeneratör devrede. Arka duvardaki sigortayı kaldır.'); }
+    { const z = oz(); if (z && r.oz !== z.n) { r.oz = z.n; g.msg(z.b0); g.bildir(); } }
     if (jenCalis()) { if (!r.jy) { r.jy = 1; s.money -= 15; s.fin.fatura += 15; g.jenSes(); if (!r.sig) g.msg('Elektrik gitti, jeneratör devraldı. Yakıt: −₺15.'); g.hud(); } } else r.jy = 0;
     if (e !== elk0) { elk0 = e; g.isik(); g.msg(e ? 'Elektrik geldi.' : r.sig ? 'Yüklenince sigorta attı! Mutfağın arka duvarındaki sigortayı kaldır.' : 'Elektrik kesildi! Izgara tüple çalışır, soğuk içecek satılır.'); }
     if (o === 'kesinti' && !r.jen && !s.owned.jenerator) { if (s.h > a - 1 && s.h < a + KESINTI) kartAc(e ? 'k0' : 'k1', e ? `Elektrik ${clk(a)} civarı kesilecek.` : 'Elektrik kesik. Tost, fritöz durdu.', `Jeneratör: ₺${JEN}`, jenerator); else if (kart === 'k1' || kart === 'k0') kartKapa(); }
@@ -101,7 +113,7 @@ export function createVardiya(g) {
     if (!uyar && enKirli(11)) { uyar = 1; g.msg({ cop: 'Çöp kovası taştı, boşalt.', bul: 'Bulaşık birikti, yıka.', tez: 'Tezgâh kirlendi, sil.' }[enKirli(11)] + ' Hijyen: %' + puan()); }
   }
   /* günün çekim gücü: hava, hafta sonu, sadakat ve hijyen */
-  const cekim = () => { const s = S(), L = Object.values(s.sad), y = g.yagis() > .4; return (.8 + .4 * L.reduce((a, v) => a + v, 0) / L.length) * (haftasonu(s.day) ? 1.3 : 1) * (y ? (BZ.acik(s, 'arka') ? 1.4 : 1.12) : hava(s.day) === 'sis' ? .92 : 1) * (puan() < 50 ? .85 : 1); };
+  const cekim = () => { const s = S(), L = Object.values(s.sad), y = g.yagis() > .4; return (.8 + .4 * L.reduce((a, v) => a + v, 0) / L.length) * (haftasonu(s.day) ? 1.3 : 1) * (y ? (BZ.acik(s, 'arka') ? 1.4 : 1.12) : hava(s.day) === 'sis' ? .92 : 1) * (puan() < 50 ? .85 : 1) * (oz() ? oz().k : 1); };
   function rapor(r) { const e = Object.entries(r.sat).sort((a, b) => b[1] - a[1])[0], k = Object.entries(r.sik).sort((a, b) => b[1] - a[1])[0], n = (id) => (BZ.MENU[id] ? BZ.MENU[id].n : BZ.DRINKS[id].name); return { cok: e ? `${n(e[0])} ×${e[1]}` : 'Yok', sik: k ? `${NED[k[0]]} ×${k[1]}` : 'Şikâyet yok', hij: hijyen(S()) }; }
-  return { sad, kart: kartAc, kartKapa: (k) => { if (kart === k) kartKapa(); }, kesik, jenCalis, sigorta, yuk, tipSec, girdi, geldi, bekle, kacti, memnun, odedi, yanikVer, kirlet, isAdi, enKirli, temizle, puan, elektrik, basla, bitir, tick, ciz, cekim, rapor, soyle, indirim: (id) => (BZ.GOODS[id] && BZ.GOODS[id].s === olay(S().day) ? IND : 1), get teftis() { return teftis; } };
+  return { oz, sad, kart: kartAc, kartKapa: (k) => { if (kart === k) kartKapa(); }, kesik, jenCalis, sigorta, yuk, tipSec, girdi, geldi, bekle, kacti, memnun, odedi, yanikVer, kirlet, isAdi, enKirli, temizle, puan, elektrik, basla, bitir, tick, ciz, cekim, rapor, soyle, indirim: (id) => (BZ.GOODS[id] && BZ.GOODS[id].s === olay(S().day) ? IND : 1), get teftis() { return teftis; } };
 }

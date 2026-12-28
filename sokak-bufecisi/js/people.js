@@ -69,6 +69,8 @@ export class Person {
     h.add(g); return this;
   }
   bag(col) { const g = new THREE.Group(), m = new THREE.MeshStandardMaterial({ color: col, roughness: .9 }), a = (w, h, d, y, z) => { const q = new THREE.Mesh(new THREE.CapsuleGeometry(w / 2, h, 6, 14), m); q.scale.z = d / w; q.position.set(0, y, z); q.castShadow = true; g.add(q); }; a(.29, .20, .17, .02, -.185); a(.2, .08, .1, -.06, -.27); this.b.Chest.add(g); this.canta = g; return this; }
+  /* takım atkısı: boyunda halka, önde iki ucu */
+  atki(a, b) { const g = new THREE.Group(), m = [a, b].map((c) => cm('atki' + c, { color: c, roughness: 1 })), n = this.b.Neck.position; const h = new THREE.Mesh(new THREE.TorusGeometry(.072, .025, 8, 22).rotateX(Math.PI / 2), m[0]); h.scale.set(1.08, 1.15, 1.12); h.position.y = .012; g.add(h); for (const s of [-1, 1]) for (let i = 0; i < 4; i++) { const q = new THREE.Mesh(new THREE.BoxGeometry(.052, .052, .013), m[i % 2]); q.position.set(s * .04, -.035 - i * .05, .098 + i * .011); q.rotation.set(-.2, 0, s * .1); g.add(q); } g.position.copy(n); this.b.Chest.add(g); this.atk = g; return this; }
   /* sağ elde tutulan yiyecek */
   elde(o) { if (this.elO) this.elO.removeFromParent(); this.elO = o; if (o) { o.traverse((m) => { m.castShadow = false; }); this.g.add(o); } }
 
