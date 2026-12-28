@@ -54,7 +54,7 @@ export class Person {
       m.material = m.material.clone(); m.material.onBeforeCompile = (s) => { s.uniforms.uFP = U; s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float aHide; varying float vHide;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvHide = aHide;'); s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uFP; varying float vHide;').replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>\nif (uFP > 1.5 || uFP > .5 && vHide > .3) discard;'); }; m.material.customProgramCacheKey = () => 'fp'; });
     return this;
   }
-  fp(on) { this.fpU.value = on ? 1 : 0; for (const m of this.fpHide) { m.colorWrite = !on; m.depthWrite = !on; } }
+  fp(on) { this.fpU.value = on ? this.tam ? 2 : 1 : 0; for (const m of this.fpHide) { m.colorWrite = !on; m.depthWrite = !on; } }
   lod(n) { if (this.L === n) return; this.L = n; for (const m of this.meshes) { const l = (m.L0 || (m.L0 = m.geometry)).userData.lod; if (l) m.geometry = l[n]; } }
   head(out) { return this.b.Head.getWorldPosition(out).add(v1.set(0, .18, 0)); }
   attach(bone, obj) { this.b[bone].add(obj); return obj; }

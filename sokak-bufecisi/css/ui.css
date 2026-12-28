@@ -191,3 +191,6 @@ body:not(.fare) #mtk{left:calc(var(--g) + var(--sl) + clamp(138px,14vw,190px) + 
 #eli-s{position:absolute;left:calc(4vw + var(--sl));top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:8px}#eli-s button{pointer-events:auto;display:flex;align-items:center;gap:9px;min-height:46px;padding:7px 14px;border-radius:8px;border:1px solid #ffffff2b;background:rgba(14,15,19,.8);color:var(--cream);font:800 15px "Baloo 2",system-ui,sans-serif}#eli-s button.on{border-color:var(--must);background:rgba(60,46,14,.9)}#eli-s i{width:16px;height:16px;border-radius:50%;border:1px solid #ffffff55}
 #eli-h{position:absolute;right:calc(4vw + var(--sr));bottom:calc(5vh + var(--sb));pointer-events:auto;background:rgba(14,15,19,.8)}
 .eli #walk,.eli #acts,.eli #dot,.eli #cook,.eli #guide,.eli #jump,.eli #obj,.eli #keys,.eli #mtk,.eli #olay,.eli #h-goal,.eli #tickets{visibility:hidden}.dur #eli{visibility:hidden}.eli #msg{top:auto;bottom:calc(3vh + var(--sb));transform:translateX(-50%);max-width:46vw}
+
+.sct #run{display:none}
+.sct #msg{top:25%;bottom:auto}
