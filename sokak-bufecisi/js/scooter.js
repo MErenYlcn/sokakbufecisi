@@ -66,7 +66,7 @@ export function createScooter(g) {
   }
   const yakin = () => P && P.yuk && d2(g.pw(), P.a) < 4.6 && g.pw().y < 2;
   function acts(L) { if (yakin()) L.push(['Paketi teslim et', teslim]); if (!o.visible || Y.on || d2(g.pw(), o.position) > 2.3 || !g.facing(o.position.x, .8, o.position.z, 2.5, .5)) return; if (!var1()) return void L.push([`Scooter satın al: ${g.tr(SCF)}`, al]); L.push(['Scootera bin', bin]); const s = S(); if (!g.run() && !P && s.shop && !(s.sct.d === s.day && s.sct.n >= 2)) L.push(['Kurye işi al', kurye]); }
-  const surActs = () => { const L = []; if (yakin() && Math.abs(Y.v) < 4) L.push(['Paketi teslim et', teslim]); if (Math.abs(Y.v) < 1.6) L.push(['Scooterdan in', in1]); L.push(['Korna', g.korna]); return L; };
+  const surActs = () => { const L = []; if (yakin() && Math.abs(Y.v) < 4) L.push(['Paketi teslim et', teslim]); if (Math.abs(Y.v) < 1.6) L.push(['Scooterdan in', in1]); return L; };
   function gunSon() { tek = null; g.kartKapa('sct'); if (P) { kisiKaldir(); if (P.c) g.biter(P.c); P = null; } sipT = rand(35, 60); }
   function sifirla() { if (Y.on) { Y.on = false; Y.v = 0; g.motor(-1); g.binis(false); } gunSon(); yerK = ''; o.visible = false; if (col) { g.duvar(col, 0); col = null; } }
   return { Y, o, sur, bin, in1, acts, surActs, update, hazir, gunSon, sifirla, yerles, siparis, kabul, teslim, kurye, get on() { return Y.on; }, get P() { return P; }, get tek() { return tek; }, get yolda() { return !!(Y.on && P && P.yuk); }, get mesgul() { return !!P && !!P.c; }, hedef: () => (P && P.yuk ? { id: 'pkt', x: P.a.x, z: P.a.z, ad: P.a.ad } : null), fov: () => Math.abs(Y.v) * .9 };
