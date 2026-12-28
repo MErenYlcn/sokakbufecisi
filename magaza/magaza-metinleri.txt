@@ -54,6 +54,10 @@ SÜRÜM NOTU (3.10)
 • Akşamlar daha sıcak, yağmurda sokak daha canlı.
 • Duvar, ahşap ve kaldırımlar daha gerçekçi.
 
+SÜRÜM NOTU (4.2)
+• Dükkânların artık kendi adı, amblemi ve tabelası var.
+• Amblemler vitrin camında ve kapı üstündeki asma tabelada da görünüyor, akşam ışıklanıyor.
+
 SÜRÜM NOTU (4.1)
 • Oyun artık dedenin büfesinin hikâyesiyle başlıyor.
 • Başlangıç paranı Çınar Bankası'ndan kendin çekiyorsun.

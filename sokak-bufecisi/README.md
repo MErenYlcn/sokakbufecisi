@@ -11,6 +11,12 @@ Yatay ekranda, birinci şahıs gözünden oynanan 3D bir büfe işletme oyunu (T
 
 **Plan ve mimari: [docs/PLAN.md](docs/PLAN.md).** Kaynaklar ve lisanslar: [CREDITS.md](CREDITS.md). İlk 2B sürüm `v2d/` klasöründe.
 
+## Yenilikler (4.2)
+
+- **Dükkânların kendi markası:** Kınalı Kasap, Bereket Manav, Başak Fırını, Sepet Market, Bakır Tencere, Demli Çay Ocağı, Eski Zaman ve Meşe Mobilya artık kendi adı, amblemi ve yazı stiliyle duruyor.
+- **Mahallenin geri kalanı da:** atari salonu, kafe, sahaf, çiçekçi, terzi, müzikçi, spor salonu, sinema, sanat galerisi ve emlakçının da amblemi var.
+- **Asma tabela ve vitrin çıkartması:** amblemler kapı üstündeki tabelada ve camda da görünür, akşam ışıklanır.
+
 ## Yenilikler (4.1)
 
 - **Hikâyeli başlangıç:** yeni oyun, dedenin büfesini anlatan kısa bir filmle açılır. Dokununca sıradaki sahneye geçer, "Geç" ile sabah başlar.

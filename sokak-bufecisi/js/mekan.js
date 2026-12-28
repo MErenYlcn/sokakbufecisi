@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import { Batch, MAT, canvasTex, rng, yumak } from './build.js';
 import { lat, rb, boru } from './esya.js';
 import { dukkan } from './tabela.js';
+import { MARKA, amblem } from './marka.js';
 import { salon } from './salon.js';
 import { tabloMat, haliTex } from './evesya.js';
 import * as CV from './cevre.js';
@@ -34,9 +35,12 @@ export const MEKAN = {
 const EVS = [['Hatice Teyze', 'teyze', ['Gel evladım, kurabiye yeni çıktı.', 'Tostunu komşuya da övdüm.']], ['Kemal Bey', 'emekli', ['Maç başlıyor, otur seyret.', 'Balkondan senin büfe görünüyor.']], ['Selin', 'ogrenci', ['Sınav haftası, masanın dağınıklığına bakma.', 'Gece acıkınca hep senin tostunu düşünüyorum.']], ['Nuri Amca', 'dede', ['Bu saat elli yıldır şaşmadı.', 'Çay var, iç de git.']], ['Derya Hanım', 'hanim', ['Çiçeklerime bak, hepsi balkondan geldi.', 'Komşuluk ölmedi usta.']], ['Usta Yusuf', 'isci', ['Dolabı kendim yaptım, sağlam oldu.', 'Yorgunluktan ayakta uyuyorum.']], ['Ayşe Abla', 'abla', ['Çocuklar parkta, ev sakin.', 'Bir tabak börek vereyim mi?']], ['Metin', 'genc', ['Yeni taşındım, kolileri açmadım daha.', 'Atari salonunda rekor bende.']], ['Leyla', 'kiz', ['Resim yapıyorum, ışık çok güzel.', 'Kapı hep açık, çekinme.']]];
 for (let i = 0; i < 25; i++) { const e = EVS[i % EVS.length]; MEKAN['ev' + i] = { t: 'ev', ad: i < EVS.length ? e[0] + ' evi' : ['Kiracıların evi', 'Köşe daire', 'Bahçe katı', 'Bekâr evi', 'Eski konak dairesi', 'Pencereli daire'][i % 6], n: e[0], p: e[1], l: e[2], k: i }; }
 for (const k in MEKAN) MEKAN[k].id = k;
-const TS = Object.keys(MEKAN).filter((k) => MEKAN[k].s), TN = 20, KUCUK = matchMedia('(pointer: coarse)').matches ? 1 : 1.5;
+const TS = Object.keys(MEKAN).filter((k) => MEKAN[k].s), TN = 23, KUCUK = matchMedia('(pointer: coarse)').matches ? 1 : 1.5;
 export const tabelaUV = (id) => { const i = TS.indexOf(id), v = 1 - (i + 1) / TN; return [[0, v + .001], [1, v + .001], [1, v + 1 / TN - .001], [0, v + 1 / TN - .001]]; };
-export const tabelaAtlas = () => canvasTex(1024 * KUCUK, TN * 128 * KUCUK, (c) => { c.scale(KUCUK, KUCUK); TS.forEach((k, i) => { const q = MEKAN[k], [alt, bg, fg] = q.s; if (q.t === 'banka') return BN.tabela(c, i * 128, q.ad, bg, fg); dukkan(c, i * 128, i + 1, q.ad.toLocaleUpperCase('tr'), alt, bg, fg); }); BN.baski(c, (TN - 2) * 128); });
+export const tabelaAtlas = () => canvasTex(1024 * KUCUK, TN * 128 * KUCUK, (c) => { c.scale(KUCUK, KUCUK); TS.forEach((k, i) => { const q = MEKAN[k], [alt, bg, fg] = q.s; if (q.t === 'banka') return BN.tabela(c, i * 128, q.ad, bg, fg); dukkan(c, i * 128, i + 1, q.ad, alt, bg, fg, k); }); BN.baski(c, (TN - 2) * 128); ROZET.forEach((k, i) => amblem(c, k, (i % 8) * 128 + 64, (TN - 4 + (i >> 3)) * 128 + 64, 60)); });
+/* vitrin çıkartması ve yuvarlak asma tabela için rozetler */
+const ROZET = TS.filter((k) => MARKA[k]);
+export const rozetUV = (id) => { const i = ROZET.indexOf(id); return i < 0 ? null : [(i % 8 + .5) / 8, 1 - (TN - 4 + (i >> 3) + .5) / TN, 60 / 1024, 60 / (TN * 128)]; };
 export const baskiYeri = [0, 2 / TN]; // atlasın son iki satırı: bankanın küçük baskıları
 /* ekran atlası: 0 yılan, 1 tuğla, 2 göktaşı, 3 televizyon; alt sıra ilan kâğıtları ve harita */
 export const ekranMat = () => new THREE.MeshBasicMaterial({ vertexColors: true, map: canvasTex(1024, 512, (c) => {

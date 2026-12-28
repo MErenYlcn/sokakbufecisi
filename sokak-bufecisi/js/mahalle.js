@@ -8,7 +8,8 @@ import * as MY from './meydan.js';
 import * as TB from './tabela.js';
 import * as YS from './yesil.js';
 import { cephe as bankaCephe } from './banka.js';
-import { MEKAN, MD, TAV, tabelaUV, baskiYeri, renk, vitrin, planla } from './mekan.js';
+import * as MK from './marka.js';
+import { MEKAN, MD, TAV, tabelaUV, rozetUV, baskiYeri, renk, vitrin, planla } from './mekan.js';
 
 /* merkez mahallede gezilen binalar: sıra numarasına göre */
 export const MERKEZ = {
@@ -41,6 +42,7 @@ export function mekan(W, o, gh) {
     for (const [a, b] of [[p, dx], [dx + dw, x1]]) { const g = b - a, q = Math.min(1.5, g - .7), c0 = (a + b) / 2 - q / 2, c1 = c0 + q; if (q < .6) { B.box(m, a, 0, -.24, b, TAV, 0, cc, 'd'); continue; } B.box(m, a, 0, -.24, c0, TAV, 0, cc, 'd'); B.box(m, c1, 0, -.24, b, TAV, 0, cc, 'd'); B.box(m, c0, 0, -.24, c1, 1.02, 0, cc, 'd'); B.box(m, c0, 2.36, -.24, c1, TAV, 0, cc); cam(c0, 1.02, c1, 2.36); K((c0 + c1) / 2 - .025, 1.02, (c0 + c1) / 2 + .025, 2.36); B.box('concrete', c0 - .08, .95, -.06, c1 + .08, 1.02, .12, 0xe9e5da); for (const [e, h] of [[c0 - .02, .26], [c1 - .24, .26]]) B.box('cloth', e, 1.0, -.34, e + h, 2.42, -.3, 0xf0e6d2); }
     B.box(m, dx, 2.3, -.24, dx + dw, TAV, 0, cc); for (const X of [dx - .08, dx + dw]) B.box('wood', X, .14, -.02, X + .08, 2.38, .05, 0x6b4a34, 'b'); B.box('wood', dx - .08, 2.3, -.02, dx + dw + .08, 2.38, .05, 0x6b4a34, 'b'); B.box('concrete', dx - .25, 2.55, 0, dx + dw + .25, 2.66, .7, 0xcfcabf); B.box('lamp', w / 2 - .12, 2.45, .2, w / 2 + .12, 2.55, .44, 0xfff2d8); }
   if (V) TB.uzakCam(B, Q.t === 'banka' ? 2.15 : p, .14, x1, TAV, z + .012); else TB.uzakCam(B, dx, .14, dx + dw, 2.3, z + .012);
+  { const U = rozetUV(id); if (U) { const n = Math.max(2, Math.round((dx - p) / 1.7)), X = p + (dx - p) * (n - .5) / n; MK.rozet(B, 'tabela', id, U, (a, b) => [X + a * .3, 1.62 + b * .3, z + .02]); MK.asma(B, 'tabela', id, U, w - .42, 4.12, .62, .36); } } // vitrin çıkartması ve asma tabela
   if (Q.t !== 'banka') YS.mekanOn(B, { w, V, dx, dw, p, x1, id, bg: Q.s && Q.s[1], ev: MEKAN[id].k || 0 });
   B.box('concrete', dx - .1, .1, 0, dx + dw + .1, .152, .4, 0xcfcabf, 'd'); // eşik; açık kapı kanadı içeride duvara yaslı
   if (Q.t !== 'banka') { const X = V ? x1 - .1 : dx + dw + .01, c = V ? fr : [0x6b3a2a, 0x2f5a4a, 0x3a4a6a, 0x7a5a34][(MEKAN[id].k || 0) % 4]; B.box(V ? 'paint' : 'wood', X, .17, -1.35, X + .05, 2.24, -.26, c); B.geo('metal', new THREE.SphereGeometry(.025, 10, 8), new THREE.Matrix4().makeTranslation(X - .03, 1.1, -1.24), 0xd6b25a); if (!V) k.engel(X, -1.35, X + .06, -.24); }
