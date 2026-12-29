@@ -13,7 +13,7 @@ const yazi = (w, h, bg, fg, L) => canvasTex(w, h, (c) => { c.fillStyle = bg; c.f
 const levha = (w, h, tex) => M(new THREE.PlaneGeometry(w, h), S({ map: tex, roughness: .75, emissive: 0x2a2a2a }));
 
 /* depo rafı ve teslim kenarlarının ölçüleri; çarpışma, yürüyüş ve işlem mesafesi de bunları kullanır */
-export const RAF = [-4.84, 5.85, -4.4, 8.95], PALET = [-5.95, 9.35, -5.0, 10.4], JEN = [-4.84, 4.55, -4.25, 5.45];
+export const RAF = [-4.84, 5.85, -4.4, 8.95], PALET = [-4.86, 9.35, -3.91, 10.4], JEN = [-4.84, 4.55, -4.25, 5.45];
 export const TESLIMK = [{ b: [-3.3, .3, -2.88, 1.6], d: [-3.72, .95], a: Math.PI / 2, y: 1.0 }, { b: [2.02, 5.5, 2.58, 5.88], d: [1.72, 6.2], a: 0, y: 1.0 }];
 export const ekKutu = (own, lv) => [TESLIMK[0].b, RAF, ...(own('jenerator') ? [JEN] : []), ...(lv ? [TESLIMK[1].b] : [])];
 
@@ -43,9 +43,9 @@ export function buildAlet(k) {
 /* kovalama aletlerinin durduğu boyalı kova */
 function kovaKur(K, g) { const o = new THREE.Group(), m = S({ color: 0x9e2a22, roughness: .4, side: THREE.DoubleSide }), me = S({ color: 0xb9bfc3, roughness: .35, metalness: .75 }); o.position.set(2.29, 0, 4.93); o.add(M(new THREE.LatheGeometry([[0, .012], [.13, .012], [.175, .36], [.182, .364], [.17, .36]].map((p) => new THREE.Vector2(...p)), 32), m), M(new THREE.TorusGeometry(.177, .006, 8, 40).rotateX(Math.PI / 2), me, 0, .362, 0), M(new THREE.TorusGeometry(.142, .005, 8, 40).rotateX(Math.PI / 2), me, 0, .07, 0)); const e = M(new THREE.CylinderGeometry(.1625, .148, .13, 32, 1, true, Math.PI - .75 + .35, 1.5), S({ roughness: .7, map: yazi(512, 150, '#fff3d8', '#8a2824', [['KOVALAMA', 74], ['TAKIMI', 60]]) }), 0, .215, 0); e.position.y = .2; o.add(e); o.traverse((q) => { q.castShadow = false; }); g.add(o); K.kova = o; }
 /* kancalar: mutfağın arka duvarında, kapının iki yanında */
-export const KANCA = { paspas: [2.1, 1.98, 5.3], sprey: [.81, 1.5, 5.31], sondur: [.81, .95, 5.3], bez: [1.71, .625, 2.6], supurge: [2.31, 1.12, 5.0], terlik: [2.17, .44, 4.98], tabanca: [2.27, .47, 4.86], duduk: [2.4, .42, 4.86] };
+export const KANCA = { paspas: [2.1, 1.98, 5.3], sprey: [.81, 1.5, 5.31], sondur: [.81, .95, 5.3], bez: [1.71, .625, 2.6], supurge: [2.4, .43, 4.95], terlik: [2.35, .3, 4.93], tabanca: [2.22, .39, 4.93], duduk: [2.29, .29, 4.728] };
 /* aletin kancadaki duruşu: [x, y, z] dönüşü */
-export const DURUS = { paspas: [0, 0, 0], bez: [0, 0, 0], supurge: [.03, .5, -.05], terlik: [1.35, .4, .25], tabanca: [-1.1, .6, 0], duduk: [0, 1, 0] };
+export const DURUS = { paspas: [0, 0, 0], bez: [0, 0, 0], supurge: [Math.PI, 1.3, 0], terlik: [-Math.PI / 2, 0, Math.PI / 2], tabanca: [-Math.PI / 2, 0, 0], duduk: [0, 0, Math.PI] };
 
 export function buildEkler(K, g) {
   const E = new THREE.Group(); g.add(E); K.ekler = E; const B = new Batch(1e6), MT = 0x8f979b, W = 0xefe9dc, R = 0x7c1f1b; B.f = null;
@@ -61,7 +61,7 @@ export function buildEkler(K, g) {
   { const [x0, z0, x1, z1] = PALET; for (let i = 0; i < 6; i++) B.box('wood', x0 + i * (x1 - x0 - .12) / 5, .07, z0, x0 + i * (x1 - x0 - .12) / 5 + .12, .09, z1, 0xb98f5e); for (const z of [z0, (z0 + z1) / 2 - .04, z1 - .08]) B.box('wood', x0, 0, z, x1, .07, z + .08, 0x9a7446); }
   B.flush(E, MAT, { lit: 1, noCast: 1 });
   { const a = levha(1.26, .24, yazi(504, 96, '#8a2824', '#fff3d8', [['TESLİM KENARI', 42], ['Numaran hazır olunca buradan al', 23]])); a.position.set(-2.9, 2.27, .9); a.rotation.y = -Math.PI / 2; E.add(a); const a2 = levha(.4, .24, yazi(200, 120, '#8a2824', '#fff3d8', [['TESLİM', 44], ['KENARI', 40]])); a2.position.set(-3.09, 1.68, .29); a2.rotation.y = Math.PI; E.add(a2);
-    const b = levha(.9, .3, yazi(360, 120, '#23405a', '#ffffff', [['DEPO', 52]])); b.position.set(-4.835, 2.36, 7.4); b.rotation.y = Math.PI / 2; E.add(b); const c = levha(.9, .3, yazi(360, 120, '#f0c23a', '#2a1710', [['MAL KABUL', 48], ['Koli bırakma yeri', 22]])); c.position.set(-5.5, 1.9, REAR + .03); E.add(c); }
+    const b = levha(.9, .3, yazi(360, 120, '#23405a', '#ffffff', [['DEPO', 52]])); b.position.set(-4.835, 2.36, 7.4); b.rotation.y = Math.PI / 2; E.add(b); const c = levha(.9, .3, yazi(360, 120, '#f0c23a', '#2a1710', [['MAL KABUL', 48], ['Koli bırakma yeri', 22]])); c.position.set(-4.835, 2.36, 8.72); c.rotation.y = Math.PI / 2; E.add(c); }
   K.tes = TESLIMK.map((t) => { const o = new THREE.Group(); o.position.set((t.b[0] + t.b[2]) / 2, .975, (t.b[1] + t.b[3]) / 2); o.rotation.y = t.a; g.add(o); return o; });
   K.tes2 = new THREE.Group(); { const b = new Batch(1e6); b.f = null; rafT(b, TESLIMK[1].b, false); b.flush(K.tes2, MAT, { lit: 1, noCast: 1 }); const a = levha(.56, .2, yazi(336, 120, '#8a2824', '#fff3d8', [['TESLİM KENARI', 42]])); a.position.set(2.3, 1.76, BACK + .035); K.tes2.add(a); } g.add(K.tes2);
 

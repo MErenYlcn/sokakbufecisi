@@ -45,7 +45,6 @@ export function createServis(g) {
     if (l.bah && !l.oto && !t.oto) { if ((t.bah || []).includes(l.bah)) c.pf = (c.pf || 0) + 5; else { c.adj = (c.adj || 0) - .06; g.V().soyle(c.p, `${BAH[l.bah]} istemiştim ama neyse.`); } } else if (!l.bah && (t.bah || []).length) { c.adj = (c.adj || 0) - .05; g.V().soyle(c.p, 'Baharat istememiştim usta.'); }
     if (l.cit && !l.oto && !t.oto) { if (t.cit) c.pf = (c.pf || 0) + 6; else c.adj = (c.adj || 0) - .04; }
     if (t.bay) { c.adj = (c.adj || 0) - .08; g.V().soyle(c.p, 'Bu çay bayatlamış usta.'); } else if (t.taze) { c.pf = (c.pf || 0) + 2; if (Math.random() < .5) g.V().soyle(c.p, pick(['Tavşan kanı, eline sağlık!', 'Oh, mis gibi demlenmiş.'])); }
-    if (t.el && !t.oto) { c.pf = (c.pf || 0) + t.el * 2; if (t.el > 1 && Math.random() < .4) g.V().soyle(c.p, pick(['Sosu tam kararında, eline sağlık!', 'Tost dediğin böyle olur usta!', 'El emeği belli oluyor.'])); }
     if (c.paket) { if (t.pk) c.pf = (c.pf || 0) + 2; else if (t.kind !== 'drink') { c.adj = (c.adj || 0) - .08; if (!c.pks) { c.pks = 1; g.V().soyle(c.p, 'Paket istemiştim usta.'); } } }
     if (c.masa) (c.tL = c.tL || []).push(l); g.serve(c, l, t.perf); if (c.masa && c.st === 'wait') tepsiCiz(c);
   }
@@ -105,7 +104,7 @@ export function createServis(g) {
   /* ---------- döner ocağı ---------- */
   const donH = () => R().don;
   function donerlik() {
-    const d = donH(), r = R(); if (g.stk('doner') < 1) return g.out('doner'); if (r.el) return g.warn('Önce elindekini bırak.'); if (d < .6) return g.warn('Döner daha çiğ, yüzü kızarsın.'); const uy2 = g.fits('doner'); if (!uy2 && r.tray.length >= 4) return g.warn('Pişenler tepsisi dolu.');
+    const d = donH(), r = R(); if (g.stk('doner') < 1) return g.out('doner'); if (r.el) return g.warn('Önce elindekini bırak.'); if (d < .6) return g.warn('Döner daha çiğ, yüzü kızarsın.'); const uy2 = g.fits('doner'); if (!uy2 && r.tray.length + S().bay.filter((b) => b.y === 't').length >= 4) return g.warn('Pişenler tepsisi dolu.');
     const iyi = d >= .9 && d < 1.45, from = g.topPos(K().don, .2); r.don = Math.max(0, d - .62); if (r.don > .7) r.don = .35; g.use('doner'); if (iyi) { g.float('Tam kıvamında!', from.clone(), 'sm'); if (uy2) r.board.perf = true; } if (uy2) g.toBoard('doner', from); else g.tepsiye('doner', from); g.ses('clack');
   }
 

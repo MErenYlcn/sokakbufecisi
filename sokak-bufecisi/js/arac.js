@@ -59,7 +59,7 @@ export function createArac(g) {
   function sukSik() { g.fis('wet'); let v = 0; const w = el.o; kullan(.7, (t, dt) => { const c = yon(), o = w.localToWorld(M4.set(0, .03, -.22)); for (let i = 0; i < 2; i++) if (Math.random() < dt * 40) g.puff(o.x, o.y, o.z, 0xcfeaf6, rand(.03, .06), .55, c.y * 9 + .6, 3.2, c.x * 9 + rand(-.25, .25), c.z * 9 + rand(-.25, .25), .9); if (!v && t > .3) { const p = g.kisiBak(6, .95); if (p) { v = 1; g.KG().vur(p, 'tabanca'); } } }, () => { iz('su', 2.2, .24); }); }
   function ottur() { g.fis('duduk'); g.buzz(); kullan(.8, null, () => { const n = g.KG().herkes('duduk', 5.5); g.kusUcur(); if (!n) g.msg('Yakında kaçacak kimse yok, kuşlar havalandı.'); }); }
   /* eldeki aletin işi: önce hedefe, hedef yoksa olduğu yere */
-  function is1() { if (!el || an) return null; if (el.k === 'supurge') return ['Süpürgeyi savur', savur]; if (el.k === 'terlik') return g.KG().ucan ? ['Terlik havada', () => {}] : ['Terliği fırlat', firlat]; if (el.k === 'tabanca') return ['Su sık', sukSik]; if (el.k === 'duduk') return ['Düdüğü öttür', ottur]; if (el.k === 'bez') { const q = tezLeke(); return q ? ['Lekeyi sil', () => bezle(q)] : ['Tezgâhı sil', bosBez]; } if (el.k === 'paspas') { const q = leke(); return q ? [`Yerdeki ${LN[q.k]} sil`, () => paspasla(q)] : ['Yeri paspasla', bosPaspas]; } if (el.k === 'sondur') return [alevde() ? 'Aleve sık' : 'Söndürücüyü sık', sik]; const id = g.odaId(), r = id && g.oda(id); return [r && r.k > 6 ? `Sprey sık, koku %${Math.round(r.k)}` : 'Sprey sık', () => ferah(id)]; }
+  function is1() { if (!el || an) return null; if (el.k === 'supurge') return ['Süpürgeyi savur', savur]; if (el.k === 'terlik') return g.KG().ucan ? null : ['Terliği fırlat', firlat]; if (el.k === 'tabanca') return ['Su sık', sukSik]; if (el.k === 'duduk') return ['Düdüğü öttür', ottur]; if (el.k === 'bez') { const q = tezLeke(); return q ? ['Lekeyi sil', () => bezle(q)] : ['Tezgâhı sil', bosBez]; } if (el.k === 'paspas') { const q = leke(); return q ? [`Yerdeki ${LN[q.k]} sil`, () => paspasla(q)] : ['Yeri paspasla', bosPaspas]; } if (el.k === 'sondur') return [alevde() ? 'Aleve sık' : 'Söndürücüyü sık', sik]; const id = g.odaId(), r = id && g.oda(id); return [r && r.k > 6 ? `Sprey sık, koku %${Math.round(r.k)}` : 'Sprey sık', () => ferah(id)]; }
   function kullanSimdi() { const q = is1(); if (q) { sonAd = q[0]; q[1](); } }
   /* her karede eldeki araca hareketini ekler (game.js heldUp içinden) */
   function poz(o, dt) {
@@ -69,10 +69,10 @@ export function createArac(g) {
   function acts(o) {
     if (g.hand()) return; const p = g.pw(), K = g.K();
     if (el) {
-      const q = is1(); o.push(an ? [sonAd, () => {}] : [q[0], kullanSimdi]);
+      const q = is1(); if (an || q) o.push(an ? [sonAd, () => {}] : [q[0], kullanSimdi]);
       const [x, y, z] = KANCA[el.k], w = g.kp(x, .14 + y, z); o.push([Math.hypot(w.x - p.x, w.z - p.z) < 1.9 && !g.ust() ? (el.k === 'bez' ? 'Bezi yerine koy' : KOVA.includes(el.k) ? 'Kovaya koy' : 'Yerine as') : `Bırak: ${AD[el.k]}`, () => yerine()]); if (KOVA.includes(el.k)) o.push([`Değiştir: ${AD[KOVA[(KOVA.indexOf(el.k) + 1) % 4]]}`, degis]); return;
     }
-    if (g.ust()) return; let b = '', bd = 1e9; for (const k in KANCA) { const w = K.alet[k].o.getWorldPosition(K.alet[k].w); if (k === 'paspas') w.y -= .35; if (!g.facing(w.x, w.y, w.z, 1.9, .86)) continue; const e = g.sapma(w); if (e < bd) { bd = e; b = k; } } if (b) o.push([AL[b], () => tut(b)]);
+    if (g.ust()) return; let b = '', bd = 1e9; for (const k in KANCA) { const w = K.alet[k].o.getWorldPosition(K.alet[k].w); if (k === 'paspas') w.y -= .35; if (k === 'supurge') w.y += .55; if (!g.facing(w.x, w.y, w.z, 1.9, .86)) continue; const e = g.sapma(w); if (e < bd) { bd = e; b = k; } } if (b) o.push([AL[b], () => tut(b)]);
   }
   /* eldeki kovalama aletini sıradakiyle değiştirir */
   function degis() { if (!el || an || g.KG().ucan) return; const n = KOVA[(KOVA.indexOf(el.k) + 1) % KOVA.length]; yerine(true); tut(n); }
