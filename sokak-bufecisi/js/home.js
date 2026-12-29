@@ -107,7 +107,7 @@ export class Home {
   pencere(fr) { return this.camW.some((b) => fr.intersectsBox(b)); }
   dispose() { const T = new Set(); this.scene.traverse((o) => { if (o.isMesh && o.geometry) T.add(o.geometry); if (o.isLight && o.dispose) o.dispose(); }); for (const g of T) g.dispose(); this.mirror.dispose(); }
   setDoor(o) { if (o === this.open) return false; this.open = o; const i = this.col.indexOf(this.doorBox); if (o && i >= 0) this.col.splice(i, 1, this.leafBox); if (!o && i < 0) this.col.splice(this.col.indexOf(this.leafBox), 1, this.doorBox); return true; }
-  bfReset() { this.step = 0; this.cook = 0; this.scene.add(this.pan, this.plate); this.pan.position.copy(this.panHome); this.pan.rotation.set(0, .5, 0); this.plate.position.copy(this.plateHome); this.plate.rotation.set(0, 0, 0); this.fire.visible = false; if (this.food) this.food.removeFromParent(); this.food = null; }
+  bfReset() { this.step = 0; this.cook = this.fr = this.fl = this.eat = 0; this.ek = -1; this.scene.add(this.pan, this.plate); this.pan.position.copy(this.panHome); this.pan.rotation.set(0, .5, 0); this.plate.position.copy(this.plateHome); this.plate.rotation.set(0, 0, 0); this.fire.visible = false; if (this.food) this.food.removeFromParent(); this.food = null; }
   mkFood(st) { const f = buildToast('beyaz', ['kasar', 'sucuk'], st); f.scale.setScalar(1.05); f.traverse((m) => { if (m.isMesh) m.castShadow = true; }); return f; }
 
   /* g: {take, put, puff, sfx, msg, done} — yakındaki işlemler */
@@ -116,9 +116,9 @@ export class Home {
     if (this.tur) return o; if (phase === 'evening') P(1.2, .5, 2.2, 2.0, 'Uyu', g.sleep, 'bed');
     if (!this.open) P(3.48, 1.1, 7, 1.7, 'Kapıyı aç', g.exit, 'door');
     if (!S.bf && phase !== 'evening') {
-      if (s === 0) P(...this.panHome.toArray(), 1.7, 'Tavayı al', () => { H.step = .5; g.take(H.pan, { p: [.13, -.2, -.66], r: [.3, .5, 0] }); H.step = 1; }, 'food');
+      if (s === 0 && g.bos()) P(...this.panHome.toArray(), 1.7, 'Tavayı al', () => { H.step = .5; g.take(H.pan, { p: [.13, -.2, -.66], r: [.3, .5, 0] }); H.step = 1; }, 'food');
       if (s === 1) P(...stove, 1.7, 'Ocağa koy', () => { H.step = 1.5; g.put(H.pan, H.panStove, .5, () => { H.pan.rotation.set(0, -.35, 0); H.fire.visible = true; H.step = 2; g.sfx('clack'); }); }, 'food');
-      if (s === 2) P(4.5, 1.2, .7, 1.8, 'Tost malzemesini al', () => { H.step = 2.5; H.fr = 1.2; g.sfx('door'); H.food = H.mkFood('raw'); H.food.position.set(4.5, 1.2, .5); H.scene.add(H.food); g.take(H.food, { p: [.15, -.17, -.44], r: [.35, .4, 0] }); H.step = 3; }, 'food');
+      if (s === 2 && g.bos()) P(4.5, 1.2, .7, 1.8, 'Tost malzemesini al', () => { H.step = 2.5; H.fr = 1.2; g.sfx('door'); H.food = H.mkFood('raw'); H.food.position.set(4.5, 1.2, .5); H.scene.add(H.food); g.take(H.food, { p: [.15, -.17, -.44], r: [.35, .4, 0] }); H.step = 3; }, 'food');
       if (s === 3) P(...stove, 1.7, 'Tavaya koy', () => { H.step = 3.5; g.put(H.food, H.panStove.clone().add(V(0, .004, 0)), .55, () => { H.cook = 4; H.step = 4; g.sfx('hiss'); }); }, 'food');
       if (s === 5) P(...stove, 1.7, 'Ters çevir', () => { H.step = 5.5; H.flip = 0; g.sfx('hiss'); }, 'food');
       if (s === 7) P(...stove, 1.7, 'Tabağa al', () => { H.step = 7.5; H.fire.visible = false; g.put(H.food, H.plateHome.clone().add(V(0, .01, 0)), .6, () => { H.plate.attach(H.food); g.sfx('clack'); H.step = 8; g.take(H.plate, { p: [.13, -.22, -.5], r: [.25, 0, 0] }); }, true); }, 'food');

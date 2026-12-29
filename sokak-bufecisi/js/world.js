@@ -89,7 +89,7 @@ function canak(B, x, y, z, r, c) {
 export class World {
   constructor(scene, renderer, Q) {
     this.scene = scene; this.r = renderer; this.Q = Q; this.col = []; this.doors = []; this.lamps = []; this.anim = []; this.homes = []; this.rooms = []; this.mek = []; this.ev = {}; this.don = []; this.t = 0; this.hour = -1;
-    this.bld = []; this.g = new THREE.Group(); scene.add(this.g); this.B = new Batch(60, { flat: 'cloth', iron: 'cloth', metal: 'cloth', paint: 'cloth', lit: 'lamp', concrete: 'stone', tile: 'stone' }); this.R = rng(4242);
+    this.bld = []; this.g = new THREE.Group(); scene.add(this.g); this.B = new Batch(60, { flat: 'cloth', iron: 'cloth', metal: 'cloth', paint: 'cloth', lit: 'lamp', concrete: 'stone', tile: 'stone' }); this.B.inc = this.inc = []; /* minik parçalar ayrı ağda: uzakta çizilmez */ this.R = rng(4242);
     MAT.sign = new THREE.MeshStandardMaterial({ map: signAtlas(), vertexColors: true, roughness: .5, emissive: 0xffffff, emissiveIntensity: .0 }); MAT.sign.emissiveMap = MAT.sign.map; MAT.yan = new THREE.MeshStandardMaterial({ map: yanAtlas(), vertexColors: true, roughness: .4, emissive: 0xffffff, emissiveIntensity: 0 }); MAT.yan.emissiveMap = MAT.yan.map;
     MAT.shopin = new THREE.MeshStandardMaterial({ map: interiorAtlas(), vertexColors: true, roughness: .9, emissive: 0xffffff, emissiveIntensity: .32 }); MAT.shopin.emissiveMap = MAT.shopin.map;
     streetMats(); MAT.uzcam = TB.uzakCamMat(); MAT.tabela = new THREE.MeshStandardMaterial({ map: tabelaAtlas(), vertexColors: true, roughness: .5, emissive: 0xffffff, emissiveIntensity: 0 }); MAT.tabela.emissiveMap = MAT.tabela.map; MAT.ekr = ekranMat(); this.zn = { n: new THREE.Group(), s: new THREE.Group(), w: new THREE.Group(), e: new THREE.Group() }; this.g.add(this.zn.n, this.zn.s, this.zn.w, this.zn.e); this.B.zones = this.zn; this.nums = 0;
@@ -340,7 +340,7 @@ export class World {
     }
     /* arkadaki mahalle: gökyüzüne karşı yükselen uzak binalar */
     /* haritanın altındaki asıl zemin: bina aralarından bakınca boşluk değil çimenlik görünür */
-    B.zone = ''; B.f = null; for (let i = 0; i < 8; i++) for (let j = 0; j < 7; j++) { const a = -200 + i * 38, b = a + 38, d = -140 + j * 40, e = d + 40; B.quad('grass', [[a, -.07, e], [b, -.07, e], [b, -.07, d], [a, -.07, d]], [[a / 4, e / 4], [b / 4, e / 4], [b / 4, d / 4], [a / 4, d / 4]], 0xb2b896, [(a + b) / 2, (d + e) / 2]); }
+    B.zone = ''; B.f = null; B.quad('grass', [[-200, -.07, 140], [104, -.07, 140], [104, -.07, -140], [-200, -.07, -140]], [[-50, 35], [26, 35], [26, -35], [-50, -35]], 0xb2b896, [0, 0]);
     const R = this.R; B.zone = ''; B.f = null; for (const s of [-1, 1]) for (let i = 0; i < 15; i++) { const z = CZ + s * (-84 + i * 12), x = s * (s > 0 && Math.abs(z) < 40 ? 204 + (i * 17) % 9 : 130 + (i * 17) % 22), w = R.r(9, 15), d = R.r(9, 14), H = R.r(19, 31), c = C[(i * 3 + (s > 0)) % 10], F = (P, l) => B.quad('uzak', P, [[0, 0], [l / 11, 0], [l / 11, H / 12], [0, H / 12]], c, [x, z]); F([[x - w / 2, 0, z + d / 2], [x + w / 2, 0, z + d / 2], [x + w / 2, H, z + d / 2], [x - w / 2, H, z + d / 2]], w); F([[x + w / 2, 0, z - d / 2], [x - w / 2, 0, z - d / 2], [x - w / 2, H, z - d / 2], [x + w / 2, H, z - d / 2]], w); F([[x + w / 2, 0, z + d / 2], [x + w / 2, 0, z - d / 2], [x + w / 2, H, z - d / 2], [x + w / 2, H, z + d / 2]], d); F([[x - w / 2, 0, z - d / 2], [x - w / 2, 0, z + d / 2], [x - w / 2, H, z + d / 2], [x - w / 2, H, z - d / 2]], d); B.box('flat', x - w / 2 - .2, H, z - d / 2 - .2, x + w / 2 + .2, H + .5, z + d / 2 + .2, 0xa9a196); B.box('flat', x - w * .2, H + .5, z - d * .2, x + w * .15, H + 2.7, z + d * .2, 0xb8b0a4, 'd'); }
   }
   /* büfelerin üstündeki apartmanlar: zemin katta büfe, arka salon ve geçide çıkan pasaj, üstte daireler */
@@ -362,6 +362,11 @@ export class World {
     const B0 = this.B, R0 = this.R, q = {}; this.R = rng(900 + i); const yap = (k, p, f) => { q[k] = new THREE.Group(); p.add(q[k]); this.B = new Batch(1e6, B0.alias); f(this.B); this.B.flush(q[k], MAT, { glass: 1, lamp: 1, decal: 1 }); };
     yap('S', this.zn.s, (B) => { B.frame(0, a, 0, FRONT_Z); this.facade(Object.assign({ w: b - a, floors: 1, only: 1, color }, fs)); }); yap('N', this.g, (B) => { B.frame(2, b, 0, 1); this.facade(Object.assign({ w: b - a, floors: 1, only: 1, color }, fn)); }); yap('T', this.g, (B) => { B.f = null; B.box('concrete', a, 3.6, 1, b, 3.7, FRONT_Z, 0xe2dccf); });
     this.B = B0; this.R = R0; (this.kat = this.kat || {})[id] = q;
+  }
+  /* yan mahalle uzaktan bakınca: bina, yol ve ağaç çizilir; tabela, çıkartma, iç mekân gibi ayrıntı yaklaşınca gelir */
+  uzakYan(p) {
+    if (!this.yanL) { const G = new Set(['plaster', 'brick', 'stone', 'roof', 'grass', 'asphalt', 'paver', 'cloth', 'win', 'ev', 'bark', 'yaprak', 'uzak'].map((k) => MAT[k])), I = new Set(this.inc.map((q) => q.m)), v = new THREE.Vector3(); this.yanL = []; for (const k of ['w', 'e']) { this.zn[k].updateMatrixWorld(true); this.zn[k].traverse((m) => { if (!m.isMesh || m.isInstancedMesh) return; if (!m.geometry.boundingSphere) m.geometry.computeBoundingSphere(); const b = m.geometry.boundingSphere; v.copy(b.center).applyMatrix4(m.matrixWorld); this.yanL.push({ m, x: v.x, z: v.z, r: Math.min(30, b.radius), l: m.layers.mask, u: G.has(m.material) && !I.has(m) ? 110 : 40 }); }); } }
+    for (const q of this.yanL) q.m.layers.mask = Math.hypot(q.x - p.x, q.z - p.z) - q.r < q.u ? q.l : 0;
   }
   katAc(id, n) { for (const k in this.kat) { const q = this.kat[k], m = k === id ? n : 0; q.S.visible = m < 2; q.N.visible = q.T.visible = m < 1; } }
   /* duvar ya da direk levhası (rot: baktığı yön) */
@@ -486,6 +491,7 @@ export class World {
   }
   update(dt, focus, gy = 0) {
     const zv = gy > 5.5 && Math.abs(focus.x) > 76 ? { n: 1, s: 1, w: 1, e: 1 } : sees(focus.x, focus.z); // üst kattan her yer görünür
+    if ((this.incN = (this.incN || 0) + 1) % 8 === 1 || Math.hypot(focus.x - this.incX, focus.z - this.incZ) > 3) { this.incX = focus.x; this.incZ = focus.z; /* ışınlanınca beklemeden */ const K = [0, 34, 62]; this.uzakYan(focus); for (const q of this.inc) { const d = Math.hypot(q.x - focus.x, q.z - focus.z) - 18; q.m.castShadow = q.D > 1 || this.golge; /* incecik çubuğun gölgesi yalnız yüksek ayarda */ q.m.visible = d < K[q.D] * (this.Q && this.Q.far < 40 ? (this.Q.far < 30 ? .7 : 1) : 1.6); } }
     this.zn.n.visible = !!zv.n; this.zn.s.visible = !!zv.s; this.zn.w.visible = !!zv.w; this.zn.e.visible = !!zv.e; MH.kare(this, dt, focus);
     this.t += dt; this.skyU.t.value = this.t; this.wind.value += dt * (1 + 1.8 * (this.ruz || 0));
     if (this.goz) { const g = this.goz, t = this.t % 7.3; g.a = t < .09 || t > .16 && t < .22 || t > 3.1 && t < 3.16 ? .15 : 1; g.m.color.setRGB(1, .2, .1).multiplyScalar((.8 + .9 * (this.on || 0)) * g.a); }

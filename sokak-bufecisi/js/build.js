@@ -48,10 +48,10 @@ const srgb = new Map();
 function C(c) { if (c && c.isColor) return c; let k = srgb.get(c); if (!k) { k = new THREE.Color(c === undefined ? 0xffffff : c); srgb.set(c, k); } return k; }
 
 export class Batch {
-  constructor(chunk = 26, alias = {}) { this.b = new Map(); this.chunk = chunk; this.M = null; this.alias = alias; } // alias: benzer malzemeleri tek ağda toplar
+  constructor(chunk = 26, alias = {}) { this.b = new Map(); this.inc = null; this.ds = 0; this.chunk = chunk; this.M = null; this.alias = alias; } // alias: benzer malzemeleri tek ağda toplar
   _g(mat, x, z) { mat = this.alias[mat] || mat;
-    const k = mat + (this.zone || '') + '|' + Math.floor(x / this.chunk) + '|' + Math.floor(z / this.chunk); let g = this.b.get(k);
-    if (!g) { g = { mat, z: this.zone, p: [], n: [], u: [], c: [], i: [] }; this.b.set(k, g); } return g;
+    const D = this.inc && mat === 'cloth' ? this.ds : 0, H = D ? 30 : this.chunk, X = Math.floor(x / H), Z = Math.floor(z / H), k = mat + (this.zone || '') + '|' + X + '|' + Z + '|' + D; let g = this.b.get(k);
+    if (!g) { g = { mat, D, X: (X + .5) * H, Z: (Z + .5) * H, z: this.zone, p: [], n: [], u: [], c: [], i: [] }; this.b.set(k, g); } return g;
   }
   /* yerel çerçeve: rot (0..3) çeyrek dönüş, ox/oy/oz konum */
   frame(rot, ox, oy, oz) { this.f = [rot & 3, ox, oy, oz]; return this; }
@@ -65,7 +65,7 @@ export class Batch {
   }
   /* yerel kutu; skip: atlanacak yüzler ('d' alt, 'u' üst, 'b' arka) */
   box(mat, x0, y0, z0, x1, y1, z1, col, skip = '') {
-    const s = SCALE[mat] || 1; const F = [];
+    const s = SCALE[mat] || 1; const F = []; if (this.inc) { const [, m, b] = [x1 - x0, y1 - y0, z1 - z0].map(Math.abs).sort((p, q) => p - q); this.ds = b < .25 || (m < .09 && b < 1.2) ? 1 : b < .6 ? 2 : 0; }
     if (!skip.includes('f')) F.push([[x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1], 0]);
     if (!skip.includes('b')) F.push([[x1, y0, z0], [x0, y0, z0], [x0, y1, z0], [x1, y1, z0], 0]);
     if (!skip.includes('r')) F.push([[x1, y0, z1], [x1, y0, z0], [x1, y1, z0], [x1, y1, z1], 1]);
@@ -73,12 +73,12 @@ export class Batch {
     if (!skip.includes('u')) F.push([[x0, y1, z1], [x1, y1, z1], [x1, y1, z0], [x0, y1, z0], 2]);
     if (!skip.includes('d')) F.push([[x0, y0, z0], [x1, y0, z0], [x1, y0, z1], [x0, y0, z1], 2]);
     const o = this.f ? this.f[1] * .37 + this.f[3] * .61 : 0;
-    for (const f of F) { const k = f[4]; this.quad(mat, f.slice(0, 4), f.slice(0, 4).map((p) => k === 0 ? [(p[0] + o) / s, p[1] / s] : k === 1 ? [(p[2] + o) / s, p[1] / s] : [(p[0] + o) / s, p[2] / s]), col, this._t(x0, 0, z0).filter((_, i) => i !== 1)); }
+    for (const f of F) { const k = f[4]; this.quad(mat, f.slice(0, 4), f.slice(0, 4).map((p) => k === 0 ? [(p[0] + o) / s, p[1] / s] : k === 1 ? [(p[2] + o) / s, p[1] / s] : [(p[0] + o) / s, p[2] / s]), col, this._t(x0, 0, z0).filter((_, i) => i !== 1)); } this.ds = 0;
   }
   geo(mat, geom, m, col) { // hazır geometri ekle (m: yerel matris)
     if (!geom.index) { const n = geom.attributes.position.count, a = []; for (let i = 0; i < n; i++) a.push(i); geom.setIndex(a); }
     const P = geom.attributes.position, N = geom.attributes.normal, U = geom.attributes.uv, CC = geom.attributes.color; m = m || new THREE.Matrix4(); _nm.getNormalMatrix(m); col = C(col);
-    _v.set(0, 0, 0).applyMatrix4(m); const w = this._t(_v.x, _v.y, _v.z); const g = this._g(mat, w[0], w[2]); const o = g.p.length / 3; const f = this.f; const z = f ? this._t(0, 0, 0) : [0, 0, 0];
+    if (!geom.boundingSphere) geom.computeBoundingSphere(); if (this.inc) { const b = geom.boundingSphere; _v.copy(b.center).applyMatrix4(m); const r = b.radius * m.getMaxScaleOnAxis(); this.ds = r < .16 ? 1 : r < .42 ? 2 : 0; } else _v.set(0, 0, 0).applyMatrix4(m); const w = this._t(_v.x, _v.y, _v.z); const g = this._g(mat, w[0], w[2]); this.ds = 0; const o = g.p.length / 3; const f = this.f; const z = f ? this._t(0, 0, 0) : [0, 0, 0];
     for (let i = 0; i < P.count; i++) {
       _v.fromBufferAttribute(P, i).applyMatrix4(m); g.p.push(...this._t(_v.x, _v.y, _v.z));
       _n.fromBufferAttribute(N, i).applyMatrix3(_nm).normalize(); const q = this._t(_n.x, _n.y, _n.z); g.n.push(q[0] - z[0], q[1] - z[1], q[2] - z[2]);
@@ -91,7 +91,7 @@ export class Batch {
     for (const g of this.b.values()) {
       const G = new THREE.BufferGeometry(); G.setAttribute('position', new THREE.Float32BufferAttribute(g.p, 3)); G.setAttribute('normal', new THREE.Float32BufferAttribute(g.n, 3));
       G.setAttribute('uv', new THREE.Float32BufferAttribute(g.u, 2)); G.setAttribute('color', new THREE.Float32BufferAttribute(g.c, 3)); G.setIndex(g.p.length / 3 > 65535 ? new THREE.Uint32BufferAttribute(g.i, 1) : new THREE.Uint16BufferAttribute(g.i, 1));
-      const m = new THREE.Mesh(G, mats[g.mat]); m.castShadow = !noCast[g.mat]; m.receiveShadow = true; m.matrixAutoUpdate = false; (g.z && this.zones ? this.zones[g.z] : parent).add(m);
+      const m = new THREE.Mesh(G, mats[g.mat]); m.castShadow = !noCast[g.mat]; m.receiveShadow = true; m.matrixAutoUpdate = false; if (g.D) this.inc.push({ m, D: g.D, x: g.X, z: g.Z }); (g.z && this.zones ? this.zones[g.z] : parent).add(m);
     }
     this.b.clear(); this.f = null;
   }

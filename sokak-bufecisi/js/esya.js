@@ -7,7 +7,13 @@ import { canvasTex, rng, MAT } from './build.js';
 const S = (o) => new THREE.MeshStandardMaterial(o), m4 = new THREE.Matrix4(), PI = Math.PI, G = {}, geo = (k, f) => G[k] || (G[k] = f());
 export const V2 = (P) => P.map((p) => new THREE.Vector2(...p));
 export const lat = (P, n = 24) => new THREE.LatheGeometry(V2(P), n), rb = (w, h, d, r = .01, s = 2) => new RoundedBoxGeometry(w, h, d, s, Math.min(r, w / 2.05, h / 2.05, d / 2.05)), cy = (a, b, h, n = 16) => new THREE.CylinderGeometry(a, b, h, n);
-export const boru = (P, r, n = 16, m = 7, kap = false) => new THREE.TubeGeometry(new THREE.CatmullRomCurve3(P.map((p) => new THREE.Vector3(...p))), n, r, m, kap);
+/* kap: iki ucu kapakla kapatır (TubeGeometry'nin "closed" seçeneği ucu başlangıca geri bağladığı için kullanılmaz) */
+export const boru = (P, r, n = 16, m = 7, kap = false) => {
+  const c = new THREE.CatmullRomCurve3(P.map((p) => new THREE.Vector3(...p))), g = new THREE.TubeGeometry(c, n, r, m, false); if (!kap) return g;
+  const A = ['position', 'normal', 'uv'].map((k) => Array.from(g.attributes[k].array)), I = Array.from(g.index.array);
+  for (const [k, s] of [[0, -1], [n, 1]]) { const o = A[0].length / 3, q = c.getPointAt(k / n), t = c.getTangentAt(k / n).multiplyScalar(s); A[0].push(q.x, q.y, q.z); A[1].push(t.x, t.y, t.z); A[2].push(.5, .5); for (let i = 0; i < m; i++) { const a = k * (m + 1) + i; s < 0 ? I.push(o, a, a + 1) : I.push(o, a + 1, a); } }
+  const y = new THREE.BufferGeometry(); y.setAttribute('position', new THREE.Float32BufferAttribute(A[0], 3)); y.setAttribute('normal', new THREE.Float32BufferAttribute(A[1], 3)); y.setAttribute('uv', new THREE.Float32BufferAttribute(A[2], 2)); y.setIndex(I); return y;
+};
 const M = {}; function mal(F) {
   if (M.ok) return M; M.ok = 1; M.steel = F.steel; M.dark = F.dark;
   M.siyah = S({ color: 0x17181a, roughness: .42 }); M.dokum = S({ color: 0x232425, roughness: .62, metalness: .55 }); M.krom = S({ color: 0xd9dde0, roughness: .16, metalness: .95 }); M.kirmizi = S({ color: 0x9c1b1a, roughness: .28, metalness: .15 }); M.gri = S({ color: 0x5a5f63, roughness: .5, metalness: .2 });
