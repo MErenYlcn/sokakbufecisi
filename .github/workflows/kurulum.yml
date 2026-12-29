@@ -162,4 +162,9 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
-        run: gh release edit "${{ needs.taslak.outputs.tag }}" --draft=false --prerelease=false --latest
+          TAG: ${{ needs.taslak.outputs.tag }}
+        run: |
+          # Gecikmiş eski bir derleme, yayındaki daha yeni sürümün önüne geçmesin
+          son=$(gh release view --json tagName -q .tagName 2>/dev/null || true); en=$(printf '%s\n' "$TAG" "$son" | sort -V | tail -1)
+          if [ "$en" = "$TAG" ]; then latest=true; else latest=false; fi
+          gh release edit "$TAG" --draft=false --prerelease=false --latest=$latest

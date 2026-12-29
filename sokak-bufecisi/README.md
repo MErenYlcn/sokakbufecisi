@@ -11,6 +11,31 @@ Yatay ekranda, birinci şahıs gözünden oynanan 3D bir büfe işletme oyunu (T
 
 **Plan ve mimari: [docs/PLAN.md](docs/PLAN.md).** Kaynaklar ve lisanslar: [CREDITS.md](CREDITS.md). İlk 2B sürüm `v2d/` klasöründe.
 
+## Yenilikler (4.2)
+
+- **Dükkânların kendi markası:** Kınalı Kasap, Bereket Manav, Başak Fırını, Sepet Market, Bakır Tencere, Demli Çay Ocağı, Eski Zaman ve Meşe Mobilya artık kendi adı, amblemi ve yazı stiliyle duruyor.
+- **Mahallenin geri kalanı da:** atari salonu, kafe, sahaf, çiçekçi, terzi, müzikçi, spor salonu, sinema, sanat galerisi ve emlakçının da amblemi var.
+- **Asma tabela ve vitrin çıkartması:** amblemler kapı üstündeki tabelada ve camda da görünür, akşam ışıklanır.
+
+## Yenilikler (4.1)
+
+- **Hikâyeli başlangıç:** yeni oyun, dedenin büfesini anlatan kısa bir filmle açılır. Dokununca sıradaki sahneye geçer, "Geç" ile sabah başlar.
+- **Çınar Bankası:** dedenin bıraktığı ₺5.000 bankada. Evden çık, karşı kaldırımdaki şubeye gir, vezneden çek; sonra emlakçıya uğra. Eski kayıtlar olduğu gibi devam eder.
+- **Dolu dükkânlar:** kasapta et dolabı ve sucuk rafları, manavda üç katlı sebze tezgâhı, markette ada reyonlar ve buzdolapları, fırında pasta dolabı ve ekmek sepetleri var. Nalbur, mobilyacı, antikacı, spotçu ve çay ocağı da doldu.
+- **Sos yine tek dokunuş:** ketçap ve mayonez sıkma ekranı kalktı. Tostu elle bastırma duruyor, ayarlardan kapatılır.
+
+## Yenilikler (4.0)
+
+- **Sakin tempo:** müşteriler daha seyrek gelir ve daha uzun bekler. Ayarlardaki "Müşteri temposu" ile Sakin, Normal ya da Yoğun seçilir; günlük hedef de buna göre değişir.
+- **Boş masalar:** masaların en çok yarısı dolar, kapının önü ve salon rahatlar. Yemeği bitip oturmaya devam edeni kibarca kaldırabilirsin.
+- **Elle sos ve tost:** sos şişesini basılı tutup ekmeğin üstünde gezdirirsin, tost makinesinin kapağını kendin bastırırsın. Kararında olursa bahşiş artar. "Hızlı yap" ile geçilir, ayarlardan kapatılır.
+- **Kovalama takımı:** paspasın yanındaki kırmızı kovada süpürge, terlik, su tabancası ve düdük var. Kovaladığın müşteri kaçar, ama o satış da gider.
+- **Scooter:** nalburun önünde ₺1.850'ye satılır. Mahallede sürersin; dükkân açıkken paket siparişlerini kapıya götürür, sabah ve akşam kurye işi alırsın.
+- **Fener şenliği:** cumartesi akşamları sokak fener ve ışık zincirleriyle süslenir, kestaneci gelir.
+- **Özel günler:** okul çıkışı, maç akşamı ve bayram sabahı kalabalığı, siparişleri ve bahşişi değiştirir.
+- **Karabaş:** sokak köpeğini her gün etle besle. Alışınca kapında yatar, hırsızı havlayarak kaçırır.
+- **Düzeltme:** garson tepsi alırken duvarın içinden geçmiyor.
+
 ## Yenilikler (3.9)
 
 - **Güneş caddeye indi:** gün içinde yola, duvarlara ve dükkânın önüne güneş vurur; binaların ve ağaçların gölgesi yere net düşer.

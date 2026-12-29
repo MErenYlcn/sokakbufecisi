@@ -7,7 +7,9 @@ import { SK as ES, lat, boru } from './esya.js';
 import * as MY from './meydan.js';
 import * as TB from './tabela.js';
 import * as YS from './yesil.js';
-import { MEKAN, MD, TAV, tabelaUV, renk, vitrin, planla } from './mekan.js';
+import { cephe as bankaCephe } from './banka.js';
+import * as MK from './marka.js';
+import { MEKAN, MD, TAV, tabelaUV, rozetUV, baskiYeri, renk, vitrin, planla } from './mekan.js';
 
 /* merkez mahallede gezilen binalar: sıra numarasına göre */
 export const MERKEZ = {
@@ -33,15 +35,17 @@ export function mekan(W, o, gh) {
   B.box(m, 0, 0, -d, p, gh, 0, cc, 'd'); B.box(m, x1, 0, -d, w, gh, 0, cc, 'd'); B.box(m, p, TAV, -.24, x1, gh, 0, cc);
   B.box(zm, p, .14, -d, x1, .16, 0, zc, 'd'); const D = 'ev'; B.box(D, p, .16, -d, p + .02, TAV, -.2, dc, 'bdul'); B.box(D, x1 - .02, .16, -d, x1, TAV, -.2, dc, 'bdur'); B.box(D, p, .16, -d, x1, TAV, -d + .024, dc, 'bdulr'); B.box('flat', p, TAV - .01, -d, x1, TAV, -.24, Q.t === 'atari' || Q.t === 'sinema' ? 0x1c1826 : 0xf2eee4, 'ublrf'); for (const [a, b, c, e] of [[p + .02, -d + .02, p + .045, -.25], [x1 - .045, -d + .02, x1 - .02, -.25], [p, -d + .02, x1, -d + .045]]) B.box('wood', a, .16, b, c, .26, e, 0x8a7a66, 'd');
   const fr = V ? [0x2c3338, 0x4a3a30, 0x35503f][w * 10 % 3 | 0] : 0xf2efe6, z = -.14, K = (a, b, c, e, t = .035) => B.box('paint', a, b, z - t, c, e, z + t, fr), cam = (a, b, c, e) => { B.quad('glass', [[a, b, z], [c, b, z], [c, e, z], [a, e, z]], [[0, 0], [1, 0], [1, 1], [0, 1]], 0xffffff); K(a, b, c, b + .06); K(a, e - .06, c, e); K(a, b, a + .06, e); K(c - .06, b, c, e); };
-  if (V) { B.box(m, p, .14, -.24, dx - .06, .6, -.02, cc, 'd'); cam(p, .6, dx - .04, TAV); const n = Math.max(2, Math.round((dx - p) / 1.7)); for (let i = 1; i < n; i++) K(p + (dx - p) * i / n - .025, .6, p + (dx - p) * i / n + .025, TAV); K(p, 2.2, x1, 2.26); K(dx - .08, .14, dx, TAV); K(x1 - .06, .14, x1, TAV); B.quad('glass', [[dx, 2.26, z], [x1, 2.26, z], [x1, TAV, z], [dx, TAV, z]], [[0, 0], [1, 0], [1, 1], [0, 1]], 0xffffff);
+  if (Q.t === 'banka') bankaCephe(B, W, { w, p, dx, dw, x1, T: TAV, U: tabelaUV(id), yuva: baskiYeri });
+  else if (V) { B.box(m, p, .14, -.24, dx - .06, .6, -.02, cc, 'd'); cam(p, .6, dx - .04, TAV); const n = Math.max(2, Math.round((dx - p) / 1.7)); for (let i = 1; i < n; i++) K(p + (dx - p) * i / n - .025, .6, p + (dx - p) * i / n + .025, TAV); K(p, 2.2, x1, 2.26); K(dx - .08, .14, dx, TAV); K(x1 - .06, .14, x1, TAV); B.quad('glass', [[dx, 2.26, z], [x1, 2.26, z], [x1, TAV, z], [dx, TAV, z]], [[0, 0], [1, 0], [1, 1], [0, 1]], 0xffffff);
     const sw = Math.min(w - .3, 5.6), sx = (w - sw) / 2; B.box('paint', .15, 2.92, 0, w - .15, 3.62, .12, Q.s[1], 'b'); B.quad('tabela', [[sx, 2.92, .125], [sx + sw, 2.92, .125], [sx + sw, 3.62, .125], [sx, 3.62, .125]], tabelaUV(id), 0xffffff); TB.yanlar(B, 'tabela', w, sx, sw, tabelaUV(id)); for (const X of [w * .28, w * .72]) { B.box('iron', X - .015, 3.7, 0, X + .015, 3.73, .5, 0x222222); B.box('lamp', X - .09, 3.62, .42, X + .09, 3.7, .56, 0xffffff); }
   } else { // ev: kapının iki yanında gerçek pencere
     for (const [a, b] of [[p, dx], [dx + dw, x1]]) { const g = b - a, q = Math.min(1.5, g - .7), c0 = (a + b) / 2 - q / 2, c1 = c0 + q; if (q < .6) { B.box(m, a, 0, -.24, b, TAV, 0, cc, 'd'); continue; } B.box(m, a, 0, -.24, c0, TAV, 0, cc, 'd'); B.box(m, c1, 0, -.24, b, TAV, 0, cc, 'd'); B.box(m, c0, 0, -.24, c1, 1.02, 0, cc, 'd'); B.box(m, c0, 2.36, -.24, c1, TAV, 0, cc); cam(c0, 1.02, c1, 2.36); K((c0 + c1) / 2 - .025, 1.02, (c0 + c1) / 2 + .025, 2.36); B.box('concrete', c0 - .08, .95, -.06, c1 + .08, 1.02, .12, 0xe9e5da); for (const [e, h] of [[c0 - .02, .26], [c1 - .24, .26]]) B.box('cloth', e, 1.0, -.34, e + h, 2.42, -.3, 0xf0e6d2); }
     B.box(m, dx, 2.3, -.24, dx + dw, TAV, 0, cc); for (const X of [dx - .08, dx + dw]) B.box('wood', X, .14, -.02, X + .08, 2.38, .05, 0x6b4a34, 'b'); B.box('wood', dx - .08, 2.3, -.02, dx + dw + .08, 2.38, .05, 0x6b4a34, 'b'); B.box('concrete', dx - .25, 2.55, 0, dx + dw + .25, 2.66, .7, 0xcfcabf); B.box('lamp', w / 2 - .12, 2.45, .2, w / 2 + .12, 2.55, .44, 0xfff2d8); }
-  if (V) TB.uzakCam(B, p, .14, x1, TAV, z + .012); else TB.uzakCam(B, dx, .14, dx + dw, 2.3, z + .012);
-  YS.mekanOn(B, { w, V, dx, dw, p, x1, id, bg: Q.s && Q.s[1], ev: MEKAN[id].k || 0 });
+  if (V) TB.uzakCam(B, Q.t === 'banka' ? 2.15 : p, .14, x1, TAV, z + .012); else TB.uzakCam(B, dx, .14, dx + dw, 2.3, z + .012);
+  { const U = rozetUV(id); if (U) { const n = Math.max(2, Math.round((dx - p) / 1.7)), X = p + (dx - p) * (n - .5) / n; MK.rozet(B, 'tabela', id, U, (a, b) => [X + a * .3, 1.62 + b * .3, z + .02]); MK.asma(B, 'tabela', id, U, w - .42, 4.12, .62, .36); } } // vitrin çıkartması ve asma tabela
+  if (Q.t !== 'banka') YS.mekanOn(B, { w, V, dx, dw, p, x1, id, bg: Q.s && Q.s[1], ev: MEKAN[id].k || 0 });
   B.box('concrete', dx - .1, .1, 0, dx + dw + .1, .152, .4, 0xcfcabf, 'd'); // eşik; açık kapı kanadı içeride duvara yaslı
-  { const X = V ? x1 - .1 : dx + dw + .01, c = V ? fr : [0x6b3a2a, 0x2f5a4a, 0x3a4a6a, 0x7a5a34][(MEKAN[id].k || 0) % 4]; B.box(V ? 'paint' : 'wood', X, .17, -1.35, X + .05, 2.24, -.26, c); B.geo('metal', new THREE.SphereGeometry(.025, 10, 8), new THREE.Matrix4().makeTranslation(X - .03, 1.1, -1.24), 0xd6b25a); if (!V) k.engel(X, -1.35, X + .06, -.24); }
+  if (Q.t !== 'banka') { const X = V ? x1 - .1 : dx + dw + .01, c = V ? fr : [0x6b3a2a, 0x2f5a4a, 0x3a4a6a, 0x7a5a34][(MEKAN[id].k || 0) % 4]; B.box(V ? 'paint' : 'wood', X, .17, -1.35, X + .05, 2.24, -.26, c); B.geo('metal', new THREE.SphereGeometry(.025, 10, 8), new THREE.Matrix4().makeTranslation(X - .03, 1.1, -1.24), 0xd6b25a); if (!V) k.engel(X, -1.35, X + .06, -.24); }
   B.box('cloth', dx + .15, .161, -1.0, dx + dw - .15, .172, -.4, 0x5a4a3a, 'd');
   const S = (a, b, c, e) => { const P = B._t(a, 0, b), R = B._t(c, 0, e); W.solid(P[0], P[2], R[0], R[2]); }; S(0, -d, p, 0); S(x1, -d, w, 0); S(p, -.26, dx, -.01); S(dx + dw, -.26, x1, -.01); for (const q of k.sol) S(...q);
   const T = (q) => { const P = B._t(q.x, q.y, q.z); return { ...q, x: P[0], y: q.y, z: P[2], r: q.r, d: q.d && typeof q.d === 'object' ? (() => { const e = { ...q.d }; if (e.ry !== undefined) e.ry += f[0] * Math.PI / 2; if (e.x !== undefined) { const c = B._t(e.x, 0, e.z); e.x = c[0]; e.z = c[2]; } return e; })() : q.d }; }, a = B._t(p, 0, -d), b = B._t(x1, 0, 0), g = B._t(dx + dw / 2, 0, .9), c = B._t(w / 2, 0, -d / 2), gr = k.gor && B._t(k.gor[0], 0, k.gor[1]), li = k.lit ? B._t(k.lit[0], 0, k.lit[2]) : c;
@@ -148,7 +152,7 @@ export function kur(W) {
     const Z = s < 0 ? 'w' : 'e', bina = (u0, v0, u1, v1, n, yon, mek, e = {}, z = Z) => { B.zone = z; const F = {}, a = dun(s, u0, v0), b = dun(s, u1, v1); for (const k of Object.keys(yon)) F[s < 0 ? k : DON[k]] = { ...yon[k] }; if (mek) Object.assign(F[s < 0 ? mek[0] : DON[mek[0]]], { mek: mek[1], md: mek[2] }); W.building(Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.max(a[0], b[0]), Math.max(a[1], b[1]), n, { color: st(), mat: q % 5 === 3 ? 'brick' : 'plaster', roof: n < 4 || q % 3 === 0, ...e, f: F }); };
     const uz = { far: 1, plain: 1, arch: 1 }, on = (i) => ({ frame: [0xecebe6, 0x5a4032, 0x353d3a][i % 3], door: false, ...stil(i) }), kok = s < 0 ? 'n' : 's';
     /* caddenin iç yakası */
-    const sira = s < 0 ? [[-14.8, -5.3, 3, 'ev15'], [-5.3, 4.5, 4, 'atolye'], [8, 17.5, 3, 'cicek'], [17.5, 27.5, 4, 'emlak'], [27.5, 37, 3, 'atari'], [37, 46.8, 4, 'ev16'], [46.8, 56.3, 3, 'kutup']] : [[-14.8, -5.3, 3, 'ev17'], [-5.3, 8, 4, 'sinema'], [11.5, 20.5, 3, 'muzik'], [20.5, 30, 4, 'spor'], [30, 39, 3, 'emlak2'], [39, 47.8, 4, 'ev18'], [47.8, 56.3, 3, 'sergi']];
+    const sira = s < 0 ? [[-14.8, -5.3, 3, 'ev15'], [-5.3, 4.5, 4, 'atolye'], [8, 17.5, 3, 'cicek'], [17.5, 27.5, 4, 'emlak'], [27.5, 37, 3, 'atari'], [37, 46.8, 4, 'banka'], [46.8, 56.3, 3, 'kutup']] : [[-14.8, -5.3, 3, 'ev17'], [-5.3, 8, 4, 'sinema'], [11.5, 20.5, 3, 'muzik'], [20.5, 30, 4, 'spor'], [30, 39, 3, 'emlak2'], [39, 47.8, 4, 'ev18'], [47.8, 56.3, 3, 'sergi']];
     sira.forEach(([a, b, n, m], i) => bina(UR, a, -OX - WALK - 7, b, n, { W: on(i + (s > 0)), ...(i ? {} : { N: { ...uz } }) }, MEKAN[m] ? ['W', m] : ['W', 'ev19']));
     bina(UR, 56.3, -OX - WALK - 7, 80, 4, { W: { far: 1, door: false, ...stil(4) } });
     /* geçit: iki sıra bina arasından çarşıya çıkan dar yol */

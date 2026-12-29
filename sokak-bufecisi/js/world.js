@@ -11,6 +11,7 @@ import { SITES, GOODS, EQUIP } from './biz.js';
 import { plan } from './icmekan.js';
 import * as MH from './mahalle.js';
 import * as TB from './tabela.js';
+import * as MK from './marka.js';
 import { MD, tabelaAtlas, ekranMat } from './mekan.js';
 
 export const ARA = { x0: 19.5, x1: 23.5, z0: CZ + OZ + WALK, z2: CZ + OZ + WALK + 17.4 }; // ara sokak: ağzı güney kaldırımında
@@ -42,14 +43,14 @@ function camasir(B, x, y, z, w, h, c) {
 function signAtlas() {
   return canvasTex(1024 * IKI, 1536 * IKI, (c) => { c.scale(IKI, IKI);
     SK.forEach((k, i) => {
-      const s = SHOPS[k]; TB.dukkan(c, i * 128, i, s.name, s.sub, s.bg, s.fg);
+      const s = SHOPS[k]; TB.dukkan(c, i * 128, i, s.name, s.sub, s.bg, s.fg, k);
     });
   });
 }
 const IKI = matchMedia('(pointer: coarse)').matches ? 1 : 2; // telefonda atlaslar yarı boy
 /* sokağa dik duran ışıklı kutular: 4x3 göz */
 function yanAtlas() {
-  return canvasTex(1024, 768, (c) => { SK.forEach((k, i) => { const s = SHOPS[k]; c.save(); c.translate((i % 4) * 256, (i / 4 | 0) * 256); c.fillStyle = s.bg; c.fillRect(0, 0, 256, 256); const g = c.createRadialGradient(128, 128, 10, 128, 128, 180); g.addColorStop(0, 'rgba(255,235,200,.35)'); g.addColorStop(1, 'rgba(0,0,0,.3)'); c.fillStyle = g; c.fillRect(0, 0, 256, 256); c.strokeStyle = s.fg; c.lineWidth = 7; c.strokeRect(12, 12, 232, 232); c.fillStyle = s.fg; c.textAlign = 'center'; c.textBaseline = 'middle'; if (k === 'eczane') { c.fillRect(98, 40, 60, 176); c.fillRect(40, 98, 176, 60); } else { const w = s.name.split(' ').slice(0, 2); c.font = '800 76px "Baloo 2",sans-serif'; w.forEach((t, j) => c.fillText(t, 128, 134 + (j - (w.length - 1) / 2) * 74, 208)); } c.restore(); }); });
+  return canvasTex(1024, 768, (c) => { SK.forEach((k, i) => { const s = SHOPS[k]; c.save(); c.translate((i % 4) * 256, (i / 4 | 0) * 256); c.fillStyle = s.bg; c.fillRect(0, 0, 256, 256); const g = c.createRadialGradient(128, 128, 10, 128, 128, 180); g.addColorStop(0, 'rgba(255,235,200,.35)'); g.addColorStop(1, 'rgba(0,0,0,.3)'); c.fillStyle = g; c.fillRect(0, 0, 256, 256); c.strokeStyle = s.fg; c.lineWidth = 7; c.strokeRect(12, 12, 232, 232); c.fillStyle = s.fg; c.textAlign = 'center'; c.textBaseline = 'middle'; if (k === 'eczane') { c.fillRect(98, 40, 60, 176); c.fillRect(40, 98, 176, 60); } else if (MK.MARKA[k]) MK.yan(c, k, s.fg); else { const w = s.name.split(' ').slice(0, 2); c.font = '800 76px "Baloo 2",sans-serif'; w.forEach((t, j) => c.fillText(t, 128, 134 + (j - (w.length - 1) / 2) * 74, 208)); } c.restore(); }); });
 }
 function interiorAtlas() { // 4x3 dükkân içi
   return canvasTex(2048 * IKI, 1536 * IKI, (c) => { c.scale(IKI, IKI);
@@ -226,6 +227,7 @@ export class World {
     const fr = o.sf || 0x2c3338, z = -.16; const F = (x0, y0, x1, y2) => B.box('paint', x0, y0, z - .04, x1, y2, z + .04, fr);
     B.box(m, p, .14, -.24, dx - .06, .62, -.04, cc, 'd'); F(p, .62, dx - .06, .7); F(p, y1 - .09, w - p, y1); F(p, .62, p + .07, y1); F(dx - .1, .14, dx, y1); F(w - p - .07, .14, w - p, y1); F((p + dx) / 2 - .03, .62, (p + dx) / 2 + .03, y1); F(p, 2.2, w - p, 2.26);
     B.quad('glass', [[p, .7, z], [dx, .7, z], [dx, y1, z], [p, y1, z]], [[0, 0], [1, 0], [1, 1], [0, 1]], 0xffffff); if (op) TB.uzakCam(B, p, .14, w - p, y1, z + .012);
+    if (MK.MARKA[k]) { const i = signRow[k], a = p + (dx - p) * .75; MK.rozet(B, 'yan', k, [(i % 4 + .5) / 4, 1 - ((i / 4 | 0) + 104 / 256) / 3, 80 / 1024, 80 / 768], (q, e) => [a + q * .3, 1.62 + e * .3, z + .05]); } // vitrin çıkartması
     // açık kapı kanadı
     if (op) { B.box('paint', w - p - .1, .16, z - 1.2, w - p - .05, 2.2, z, fr); B.quad('glass', [[w - p - .11, .4, z - 1.1], [w - p - .11, .4, z - .1], [w - p - .11, 2, z - .1], [w - p - .11, 2, z - 1.1]], [[0, 0], [1, 0], [1, 1], [0, 1]], 0xffffff); } else B.box('paint', dx, .16, z - dw + .1, dx + .05, 2.2, z, fr);
     // tabela

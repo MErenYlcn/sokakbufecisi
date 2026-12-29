@@ -6,7 +6,7 @@
   SB.data = {
     DAY_TIME: 90,
     COOK: 5, COOK_TURBO: 3.2, BURN: 6.5,
-    goal: (day) => Math.min(1500, 250 + 60 * day),
+    goal: (day) => Math.min(900, 270 + 22 * day),
 
     BREADS: {
       beyaz:   { name: 'Beyaz ekmek', short: 'Beyaz', price: 12 },

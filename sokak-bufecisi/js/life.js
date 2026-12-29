@@ -6,13 +6,16 @@ import { canvasTex } from './build.js';
 import { carLight } from './vehicles.js';
 const V = (x, y, z) => new THREE.Vector3(x, y, z), rand = (a, b) => a + Math.random() * (b - a), O = new THREE.Object3D(), sin = Math.sin, cos = Math.cos, M4 = () => new THREE.Matrix4();
 const radial = (stops) => canvasTex(128, 128, (c) => { const g = c.createRadialGradient(64, 64, 0, 64, 64, 64); stops.forEach(([p, s]) => g.addColorStop(p, s)); c.fillStyle = g; c.fillRect(0, 0, 128, 128); });
-function tinted(g, hex, m) { g = g.index ? g.toNonIndexed() : g; const c = new THREE.Color(hex), n = g.attributes.position.count, a = new Float32Array(n * 3); for (let i = 0; i < n; i++) a.set([c.r, c.g, c.b], i * 3); g.setAttribute('color', new THREE.BufferAttribute(a, 3)); g.deleteAttribute('uv'); return m ? g.applyMatrix4(m) : g; }
-const ell = (x, y, z, a, b, c, hex, rx = 0, seg = 9) => tinted(new THREE.SphereGeometry(1, seg, Math.round(seg * .7)), hex, M4().compose(V(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, 0, 0)), V(a, b, c)));
+export function tinted(g, hex, m) { g = g.index ? g.toNonIndexed() : g; const c = new THREE.Color(hex), n = g.attributes.position.count, a = new Float32Array(n * 3); for (let i = 0; i < n; i++) a.set([c.r, c.g, c.b], i * 3); g.setAttribute('color', new THREE.BufferAttribute(a, 3)); g.deleteAttribute('uv'); return m ? g.applyMatrix4(m) : g; }
+export const ell = (x, y, z, a, b, c, hex, rx = 0, seg = 9) => tinted(new THREE.SphereGeometry(1, seg, Math.round(seg * .7)), hex, M4().compose(V(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, 0, 0)), V(a, b, c)));
 
 /* ---------- kedi ---------- */
 const FUR = [[0xd98a3e, 0xf6e3c8, 0xb8662a], [0x3a3836, 0xf1ede6, 0x232120], [0x9a948a, 0xe9e4da, 0x6e685f], [0xefe8dc, 0xffffff, 0xd9a066]];
-class Cat {
-  constructor(scene, i, x, z) {
+export class Cat {
+  constructor(scene, i, x, z) { this.model(i); const g = this.g;
+    this.home = V(x, 0, z); g.position.set(x, .14, z); g.scale.setScalar(1.25); this.ry = rand(0, 6); this.t = rand(0, 9); this.st = 'sit'; this.left = rand(3, 8); this.v = 0; this.ph = 0; this.sitK = 1; this.pet = 0; this.follow = 0; scene.add(g);
+  }
+  model(i) {
     const [a, b, d] = FUR[i % 4], mat = Cat.mat || (Cat.mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .95 })), g = (this.g = new THREE.Group()), mk = (l, p) => { const m = new THREE.Mesh(mergeGeometries(l), mat); m.castShadow = true; m.receiveShadow = true; (p || g).add(m); return m; };
     this.body = new THREE.Group(); g.add(this.body); this.body.position.y = .19;
     mk([ell(0, .005, .02, .058, .064, .15, a), ell(0, .012, -.09, .062, .066, .075, a), ell(0, .02, .12, .05, .058, .06, a), ell(0, -.022, .05, .046, .046, .13, b), ell(0, .052, .06, .03, .02, .05, d), ell(0, .055, -.02, .034, .02, .026, d), ell(0, .056, -.09, .036, .02, .026, d), ell(0, .05, .155, .036, .045, .04, a, .5)], this.body);
@@ -21,11 +24,10 @@ class Cat {
     mk([ell(0, 0, 0, .049, .043, .046, a), ell(0, -.013, .034, .026, .018, .02, b), ell(0, -.004, .052, .006, .004, .005, 0xd98a90), ear(1), ear(-1), ell(0, .034, .01, .012, .008, .028, d), ...[1, -1].flatMap((s) => [ell(s * .02, .009, .038, .0095, .0095, .007, 0xc9d050), ell(s * .021, .009, .0435, .004, .0078, .003, 0x0c0c0c)])], this.head);
     this.legs = [[.034, .1], [-.034, .1], [.036, -.1], [-.036, -.1]].map(([lx, lz], k) => { const p = new THREE.Group(); p.position.set(lx, 0, lz); this.body.add(p); mk([tinted(new THREE.CapsuleGeometry(k < 2 ? .0145 : .018, .13, 4, 8), a, M4().makeTranslation(0, -.085, 0)), ell(0, -.172, .012, .017, .012, .024, b)], p); return p; });
     this.tail = []; let par = this.body; for (let k = 0; k < 5; k++) { const p = new THREE.Group(); p.position.set(0, k ? 0 : .03, k ? -.052 : -.15); par.add(p); mk([tinted(new THREE.CapsuleGeometry(.0125 - k * .001, .05, 3, 7), k === 4 ? b : k % 2 ? d : a, M4().makeRotationX(Math.PI / 2).setPosition(0, 0, -.026))], p); this.tail.push(p); par = p; }
-    this.home = V(x, 0, z); g.position.set(x, .14, z); g.scale.setScalar(1.25); this.ry = rand(0, 6); this.t = rand(0, 9); this.st = 'sit'; this.left = rand(3, 8); this.v = 0; this.ph = 0; this.sitK = 1; this.pet = 0; this.follow = 0; scene.add(g);
   }
   update(dt, w) {
     const p = this.g.position, dx = w.p.x - p.x, dz = w.p.z - p.z, d = w.on ? Math.hypot(dx, dz) : 99; this.g.visible = Math.hypot(w.cam.x - p.x, w.cam.z - p.z) < (w.q ? 16 : 10); if (!this.g.visible) return; const cs = Math.hypot(w.cam.x - p.x, w.cam.z - p.z) < 5; if (cs !== this.cs) { this.cs = cs; this.g.traverse((m) => { if (m.isMesh) m.castShadow = cs; }); } this.t += dt; this.left -= dt; if (this.pet > 0) this.pet -= dt; if (this.follow > 0) this.follow -= dt;
-    let want = 0, a = this.ry; if (this.pet > 0) { this.st = 'sit'; a = Math.atan2(dx, dz); } else if (d < 1.6 && w.speed > 3.4 && this.st !== 'run') { this.st = 'run'; this.left = 1.6; this.a = Math.atan2(-dx, -dz) + rand(-.5, .5); this.follow = 0; }
+    let want = 0, a = this.ry; if (this.pet > 0) { this.st = 'sit'; a = Math.atan2(dx, dz); } else if (d < 1.6 && w.speed > 3.4 && !this.cesur && this.st !== 'run') { this.st = 'run'; this.left = 1.6; this.a = Math.atan2(-dx, -dz) + rand(-.5, .5); this.follow = 0; }
     if (this.st === 'run') { want = 3.4; a = this.a; if (this.left < 0) { this.st = 'walk'; this.left = 3; this.to = null; } } else if (this.follow > 0 && this.pet <= 0) { if (d > 1.5) { this.st = 'walk'; this.to = V(w.p.x, 0, w.p.z); want = d > 4 ? 2.6 : 1.1; a = Math.atan2(dx, dz); } else { this.st = 'sit'; a = Math.atan2(dx, dz); } }
     else if (this.st === 'walk') { if (!this.to) this.to = V(this.home.x + rand(-3, 3), 0, this.home.z + rand(-2.4, 2.4)); const ex = this.to.x - p.x, ez = this.to.z - p.z; a = Math.atan2(ex, ez); want = .62; if (Math.hypot(ex, ez) < .2 || this.left < 0) { this.st = Math.random() < .6 ? 'sit' : 'groom'; this.left = rand(4, 11); this.to = null; } } else if (this.left < 0) { this.st = this.st === 'sit' && Math.random() < .3 ? 'groom' : 'walk'; this.left = rand(5, 9); this.to = null; }
     this.v += (want - this.v) * Math.min(1, dt * 6); let e = ((a - this.ry + Math.PI * 3) % (Math.PI * 2)) - Math.PI; if (e < -Math.PI) e += Math.PI * 2; if (want || this.pet > 0 || this.follow > 0) this.ry += e * Math.min(1, dt * 5); const ox = p.x, oz = p.z; p.x += sin(this.ry) * this.v * dt; p.z += cos(this.ry) * this.v * dt; if (this.v > .05 && w.block(p, .16)) { p.x = ox; p.z = oz; this.to = null; if (this.st === 'run') this.a += 1.6; } p.y += (w.ground(p.x, p.z) - p.y) * Math.min(1, dt * 12);

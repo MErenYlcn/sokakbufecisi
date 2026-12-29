@@ -72,7 +72,7 @@ dialog img{max-height:92vh;border-radius:12px;width:auto}dialog button{position:
 @media(max-width:900px){.tezgah .ic{grid-template-columns:minmax(0,1fr)}.olay ul{grid-template-columns:repeat(2,minmax(0,1fr))}dl div{grid-template-columns:140px minmax(0,1fr)}}
 @media(max-width:700px){.resim{height:46vh;min-height:300px}nav a:not(.logo,.nav-in){display:none}
 article,article:nth-child(even){grid-template-columns:minmax(0,1fr);padding:0;gap:18px}article img,article:nth-child(even) img{order:0;border-radius:0}article div{padding-inline:max(5vw,18px)}
-.iki{grid-template-columns:minmax(0,1fr)}.galeri button,.galeri button:nth-child(-n+2){grid-column:span 3}.galeri button:first-child{grid-column:1/-1}}
+.iki{grid-template-columns:minmax(0,1fr)}.galeri button,.galeri button:nth-child(-n+2){grid-column:span 3}}
 @media(max-width:520px){.levhalar{grid-template-columns:minmax(0,1fr)}.olay ul{grid-template-columns:minmax(0,1fr);gap:20px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
 nav{position:static;background:var(--gece);padding-block:8px}nav a{text-shadow:none}
