@@ -11,6 +11,14 @@ Yatay ekranda, birinci şahıs gözünden oynanan 3D bir büfe işletme oyunu (T
 
 **Plan ve mimari: [docs/PLAN.md](docs/PLAN.md).** Kaynaklar ve lisanslar: [CREDITS.md](CREDITS.md). İlk 2B sürüm `v2d/` klasöründe.
 
+## Yenilikler (4.3)
+
+- **Dünden kalan yemek:** tabakta ve tepside kalan yemek ertesi gün bayatlar, iki buçuk günde küflenir. Çöpe atıp yer açarsın, bozuk yemeği müşteri kabul etmez.
+- **Daha sade tost:** makinenin kapağını bastırma ekranı kalktı, tostu tek dokunuşla çevirirsin.
+- **Komşu evleri kapalı:** başkalarının evine girilmez. Dükkânlar ve kendi evlerin açık.
+- **Düzeltilen yerler:** duvar dibinde aşağı bakınca duvarın arkası görünmüyor, sokağın ucundaki boşluklar kapandı, park oyuncakları, kovalama kovası ve mal kabul yeri toparlandı.
+- **Düzeltilen hatalar:** yemek elde kalmıyor, yarıda bırakılan kahvaltının sesi ve yazısı yeni kayda taşınmıyor. Oyun daha az kasıyor.
+
 ## Yenilikler (4.2)
 
 - **Dükkânların kendi markası:** Kınalı Kasap, Bereket Manav, Başak Fırını, Sepet Market, Bakır Tencere, Demli Çay Ocağı, Eski Zaman ve Meşe Mobilya artık kendi adı, amblemi ve yazı stiliyle duruyor.
@@ -22,7 +30,7 @@ Yatay ekranda, birinci şahıs gözünden oynanan 3D bir büfe işletme oyunu (T
 - **Hikâyeli başlangıç:** yeni oyun, dedenin büfesini anlatan kısa bir filmle açılır. Dokununca sıradaki sahneye geçer, "Geç" ile sabah başlar.
 - **Çınar Bankası:** dedenin bıraktığı ₺5.000 bankada. Evden çık, karşı kaldırımdaki şubeye gir, vezneden çek; sonra emlakçıya uğra. Eski kayıtlar olduğu gibi devam eder.
 - **Dolu dükkânlar:** kasapta et dolabı ve sucuk rafları, manavda üç katlı sebze tezgâhı, markette ada reyonlar ve buzdolapları, fırında pasta dolabı ve ekmek sepetleri var. Nalbur, mobilyacı, antikacı, spotçu ve çay ocağı da doldu.
-- **Sos yine tek dokunuş:** ketçap ve mayonez sıkma ekranı kalktı. Tostu elle bastırma duruyor, ayarlardan kapatılır.
+- **Sos yine tek dokunuş:** ketçap ve mayonez sıkma ekranı kalktı. Tostu elle bastırma duruyordu, 4.3'te o da kalktı.
 
 ## Yenilikler (4.0)
 

@@ -54,6 +54,12 @@ SÜRÜM NOTU (3.10)
 • Akşamlar daha sıcak, yağmurda sokak daha canlı.
 • Duvar, ahşap ve kaldırımlar daha gerçekçi.
 
+SÜRÜM NOTU (4.3)
+• Dünden kalan yemek bayatlıyor, uzun süre kalırsa küfleniyor.
+• Tost bastırma ekranı kalktı, tostu tek dokunuşla çeviriyorsun.
+• Komşu evlerine girilmiyor.
+• Duvar dibinde görüntü, park, sokak uçları ve kasma düzeltildi.
+
 SÜRÜM NOTU (4.2)
 • Dükkânların artık kendi adı, amblemi ve tabelası var.
 • Amblemler vitrin camında ve kapı üstündeki asma tabelada da görünüyor, akşam ışıklanıyor.
